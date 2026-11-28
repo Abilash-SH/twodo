@@ -81,13 +81,24 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     .map(p => ({ url: modelUrl(p), gender: p.look === 'male' ? 'm' as const : 'f' as const })), [myPerson.id, theirPerson.id]);
   useEffect(() => { const t = setInterval(() => setTime(clock()), 20000); return () => clearInterval(t); }, []);
   const tint = report.tint || earlyTint;
-  // The status bar continues the sky while you're here (iOS fills it with the page's theme colour), and goes back to
-  // the app's own colour when you leave.
+  // The status bar continues the sky while you're here, and goes back to the app's own colour when you leave.
+  // iOS 26.1 and later (still in 27) draw their own opaque bar over a Home Screen app in portrait and paint it the
+  // plain background colour of the first fixed element at the top of the page (#app here), else the page's; they
+  // ignore theme-color. So while Explore is in front (no page, sheet or dialog over it), the page and #app take the
+  // sky's colour (html.exploring, styles/51-real-city.css). theme-color still serves other browsers.
+  const front = !covered;
   useEffect(() => {
+    const root = document.documentElement;
+    if (!front || !/^#[0-9a-f]{6}$/i.test(tint)) { root.classList.remove('exploring'); applyTheme(); return; }
+    root.style.setProperty('--explore-sky', tint);
+    root.classList.add('exploring');
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta && /^#[0-9a-f]{6}$/i.test(tint)) meta.content = tint;
-  }, [tint]);
-  useEffect(() => () => applyTheme(), []);
+    if (meta) meta.content = tint;
+  }, [front, tint]);
+  useEffect(() => () => {
+    const root = document.documentElement;
+    root.classList.remove('exploring'); root.style.removeProperty('--explore-sky'); applyTheme();
+  }, []);
 
   useEffect(() => {
     const b = box.current, cv = canvas.current; if (!b || !cv) return;

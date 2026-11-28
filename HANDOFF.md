@@ -5,7 +5,17 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-28 (Explore by the hour).
 
-## Current session: Explore by the hour (2026-11-28, Claude)
+## Current session: Explore's status bar on iOS 26.1+ (2026-11-28, Claude)
+
+- After PR #49 the status bar was still white in portrait on the owner's iPhone. Cause: iOS 26.1+ (still 27) paints
+  its own opaque bar over Home Screen apps from the plain background of the first fixed element at the top (`#app`),
+  ignoring `theme-color` (WebKit bug 301994 is about not drawing under it). Fix on `fix/explore-status-bar`:
+  `html.exploring` (set by `CourtyardHome` while Explore is in front) gives html, body and `#app` the sky's colour
+  (`--explore-sky`). Test 21 checks the element iOS reads at the top edge, in Explore and after leaving.
+- Not verified on a physical iPhone yet: if the bar stays white there, the next thing to try is a fixed strip at the
+  very top (at least 12 px tall, full width, plain background) that appears with Explore.
+
+## Earlier session: Explore by the hour (2026-11-28, Claude)
 
 - Asked for: full screen like other city apps (the status bar was white), a badge instead of the two names across
   the top, realistic rather than flashy lights, a real sky by the time of day with sunsets and birds, and a bigger

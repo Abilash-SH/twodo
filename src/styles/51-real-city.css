@@ -43,6 +43,14 @@
   --world-font: var(--round);
 }
 
+/* ---------- the status bar ----------
+   iOS 26.1 and later (still 27) draw their own opaque bar over a Home Screen app in portrait and paint it the plain
+   background colour of the first fixed element at the top of the page (#app), else the page's; theme-color is
+   ignored. While Explore is in front, CourtyardHome sets html.exploring and --explore-sky: they take the sky's
+   colour, so the bar continues the sky. (A wide desktop window keeps its desk colour around the app.) */
+html.exploring #app { background: var(--explore-sky, #0b1020); }
+@media (max-width: 1240px) { html.exploring, html.exploring body { background: var(--explore-sky, #0b1020); } }
+
 /* ---------- full screen ---------- */
 .boardview.courtyard-on { padding: 0; background: var(--world-tint, var(--world-sky)); }
 .courtyard-on .home-top { display: none; }

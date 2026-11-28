@@ -12,6 +12,18 @@ from helpers import back_home
 URL = os.environ.get('COURTYARD_TEST_URL', 'http://localhost:8003/')
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
 
+# What iOS 26.1+ paints its own status bar with in a Home Screen app: the first fixed element above the point
+# 4 px below the top centre, by its plain background colour (an approximation of WebKit's check).
+TOP_EDGE = """() => {
+    for (const hit of document.elementsFromPoint(innerWidth / 2, 4)) for (let el = hit; el && el !== document.documentElement; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed' || cs.position === 'sticky') return { id: el.id, bg: cs.backgroundColor, exploring: document.documentElement.classList.contains('exploring') };
+    }
+    return null;
+}"""
+def rgb(hex_colour):
+    return 'rgb(%d, %d, %d)' % tuple(int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--enable-unsafe-swiftshader'])
@@ -62,6 +74,8 @@ async def main():
         assert ' & ' in await A.locator('.world-couple b').inner_text()
         tint = await A.evaluate("() => document.querySelector('meta[name=theme-color]').content")
         assert tint.lower() != A.theme_before.lower() and tint.startswith('#'), (tint, A.theme_before)
+        top = await A.evaluate(TOP_EDGE)
+        assert top and top['exploring'] and top['id'] == 'app' and top['bg'] == rgb(tint), (top, tint)
         canvas = A.locator('.world-canvas')
         print('Neon plaza render:', await canvas.evaluate('(el) => ({ drawCalls: +el.dataset.drawCalls, triangles: +el.dataset.triangles })'), flush=True)
         async def position(page):
@@ -198,6 +212,8 @@ async def main():
         assert await A.locator('.world-enter').is_visible()
         # Leaving gives the status bar back to the app.
         assert (await A.evaluate("() => document.querySelector('meta[name=theme-color]').content")).lower() == A.theme_before.lower()
+        top = await A.evaluate(TOP_EDGE)
+        assert top and not top['exploring'] and top['bg'] == rgb(A.theme_before), (top, A.theme_before)
         await A.locator('.world-enter').click()
         await A.locator('.world-canvas[data-ready="yes"]').wait_for(timeout=30000)
         await A.locator('.world-canvas').dispatch_event('webglcontextlost')
