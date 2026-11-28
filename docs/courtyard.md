@@ -56,6 +56,14 @@ rate, encryption and Firebase rules. An app from before this change rebuilds pos
 drops `pace` and simply shows the partner walking, never an error. Running is 3 m/s on the same collision substeps
 (0.1 m) as walking.
 
+**Sitting together (2026-11-28, written with the change).** The places to sit move and grow: the plaza bench's two
+places are now hip to hip (x 3.97 and 4.43, z 2.47, backs to the backrest) and each lake bench has two (x −18.65,
+z 0.23 either side of its middle, facing the water). `cleanPose` accepts `mode: 'sit'` within 0.08 m of any of these
+six points (`BENCH_SEATS` in `state.ts`), as it accepted the two old ones. Nothing else changes: same fields, channel,
+envelope, encryption and rules. An app from before this change rejects a sit at a new place as out of bounds and
+shows the partner resting on the plaza bench until it updates. A wave, clap or cheer now lasts as long as its
+recording (`GESTURE_SECONDS`), on both phones; an older phone plays it shorter.
+
 ## Rendering and interaction budgets
 
 - One demand-driven WebGL renderer, capped pixel density, bounded textures and geometry; no scenery animation loop.

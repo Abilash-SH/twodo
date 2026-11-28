@@ -69,6 +69,17 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
   sun's glints on water) turns into a haze, so those stay capped. A NaN anywhere in the frame spreads through the
   bloom and blanks it (seen once during this work): `ease()` in `environment.ts` never returns NaN.
 
+## Current session: sitting together and natural reactions (2026-11-28, Claude)
+
+- Step 4 of the plan, on `feat/explore-sit-together`, stacked on #56, #57 and #58 (merged into it): `actor.ts` plays
+  two layers (above the hips, and the hips and legs) so gestures keep the legs still; gestures are a part of each
+  recording (`GESTURE_PARTS`) at its own speed for `GESTURE_SECONDS` (`state.ts`, both phones); after each mixer
+  update `adjust()` brings the hands together on a clap (two-bone IK), leans the spine on a bench and turns the neck and
+  head to a point (`lookAt`). Sitting uses `<f|m>_sit.json` (Rocketbox `*_sit_chair_breathe_01`), lowered onto the
+  0.495 m seat when needed. `state.ts` has `BENCH_SEATS` and `benchNear`; `scene.ts` sits on the nearest bench and
+  turns you to each other. `tests/courtyard.cjs` checks the pelvis on the seat, the feet on the ground and the hands
+  meeting on a clap for all four Explore faces.
+
 ## Current session: running in Explore (2026-11-28, Claude)
 
 - Step 3 of the owner's seven-step plan. On `feat/explore-run` (from `f8d1829`): the run clips (Rocketbox
