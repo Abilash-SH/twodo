@@ -261,7 +261,7 @@ and data checks, and a short iPhone checklist.
 - **The couple looks (this PR):** two more 3D people made from the owner's character sheets (olive overshirt and
   beard; brick-red overshirt and long dark-brown hair), with accessories and Explore smiles. No data change.
   `docs/characters.md`, "The couple looks".
-- **Explore by the hour (PR #49, merged):** full screen with the status bar in the sky's colour, a couple badge, light and
+- **Explore by the hour (PR #49, merged):** requested fullscreen with the status bar in the sky's colour, a couple badge, light and
   sky from the phone's clock (sunsets, night, moon, birds), realistic materials with neon only at night, a lakeside
   promenade and south/east streets, and 30 s of ambient life after the last touch. Presence format unchanged; the new
   walks are new positions. `docs/explore-city.md`, "The light follows the hour".
@@ -273,3 +273,11 @@ and data checks, and a short iPhone checklist.
 1. Read `AGENTS.md`, `design.md` and this file.
 2. Take the first ⏭ item. If it needs a schema, storage or security change, write that proposal first.
 3. Reproduce, add a failing test, fix, run the checks in `AGENTS.md`, open one PR, and update this file in it.
+
+- **Explore fullscreen follow-up (2026-11-28):** fullscreen manifest and actual sky-coloured page edge implemented
+  on a review branch; physical iPhone confirmation, build/typecheck and browser regression tests remain pending.
+  See `docs/iphone-validation.md`.
+
+- **Explore bottom viewport follow-up:** #50 deployed; owner reported a white bottom strip after fresh installation.
+  Scoped physical-screen gap compensation implemented on a review branch; device confirmation and regression
+  checks pending. See `docs/iphone-validation.md`.

@@ -3,7 +3,30 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-28 (Explore by the hour).
+Last updated: 2026-11-28 (Explore bottom viewport follow-up).
+
+## Current session: Explore bottom viewport (2026-11-28)
+
+- #50 merged and Pages deployed successfully; owner freshly installed and reports a white bottom strip.
+- Reference city measures physical screen size to extend scenery past the short viewport. This branch computes
+  a bounded gap (1–100 CSS px, matching screen width, no zoom/keyboard, installed iOS only) and extends only
+  foreground Explore, compensating bottom safe area so the HUD stays in the original visible viewport.
+- WebKit 313800/301994 also describe a system-owned gap CSS cannot reach; this is a scoped attempt, not a guarantee.
+  No change to the manifest, storage, sync, encryption, CSP or ordinary screen layout. Test 21 now simulates
+  a 62px gap and checks canvas/dock dimensions and restoration. Full build/typecheck/browser and real iPhone checks
+  have not been run here; draft until validated. Do not clear production app storage.
+
+## Current session: Explore portrait fullscreen (2026-11-28)
+
+- Follow-up to #49: owner showed a fullscreen Home Screen city reference and requested its approach for Twodo.
+  Branch `fix/ios-explore-fullscreen` requests manifest fullscreen, recognizes installed fullscreen mode,
+  keeps fixed-inset/VisualViewport sizing, and paints the actual document edge with the validated city sky
+  tint only while Explore is foregrounded. No storage, sync, encryption, CSP, dependencies or origin changes.
+- The manifest no longer locks orientation; check Android installed mode as well as iPhone. Test 21 now checks
+  manifest display, actual CSS edge colour and restoration. Physical iOS chrome is not covered by Chromium.
+- Build/typecheck/E2E were not run: the execution environment could not resolve GitHub to clone the source.
+  Draft for validation; run the normal AGENTS.md checks and the reference comparison in
+  `docs/iphone-validation.md` before merging. No production deployment.
 
 ## Current session: the couple looks (2026-11-28, Claude)
 
@@ -14,9 +37,8 @@ Last updated: 2026-11-28 (Explore by the hour).
   your own once. Details: docs/characters.md, "The couple looks".
 - No data change (the same `avatar` record). Test 13 now expects eight faces per look; `tests/courtyard.cjs` checks the
   two new faces and that their accessories ride on bones.
-- Still open from the same day: branch `fix/explore-status-bar` (white status bar in portrait on iOS 26.1+: html,
-  body and #app take the sky's colour while Explore is in front) is pushed and tested, with no PR yet; and the Explore
-  polish prompt (sunset, no trees, the house, your own photos in the badge).
+- The white status bar in portrait was handled by PR #50 (html, body and #app take the sky's colour while Explore is in
+  front); branch `fix/explore-status-bar` did the same and is not needed.
 
 ## Earlier session: Explore by the hour (2026-11-28, Claude)
 
