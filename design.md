@@ -229,6 +229,12 @@ their names on the roof edge in a white frame. Their colours are `--world-*` tok
 draws at up to 2 pixels per point, stepping down to 1.5 and then 1 on a phone that can't keep up.
 `docs/explore-city.md`, "A clear sunset, no trees, and two little houses".
 
+**The real moon and stars, 2026-11-28 (fifth request).** The sun and the moon are each one crisp disc with one
+smooth glow, never a ring or a second round, drawn at twice their true size. The moon is the real one: its phase,
+place and the side it is lit from follow the date and the hour; its face shows the real maria and bright craters;
+it is pale by day and warmer near the horizon. The night sky shows the real bright stars, a few of them coloured,
+fewer over the city than over the lake. `docs/explore-city.md`, "The real moon and stars".
+
 ## 6. Characters
 
 > **Web app, 2026-11-18:** the characters are now realistic 3D people (Microsoft Rocketbox, MIT), drawn with three.js;

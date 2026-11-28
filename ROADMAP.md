@@ -261,7 +261,7 @@ and data checks, and a short iPhone checklist.
 - **Sharper neon city (PR #48, merged):** bloom and multisampling, a violet sky with a planet, glass towers with glowing
   windows and neon edges, holograms, reflections, a name plate over your partner and three city residents, and a
   game-style display. Same footprint, presence and controls. `docs/explore-city.md`, "Earlier versions".
-- **Explore badge photos (this PR):** the couple badge shows your own profile photos (or initials), and test 21 checks
+- **Explore badge photos (PR #55, merged):** the couple badge shows your own profile photos (or initials), and test 21 checks
   the element iOS paints its status bar from.
 - **The couple looks (PR #53, merged):** two more 3D people made from the owner's character sheets (olive overshirt and
   beard; brick-red overshirt and long dark-brown hair), with accessories and Explore smiles. No data change.
@@ -270,11 +270,16 @@ and data checks, and a short iPhone checklist.
   sky from the phone's clock (sunsets, night, moon, birds), realistic materials with neon only at night, a lakeside
   promenade and south/east streets, and 30 s of ambient life after the last touch. Presence format unchanged; the new
   walks are new positions. `docs/explore-city.md`, "The light follows the hour".
-- **Clear sunset and two coloured houses (this PR):** a crisp sun with a soft halo instead of haze, a gold to pink to
+- **Clear sunset and two coloured houses (PR #54, merged):** a crisp sun with a soft halo instead of haze, a gold to pink to
   blue sky, a glitter path on the lake, clouds lit from below, a low-rise far shore where the winter sun sets; no
   trees for now; the Loft and the Garage in coloured plaster with white trims, teal and mustard doors, flowers,
   porch lights and warm windows; up to 2 pixels per point with a stepped fallback. Same walls, doors, routes and
   data. `docs/explore-city.md`, "A clear sunset, no trees, and two little houses".
+- **The real moon and stars (this PR):** one crisp disc each for the sun and the moon (no rings), the real moon (phase,
+  place, lit side, face, moonlight on the city and the lake) and the real bright stars by the sidereal time. No data
+  change. `docs/explore-city.md`, "The real moon and stars". Next in this plan: characters lit at night, running,
+  realistic sitting and reactions, together actions (a rose, stargazing, hugs), two Moments pillars, then Explore as
+  the main screen.
 - **Next art milestone:** compare the prototypes to the originals on a physical iPhone before expanding to
   additional looks or changing characters outside Explore.
 
