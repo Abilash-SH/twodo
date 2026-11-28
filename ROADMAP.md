@@ -265,6 +265,11 @@ and data checks, and a short iPhone checklist.
   sky from the phone's clock (sunsets, night, moon, birds), realistic materials with neon only at night, a lakeside
   promenade and south/east streets, and 30 s of ambient life after the last touch. Presence format unchanged; the new
   walks are new positions. `docs/explore-city.md`, "The light follows the hour".
+- **Clear sunset and two coloured houses (this PR):** a crisp sun with a soft halo instead of haze, a gold to pink to
+  blue sky, a glitter path on the lake, clouds lit from below, a low-rise far shore where the winter sun sets; no
+  trees for now; the Loft and the Garage in coloured plaster with white trims, teal and mustard doors, flowers,
+  porch lights and warm windows; up to 2 pixels per point with a stepped fallback. Same walls, doors, routes and
+  data. `docs/explore-city.md`, "A clear sunset, no trees, and two little houses".
 - **Next art milestone:** compare the prototypes to the originals on a physical iPhone before expanding to
   additional looks or changing characters outside Explore.
 

@@ -2,10 +2,42 @@
 
 Explore is a modern city by a lake, lit by the phone's own clock. You arrive on a granite plaza with a fountain, a
 bench, the night kitchen under an elevated train, a photo kiosk and towers of glass, concrete and charcoal. West of
-the plaza a wooden promenade runs along the lake, with trees, benches and street lamps; walks follow the streets to
+the plaza a wooden promenade runs along the lake, with benches and street lamps; walks follow the streets to
 the south and east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it opens the task patch).
 **Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
 reactions use their existing controls.
+
+## A clear sunset, no trees, and two little houses (2026-11-28, fourth request)
+
+Asked for: a clear sunset (crisp, not hazy), the trees removed for now, and the Loft and the Garage crisp and
+beautiful, with colour.
+
+- **A clear sunset** (`sky.ts`, `daylight.ts`, `environment.ts`): the sky itself stays under the bloom's threshold
+  (its brightness capped, its colour kept), so only the sun's small, crisp disc blooms, into a soft halo, instead of
+  a haze over the whole view. The sky is centred on the camera, so the sun is seen exactly where its light comes
+  from. Gold at the horizon, peach and pink about 10° up, blue overhead; the fog thins around sunset, so the city
+  and the far shore stay sharp; the shaded sides of buildings take the blue sky's light and only the sides facing
+  the sun are warm. Clouds are painted at twice the resolution with firmer puffs and a flat base, lit gold towards
+  the sun and pink away from it, from below. Once the sun has set, its direct light goes and the afterglow stays.
+- **The glitter path**: the low sun's glints on the rippled water (smoother water than before) make a bright path
+  from the sun towards you. Each glint keeps its colour but is capped in brightness, so they stay sparkles instead of
+  blooming into a white haze over the lake (the water's shader, `environment.ts`). It goes once the sun has set.
+- **The far shore** is low-rise to the south-west, where the sun goes down over the water through the winter, so its
+  disc stays in view as it sets (from about March to September it sets behind the taller towers further north).
+- **No trees for now**: their drawing and `TREES` in `state.ts` are gone, so their planters no longer block the
+  promenade and the streets. Benches and lamps stay; every route still passes (`tests/courtyard.cjs`).
+- **The two houses**: lime plaster in colour, painted on the phone at 512 px and laid at its true size (a tile every
+  1.3 m, so it stays crisp on any wall): warm terracotta sand for the Loft, sage for the Garage, over a darker base
+  course. White corners and cornice under a roof edge; white window frames with glazing bars, dark glass by day and
+  warm light after dark. The Loft has a teal door frame, doors (open, folded back inside), canopy and shutters, with
+  window boxes; the Garage a mustard roller door, rolled up. Flowers stand by each door; porch lanterns light the
+  wall and the ground after dark. Their names sit on the roof edge in a white frame, painted at twice the
+  resolution. Walls, doorways and every coordinate in `state.ts` are unchanged: everything on a wall stays within
+  .14 m of its face, inside the strip walking never enters, and canopies and lanterns are above head height.
+- **Sharper**: Explore draws up to 2 pixels per point (it was 1.5). A phone that can't keep up (24 of 40 frames slower
+  than 45 ms) steps down to 1.5, then to 1. Textures were already filtered anisotropically (up to 8×).
+- **Data**: nothing stored, synced or requested changes; no new origins; everything is painted on the phone. The
+  opening render is still about 105–110 draw calls and 70,000 triangles.
 
 ## The light follows the hour (2026-11-28, third request)
 
@@ -50,7 +82,7 @@ or off screen, nothing draws at all, as before.
 
 `state.ts` documents the walkable regions: the plaza as before, the promenade (x −19.3 to −8.9), the south walk
 (z 7.9 to 13.3) and the east walk (x 8.9 to 12.2), each overlapping the plaza a little so their seams are never a
-gap; trees, benches, the photographer and lamp posts are obstacles. A walk from any landmark to any other still
+gap; benches, the photographer and lamp posts are obstacles. A walk from any landmark to any other still
 finishes within 20 seconds (`tests/courtyard.cjs`).
 
 Presence is unchanged: the same encrypted pose, the same fields and bounds checks (`cleanPose` uses `walkable()`).
@@ -78,6 +110,13 @@ sun or moon has moved half a degree; the reflections only when the sky's colours
 5. With Reduce Motion on, nothing drifts and there are no birds.
 6. The Loft (Journal desk), the Garage (workbench), the bench, Moments, Chat, reactions and the avatar close-up work
    as before, in portrait and landscape.
+7. Around sunset (about 17:15 to 17:50 in late November in India, or set the phone's clock), at **Lakeside** turn
+   towards the sun: a small sharp sun with a soft glow over the low far shore, gold, then peach and pink, then blue
+   up the sky, a glitter path on the water and a sharp far shore; once it has set, the path goes and the afterglow
+   stays. No haze over the city or the two of you.
+8. From the plaza, look at the Loft and the Garage: coloured plaster, white trims, the teal door and shutters, the
+   mustard roller door, flowers and readable names; after dark, warm windows and porch lights. Walking along their
+   fronts and through the doors works as before.
 
 ## Earlier versions
 

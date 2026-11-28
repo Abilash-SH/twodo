@@ -16,6 +16,23 @@ Last updated: 2026-11-28 (Explore bottom viewport follow-up).
   a 62px gap and checks canvas/dock dimensions and restoration. Full build/typecheck/browser and real iPhone checks
   have not been run here; draft until validated. Do not clear production app storage.
 
+## Current session: Explore's clear sunset and two houses (2026-11-28, Claude)
+
+- Asked for: a clear sunset, no trees for now, and the Loft and Garage crisp and colourful. Built on
+  `feat/explore-city-art` (from `7b6a2db`); one topic, separate from the badge PR. `sky.ts` caps the sky under the
+  bloom threshold (only the sun's small disc blooms) and follows the camera; `daylight.ts` has a middle band (peach and
+  pink at sunset); `environment.ts` caps the sun's glints on the water (they make the glitter path without a haze),
+  fades the sun's direct light once it sets, lowers the far shore to the south-west, keeps the sky centred on the
+  camera (`follow(eye)` from `scene.ts`), and builds the two houses (`paintStucco` in
+  `city-art.ts`, tokens in `51-real-city.css`). `TREES` is gone from `state.ts`. `scene.ts` draws up to 2 pixels per
+  point, stepping down to 1.5 then 1. Details: `docs/explore-city.md`, "A clear sunset, no trees, and two little houses".
+- Checked at 17:15, 17:35 and 17:50 India time with Playwright's clock (facing the sun at Lakeside), and the houses
+  at noon and 19:30. The sun sets over the low-rise part of the far shore only from about October to February; the
+  rest of the year it sets behind towers (by design, noted in the doc). Not checked on a physical iPhone.
+- Bloom passes whole colours above luminance 1.05: anything very bright over a large area (the sky near the sun, the
+  sun's glints on water) turns into a haze, so those stay capped. A NaN anywhere in the frame spreads through the
+  bloom and blanks it (seen once during this work): `ease()` in `environment.ts` never returns NaN.
+
 ## Current session: Explore portrait fullscreen (2026-11-28)
 
 - Follow-up to #49: owner showed a fullscreen Home Screen city reference and requested its approach for Twodo.

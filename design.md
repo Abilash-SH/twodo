@@ -217,6 +217,16 @@ rounded type in sentence case, a white *Find* and a white stick knob; still neve
 stays awake for 30 seconds after the last touch, then rests; with Reduce Motion nothing drifts and there are no
 birds. `docs/explore-city.md`, "The light follows the hour".
 
+**Clear sunset and two coloured houses, 2026-11-28 (fourth request).** Sunsets are clear, never hazy: a small crisp
+sun with a soft halo (only the sun blooms; the sky stays under the bloom's threshold), gold at the horizon, peach and
+pink above it, blue overhead, a glitter path on the lake and clouds lit gold and pink from below; only the sides
+facing the sun turn warm. No trees for now. The Loft and the Garage are two little houses in coloured lime plaster:
+warm terracotta sand with teal (door, canopy, shutters) and sage with a mustard roller door, with white corners,
+window frames and cornice, a darker roof edge, flowers by the doors, warm windows and porch lanterns after dark, and
+their names on the roof edge in a white frame. Their colours are `--world-*` tokens in `51-real-city.css`. Explore
+draws at up to 2 pixels per point, stepping down to 1.5 and then 1 on a phone that can't keep up.
+`docs/explore-city.md`, "A clear sunset, no trees, and two little houses".
+
 ## 6. Characters
 
 > **Web app, 2026-11-18:** the characters are now realistic 3D people (Microsoft Rocketbox, MIT), drawn with three.js;

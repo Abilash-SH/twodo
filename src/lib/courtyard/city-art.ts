@@ -220,17 +220,33 @@ export function paintWindowsAtNight(context: CanvasRenderingContext2D, variant: 
   context.fillRect(0, 0, 5, 9);
 }
 
-export function paintWallPanels(context: CanvasRenderingContext2D) {
-  const panel = context.createLinearGradient(0, 0, 128, 128);
-  panel.addColorStop(0, '#e2ddd3');
-  panel.addColorStop(1, '#cfc9be');
-  context.fillStyle = panel;
-  context.fillRect(0, 0, 128, 128);
-  context.fillStyle = '#a9a398';
-  context.fillRect(0, 0, 2, 128);
-  context.fillRect(0, 125, 128, 3);
-  context.fillStyle = '#f1ede6';
-  context.fillRect(3, 0, 1, 128);
+/** Lime plaster in a colour: a fine grain, soft clouding and a few hairline marks, crisp at 512 px. */
+export function paintStucco(context: CanvasRenderingContext2D, colour: string, seed: number) {
+  const size = context.canvas.width, random = seededNoise(331 + seed * 17);
+  context.fillStyle = colour;
+  context.fillRect(0, 0, size, size);
+  for (let i = 0; i < 90; i++) {
+    const x = random() * size, y = random() * size, r = 30 + random() * 90;
+    const g = context.createRadialGradient(x, y, 0, x, y, r);
+    const light = random() < .5;
+    g.addColorStop(0, light ? 'rgba(255,255,255,.07)' : 'rgba(60,40,30,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = g;
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) context.fillRect(x - r + dx, y - r + dy, r * 2, r * 2);
+  }
+  const image = context.getImageData(0, 0, size, size), data = image.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const grain = (random() - .5) * 18;
+    data[i] += grain; data[i + 1] += grain; data[i + 2] += grain;
+  }
+  context.putImageData(image, 0, 0);
+  context.strokeStyle = 'rgba(70,50,40,.12)';
+  context.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    let x = random() * size, y = random() * size;
+    context.beginPath(); context.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (random() - .5) * 30; y += random() * 18; context.lineTo(x, y); }
+    context.stroke();
+  }
 }
 
 /** A shop or street sign: a charcoal panel, a coloured bar and white letters. By day it reads as a printed sign; the
