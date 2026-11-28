@@ -76,6 +76,24 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
   `environment.ts`: the pillars (colour, name sign, photo, light), `buildEnvironment(…, pillars)`; `scene.ts` passes
   `o.pillars` with the slot; `CourtyardHome.tsx` gives names and colours (`hueOf`) and the buttons (**Take a
   Moment** at yours, **See …'s Moment** at theirs). Next: step 7, Explore as the main screen.
+- **Plan for step 7 (Explore as the main screen; not started).** Today Explore is local state in
+  `home/BoardView.tsx` (`exploring`, default false; `.world-enter` turns it on; the dock under it still navigates to
+  the To-dos, Journal and Chat screens). Proposed, one PR:
+  1. Start in Explore when signed in, paired and WebGL works: `useState(() => paired && canExplore())`, decided on the
+     first render (no flash of the old Home); without WebGL, a 3D failure (`CourtyardHome` `fail`), no account or not
+     paired, the classic Home shows as today. Leaving with × goes to the classic Home for this launch.
+  2. In Explore the dock becomes Explore's own: **To-dos**, **Chat**, **Menu** (Routines, Planner, Moments, Settings;
+     Journal stays at the Loft desk and in the menu). No Home, To-dos or Chat tabs while Explore is in use.
+  3. To-dos and Chat open as panels over the city: the existing `TaskListView` and `ChatView` (keep their keyboard
+     rules: `useKeyboard`, `useTapKeep`; the chat stays mounted and parked) pushed through `nav.ts` as before, with a
+     class on the view that insets it from the top (the city shows above it), rounded top corners, sliding up with the
+     motion tokens. The city already stops drawing while covered. Back (and the left edge) closes one thing at a time
+     through `popView()`; a swipe down on the panel's grabber would be a new gesture: add it to
+     `docs/gesture-ownership.md` with its owner, or leave it out.
+  4. A new message from your partner while the chat is closed: a bubble over their name plate (`.world-plate`) for a
+     few seconds, from the message already on the phone (never sent anywhere), with Reduce Motion as a fade.
+  5. Tests: update test 13 (Home), 21 (Explore), the chat and to-do tests that start from Home, and run the full e2e
+     suite; check iPhone keyboard rules (test 6, 7, 8) with the panels.
 
 ## Current session: together, and more reactions (2026-11-28, Claude)
 
