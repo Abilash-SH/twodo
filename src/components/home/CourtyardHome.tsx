@@ -24,8 +24,8 @@ import { useApp } from '@/hooks/useApp';
 import { atBackEdge } from '@/hooks/useStackGestures';
 import { ChatCtl } from '../chat/chatCtl';
 import { openInviteSheet } from '../settings/AccountSheets';
+import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
-import { Portrait } from './Character';
 import { openMoments, pickMoment } from './Moments';
 
 const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, sitting: false, canSit: false, ready: false, partnerReady: false };
@@ -206,7 +206,8 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     <main className="world-home" aria-label="Our city, 3D Explore preview" style={{ ['--world-tint' as string]: tint }}>
       <div className="world-toolbar">
         <div className="world-couple">
-          <span className="world-couple-faces" aria-hidden="true"><Portrait look={mine} who={me} size={34} />{paired ? <Portrait look={theirs} who={pk} size={34} /> : null}</span>
+          {/* your own profile photos (set in Settings, synced encrypted and checked on load), or your initials */}
+          <span className="world-couple-faces" aria-hidden="true"><Avatar k={me} eager />{paired ? <Avatar k={pk} eager /> : null}</span>
           <span className="world-couple-txt"><b>{paired ? `${myName} & ${name}` : myName}</b><span role="status" data-presence={here && active ? 'live' : 'resting'}>{status}</span></span>
         </div>
         <button type="button" className="world-leave" onClick={leave} aria-label="Leave Explore"><Icon name="x" /></button>

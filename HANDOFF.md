@@ -5,7 +5,18 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-28 (Explore bottom viewport follow-up).
 
-## Current session: Explore bottom viewport (2026-11-28)
+## Current session: Explore's badge and status bar check (2026-11-28, Claude)
+
+- Asked for: the badge with our own DPs instead of avatar faces, and a test for the status bar fix. Built on
+  `feat/explore-badge-photos` (from `7b6a2db`): the badge uses `Avatar` (your profile photo, synced encrypted and
+  checked by `cleanPerson`, or your initial on your colour). Test 21 now checks the first fixed element at the top
+  centre (what iOS 26.1+ paints its bar from) has the sky's colour in Explore and the app's after leaving, and that the
+  badge shows photos or initials. `docs/iphone-validation.md` no longer names another app or its repository (the
+  owner asked that nothing of it be in the repo).
+- No full-width strip was added at the top: #50 already gives html, body and `#app` the sky's colour. If the bar is
+  still white on the iPhone, a fixed strip (12 px or more, plain sky colour, taking taps) is the next step.
+
+## Earlier session: Explore bottom viewport (2026-11-28)
 
 - #50 merged and Pages deployed successfully; owner freshly installed and reports a white bottom strip.
 - Reference city measures physical screen size to extend scenery past the short viewport. This branch computes

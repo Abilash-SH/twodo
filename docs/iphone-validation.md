@@ -30,14 +30,12 @@ No encryption, sync format, data sanitization, storage key, dependency, producti
 
 ## Explore portrait fullscreen — reference comparison (2026-11-28)
 
-Owner's request: match the installed People of Bengaluru city experience in portrait; prefer genuine edge-to-edge
-over merely tinting the status bar. Reference: https://github.com/peopleofcity/peopleofcity (layout.tsx,
-manifest.ts, globals.css under src/app). Its manifest requests fullscreen, Apple metadata is capable and
-black-translucent, viewport-fit is cover, and the root is fixed with a dark document background and measured
-app height. Twodo already has fixed inset sizing and keyboard-aware VisualViewport measurements; do not copy
-the game's keyboard assumptions or its artwork. Request fullscreen and retain safe-area HUDs. Paint the actual
-html/body and shell with the existing validated sky tint while Explore is foregrounded, not only theme-color.
-Restore the ordinary theme when leaving or opening another screen, sheet or keyboard.
+Owner's request: Explore should fill the portrait screen like other installed city apps; prefer genuine edge-to-edge
+over merely tinting the status bar. The manifest requests fullscreen, Apple metadata is capable and
+black-translucent, viewport-fit is cover, and Twodo keeps its own fixed inset sizing and keyboard-aware VisualViewport
+measurements. Paint the actual html/body and shell with the existing validated sky tint while Explore is
+foregrounded, not only theme-color. Restore the ordinary theme when leaving or opening another screen, sheet or
+keyboard. Nothing is copied from any other app or repository.
 
 WebKit reports https://bugs.webkit.org/show_bug.cgi?id=301994 and
 https://bugs.webkit.org/show_bug.cgi?id=317153 show OS-owned chrome and installation-time differences.
@@ -55,11 +53,10 @@ Do not claim OS-level fullscreen until a physical iPhone confirms it.
 
 ### Bottom strip after fresh installation (follow-up to #50)
 
-Reference implementation: https://github.com/peopleofcity/peopleofcity/blob/main/src/game/device.ts
-uses the long/short physical screen side and innerHeight to size its canvas. Twodo adapts this only for foreground
-Explore: measure the discrepancy at rest, reject zoom, width mismatch, keyboard and gaps over 100 CSS pixels,
-and add the same discrepancy to the city HUD's bottom inset so controls never move below the original viewport.
-No viewport units or permanent screen-height layout for chat.
+Some installed iPhones report a viewport shorter than the physical screen. Twodo compares the physical screen size
+with the visual viewport only for foreground Explore: it measures the discrepancy at rest, rejects zoom, width
+mismatch, the keyboard and gaps over 100 CSS pixels, and adds the same discrepancy to the city HUD's bottom inset so
+controls never move below the original viewport. No viewport units or permanent screen-height layout for chat.
 
 On a physical iPhone compare the existing and freshly installed icon, portrait and landscape. Check top and
 bottom separately and record a screenshot of the entire screen with the clock and home indicator visible.

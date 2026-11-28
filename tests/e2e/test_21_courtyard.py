@@ -12,6 +12,18 @@ from helpers import back_home
 URL = os.environ.get('COURTYARD_TEST_URL', 'http://localhost:8003/')
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
 
+# What iOS 26.1+ paints its own status bar with in a Home Screen app: the first fixed element under the point 4 px
+# below the top centre, by its plain background colour (an approximation of WebKit's check).
+TOP_EDGE = """() => {
+    for (const hit of document.elementsFromPoint(innerWidth / 2, 4)) for (let el = hit; el && el !== document.documentElement; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed' || cs.position === 'sticky') return { id: el.id, bg: cs.backgroundColor };
+    }
+    return null;
+}"""
+def rgb(hex_colour):
+    return 'rgb(%d, %d, %d)' % tuple(int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--enable-unsafe-swiftshader'])
@@ -74,6 +86,16 @@ async def main():
           return root.dataset.exploreEdge === 'true'
             && [root, document.body, document.querySelector('#app')].every(el => getComputedStyle(el).backgroundColor === rgb);
         }""")
+        edge = await A.evaluate("() => document.documentElement.style.getPropertyValue('--world-edge-tint').trim()")
+        top = await A.evaluate(TOP_EDGE)
+        assert top and top['id'] == 'app' and top['bg'] == rgb(edge), ('the status bar is painted from the sky', top, edge)
+        # The badge shows your own profile photos, or your initials on your colours, never the 3D characters.
+        faces = await A.evaluate("""() => [...document.querySelectorAll('.world-couple-faces > *')].map(el => ({
+            cls: el.className, img: (el.querySelector('img') || { getAttribute: () => '' }).getAttribute('src') || '', text: el.textContent.trim() }))""")
+        photos = await A.evaluate("""() => { const d = JSON.parse(localStorage.getItem('twodo:data')), me = JSON.parse(localStorage.getItem('twodo:local')).me;
+            return [me, me === 'a' ? 'b' : 'a'].map(k => !!(d.people && d.people[k] && d.people[k].photo)); }""")
+        assert len(faces) == 2 and all(f['cls'].split()[0] == 'av' for f in faces), faces
+        assert [f['img'].startswith('data:image/jpeg') for f in faces] == photos and all(f['img'] or len(f['text']) == 1 for f in faces), (faces, photos)
         # Simulate the reported iOS 62px short viewport. Only foreground Explore grows;
         # the bottom dock stays within the original visible viewport. Restore the browser before other checks.
         await A.evaluate("""() => {
@@ -237,6 +259,8 @@ async def main():
         await A.wait_for_function("() => !document.documentElement.hasAttribute('data-explore-edge')")
         assert (await A.evaluate("() => document.querySelector('meta[name=theme-color]').content")).lower() == A.theme_before.lower()
         assert await A.evaluate("() => getComputedStyle(document.documentElement).backgroundColor") == A.edge_before
+        top = await A.evaluate(TOP_EDGE)
+        assert top and top['id'] == 'app' and top['bg'] == A.edge_before, ('the status bar is the app colour again', top)
         assert await A.evaluate("() => !document.documentElement.style.getPropertyValue('--world-edge-tint')")
         await A.locator('.world-enter').click()
         await A.locator('.world-canvas[data-ready="yes"]').wait_for(timeout=30000)

@@ -258,7 +258,9 @@ and data checks, and a short iPhone checklist.
 - **Sharper neon city (PR #48, merged):** bloom and multisampling, a violet sky with a planet, glass towers with glowing
   windows and neon edges, holograms, reflections, a name plate over your partner and three city residents, and a
   game-style display. Same footprint, presence and controls. `docs/explore-city.md`, "Earlier versions".
-- **The couple looks (this PR):** two more 3D people made from the owner's character sheets (olive overshirt and
+- **Explore badge photos (this PR):** the couple badge shows your own profile photos (or initials), and test 21 checks
+  the element iOS paints its status bar from.
+- **The couple looks (PR #53, merged):** two more 3D people made from the owner's character sheets (olive overshirt and
   beard; brick-red overshirt and long dark-brown hair), with accessories and Explore smiles. No data change.
   `docs/characters.md`, "The couple looks".
 - **Explore by the hour (PR #49, merged):** requested fullscreen with the status bar in the sky's colour, a couple badge, light and
