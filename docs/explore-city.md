@@ -30,13 +30,16 @@ top, realistic rather than flashy lights, a real sky by the time of day with sun
 - **The lake**: rippled water that catches the sun (the ripples drift slowly), a seawall, a glass railing, a far
   shore about 300 m away with its own skyline (hazy by day, lit windows at night).
 - **Full screen**: the city runs under the status bar and under the bar at the bottom. Home's header gives way to a
-  badge with both faces, both first names and whether your partner is here; the place and the time of day sit
+  badge with your own profile photos (the ones set in Settings; your initial on your colour if there is none), both
+  first names and whether your partner is here; the place and the time of day sit
   below it; the way out (×) is top right. The doors (Task patch, Moments, camera, photos) sit above the bar, the
   stick and actions above them; in landscape the doors stack above the stick so the middle stays clear.
 - **The status bar**: the manifest requests fullscreen. While Explore is in front, both the actual document edge
   and theme colour take the rendered sky tint (exposure, vignette, ACES tone mapping); leaving Explore or covering
   it restores the ordinary theme. Some iOS builds reserve or blur this OS-owned area even with the fullscreen
-  request. See `docs/iphone-validation.md` for the physical-device check.
+  request: then iOS paints its own bar from the plain background of the first fixed element at the top (`#app`), which
+  is the sky's colour while Explore is in front. Test 21 checks that element at the top centre, in Explore and after
+  leaving. See `docs/iphone-validation.md` for the physical-device check.
 
 ### Staying alive, then resting
 
@@ -68,7 +71,8 @@ sun or moon has moved half a degree; the reflections only when the sky's colours
 ## Physical iPhone checklist
 
 1. Open **Home → Explore our place**: the city fills the screen, the status bar shows the sky's colour (not white),
-   and the badge shows both your names and faces. Leave with × and the status bar is the app's colour again.
+   and the badge shows both your names and your own profile photos (or initials). Leave with × and the status bar
+   is the app's colour again.
 2. At midday the city is daylit, signs read as printed signs, nothing glows. Around sunset (or set the phone's
    clock) the sky turns gold and pink, windows begin to light; at night the windows, street lamps and moon are lit
    and the two of you are still visible.

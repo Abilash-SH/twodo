@@ -258,6 +258,8 @@ and data checks, and a short iPhone checklist.
 - **Sharper neon city (PR #48, merged):** bloom and multisampling, a violet sky with a planet, glass towers with glowing
   windows and neon edges, holograms, reflections, a name plate over your partner and three city residents, and a
   game-style display. Same footprint, presence and controls. `docs/explore-city.md`, "Earlier versions".
+- **Explore badge photos (this PR):** the couple badge shows your own profile photos (or initials), and test 21 checks
+  the element iOS paints its status bar from.
 - **Explore by the hour:** requested fullscreen with the status bar in the sky's colour, a couple badge, light and
   sky from the phone's clock (sunsets, night, moon, birds), realistic materials with neon only at night, a lakeside
   promenade and south/east streets, and 30 s of ambient life after the last touch. Presence format unchanged; the new

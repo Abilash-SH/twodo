@@ -78,8 +78,9 @@
   border-radius: 26px; background: var(--world-panel-bg); box-shadow: inset 0 0 0 1px var(--world-line); pointer-events: auto; }
 /* (the older toolbar rules style every span in it: these are specific enough to undo that) */
 .courtyard-on .world-couple-faces { display: flex; flex: none; }
-.courtyard-on .world-couple-faces .cv-portrait { display: inline-block; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #0e131c; }
-.courtyard-on .world-couple-faces .cv-portrait + .cv-portrait { margin-left: -11px; }
+.courtyard-on .world-couple-faces .av { display: inline-block; flex: none; width: 34px; height: 34px; font-size: 15px; line-height: 34px;
+  color: #fff; text-align: center; box-shadow: 0 0 0 2px #0e131c; }
+.courtyard-on .world-couple-faces .av + .av { margin-left: -11px; }
 .courtyard-on .world-couple-txt { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; text-align: left; text-transform: none; letter-spacing: 0; }
 .world-couple-txt b { font: 700 15px/19px var(--round); color: var(--world-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .courtyard-on .world-couple-txt span { display: block; flex: none; font: 600 12px/16px var(--round); text-align: left; text-transform: none; letter-spacing: 0; color: var(--world-ink2);
