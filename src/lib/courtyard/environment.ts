@@ -9,7 +9,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { buildBirds } from './birds';
 import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintRipples, paintSign, paintStucco, paintWindowsAtNight, seededNoise } from './city-art';
 import { mixHex, type Daylight } from './daylight';
-import { buildSky, MOON, skyReflections } from './sky';
+import { buildSky, skyReflections } from './sky';
 import {
   BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_KIOSK, PLAZA_FIXTURES, ROOMS, SOUTH_KERB,
   STREET_LAMPS, TASK_TERMINAL, walls, type RoomName, type Solid,
@@ -84,7 +84,6 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   key.shadow.normalBias = .05;
   key.shadow.bias = -.0006;
   scene.add(key, key.target);
-  const moonDir = MOON.clone();
   const lamps: T.PointLight[] = [];
   for (const [role, x, y, z, reach] of [
     ['lamp', FOUNTAIN.x, 2.4, FOUNTAIN.z + 1.6, 9], ['amber', .1, 2.3, -9.2, 8], ['lamp', MOMENTS_KIOSK.x - .5, 2.4, MOMENTS_KIOSK.z + 1, 7],
@@ -530,12 +529,13 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       sky.update(d);
       const night = d.night, evening = Math.max(night, d.golden * .45);
       const bySun = d.elevation > -4;
-      if (bySun) keyDir.set(d.sun[0], Math.max(.06, d.sun[1]), d.sun[2]).normalize(); else keyDir.copy(moonDir);
+      if (bySun) keyDir.set(d.sun[0], Math.max(.06, d.sun[1]), d.sun[2]).normalize(); else keyDir.set(d.moon.dir[0], Math.max(.06, d.moon.dir[1]), d.moon.dir[2]).normalize();
       key.position.copy(key.target.position).addScaledVector(keyDir, 70);
       key.color.set(bySun ? d.sunColor : '#aebfdc');
       // the low sun stays strong (warm light on the sides facing it, a glitter path on the lake) until it touches the
-      // far shore, and is gone once it has set: after that only the sky lights the city
-      key.intensity = bySun ? 2.9 * ease(-1, 4.5, d.elevation) : .45 * night;
+      // far shore, and is gone once it has set: after that only the sky lights the city. At night the moon lights it,
+      // as much as its phase and height allow (a full moon high up casts shadows; no moon, no moonlight).
+      key.intensity = bySun ? 2.9 * ease(-1, 4.5, d.elevation) : .55 * night * Math.pow(d.moon.illumination, 1.5) * ease(-1, 8, d.moon.elevation);
       if (renderer && lastKey.angleTo(keyDir) > .01) { lastKey.copy(keyDir); renderer.shadowMap.needsUpdate = true; }
       skyTop.set(d.zenith).lerp(mix.set(d.horizon), .35);
       // the sky's own light, and moonlight at night: soft and blue, enough to see each other by. At sunset it comes
