@@ -8,6 +8,8 @@ import { SKINS } from './characters';
 
 export interface Person3 { id: string; look: Look; skin: Skin; hair: Hair }
 export const PEOPLE: Person3[] = [
+  // the couple looks (2026-11-28, from the owner's character sheets; scripts/people/couple_looks.py): listed first
+  { id: 'f15', look: 'female', skin: 'honey', hair: 'chestnut' }, { id: 'm18', look: 'male', skin: 'caramel', hair: 'espresso' },
   { id: 'f07', look: 'female', skin: 'honey', hair: 'espresso' }, { id: 'f03', look: 'female', skin: 'honey', hair: 'black' },
   { id: 'f11', look: 'female', skin: 'caramel', hair: 'black' }, { id: 'f05', look: 'female', skin: 'peach', hair: 'black' },
   { id: 'f14', look: 'female', skin: 'peach', hair: 'chestnut' }, { id: 'f12', look: 'female', skin: 'porcelain', hair: 'black' },
@@ -28,9 +30,11 @@ export const modelUrl = (p: Person3): string => asset(`people/${p.id}.glb`);
 export const faceUrl = (p: Person3): string => asset(`people/${p.id}.jpg`);
 
 /** The two facial geometry prototypes share the selected person's original rig and colour textures. */
+/** the people with an Explore face that smiles (docs/explore-faces.md) */
+const EXPLORE_FACES = ['f07', 'm17', 'f15', 'm18'];
 export function exploreModels(p: Person3, imported?: string): string[] {
   const sources = imported ? [imported] : [];
-  if (p.id === 'f07' || p.id === 'm17') sources.push(asset(`people/explore/${p.id}.glb`));
+  if (EXPLORE_FACES.includes(p.id)) sources.push(asset(`people/explore/${p.id}.glb`));
   sources.push(modelUrl(p));
   return sources;
 }

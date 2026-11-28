@@ -5,7 +5,20 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-28 (Explore by the hour).
 
-## Current session: Explore by the hour (2026-11-28, Claude)
+## Current session: the couple looks (2026-11-28, Claude)
+
+- Asked for: our characters in Explore as in the owner's two character sheets (pasted in the chat, not in the repo).
+  Built on `feat/couple-characters`: two more 3D people, `m18` (Male · Caramel · Espresso, from `m06`) and `f15`
+  (Female · Honey · Chestnut, from `f03`), repainted and dressed by `scripts/people/couple_looks.py`, with Explore
+  smiles from `explore_faces.py`. They are first in Settings → *Your character* → *Pick your person*. Each of you picks
+  your own once. Details: docs/characters.md, "The couple looks".
+- No data change (the same `avatar` record). Test 13 now expects eight faces per look; `tests/courtyard.cjs` checks the
+  two new faces and that their accessories ride on bones.
+- Still open from the same day: branch `fix/explore-status-bar` (white status bar in portrait on iOS 26.1+: html,
+  body and #app take the sky's colour while Explore is in front) is pushed and tested, with no PR yet; and the Explore
+  polish prompt (sunset, no trees, the house, your own photos in the badge).
+
+## Earlier session: Explore by the hour (2026-11-28, Claude)
 
 - Asked for: full screen like other city apps (the status bar was white), a badge instead of the two names across
   the top, realistic rather than flashy lights, a real sky by the time of day with sunsets and birds, and a bigger
