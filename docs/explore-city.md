@@ -100,6 +100,17 @@ The opening phone-sized Chromium render is about 85–120 draw calls (including 
 70,000 triangles, plus three residents' models (same origin). The shadow map is drawn once and again only when the
 sun or moon has moved half a degree; the reflections only when the sky's colours change.
 
+## Running (2026-11-28, seventh request)
+
+A **Run** toggle sits just above the stick (beside it in landscape): with it on, the stick, the arrow keys and every
+route (Walk to, Find, the bench) run at 3 m/s instead of walking at 1.45. Pushing the stick past its edge also runs,
+for as long as the finger stays out there (its ring brightens), and so does holding Shift with the keys. The run is
+real motion capture (Rocketbox, MIT: `m_run_neutral_01`, `f_run_neutral_01`, made with
+`scripts/people/motions_blender.py` into `public/people/motion/<f|m>_run.json`), played at the speed it was
+recorded for, so the feet don't slide; walking and running blend into each other. Collision is unchanged (0.1 m
+steps). Your partner sees you run: the pose carries an optional `pace: 'run'` (`docs/courtyard.md`, "Running"); a
+phone on an older version simply shows you walking. Offline without the run file, running plays the walk, faster.
+
 ## Physical iPhone checklist
 
 1. Open **Home → Explore our place**: the city fills the screen, the status bar shows the sky's colour (not white),
@@ -121,6 +132,8 @@ sun or moon has moved half a degree; the reflections only when the sky's colours
 8. From the plaza, look at the Loft and the Garage: coloured plaster, white trims, the teal door and shutters, the
    mustard roller door, flowers and readable names; after dark, warm windows and porch lights. Walking along their
    fronts and through the doors works as before.
+9. Tap **Run**, then walk with the stick: you run, the feet keep pace with the ground, and Walk to runs too. Tap it
+   again to walk. Push the stick past its edge to run without the toggle. Your partner's phone shows you running.
 
 ## Earlier versions
 

@@ -3,7 +3,9 @@ export interface Point { x: number; z: number }
 export type PoseMode = 'idle' | 'walk' | 'sit' | 'wave';
 export const GESTURES = ['wave', 'clap', 'cheer'] as const;
 export type WorldGesture = typeof GESTURES[number];
-export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture }
+export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture; pace?: 'run' }
+/** metres a second: walking, and running (docs/courtyard.md, "Running") */
+export const WALK_SPEED = 1.45, RUN_SPEED = 3;
 export interface WorldEnvelope { u: number; d: string }
 export const LEASE_MS = 12000;
 export const SPAWN: Point = { x: 0, z: 5.4 };
@@ -179,7 +181,8 @@ export function cleanPose(raw: unknown): WorldPose | null {
   if (Math.abs(yaw) > Math.PI || t < 1 || t > 8.64e15) return null;
   if (q.mode === 'sit' ? !SEATS.some(p => Math.hypot(p.x - x, p.z - z) < .08) : !walkable(x, z)) return null;
   const gesture = q.mode === 'wave' && GESTURES.find(value => value === q.gesture);
-  return { v: 1, session: q.session, seq: q.seq as number, t, x, z, yaw, mode: q.mode as PoseMode, ...(gesture ? { gesture } : {}) };
+  const running = q.mode === 'walk' && q.pace === 'run';
+  return { v: 1, session: q.session, seq: q.seq as number, t, x, z, yaw, mode: q.mode as PoseMode, ...(gesture ? { gesture } : {}), ...(running ? { pace: 'run' as const } : {}) };
 }
 export function cleanEnvelope(raw: unknown): WorldEnvelope | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;

@@ -146,6 +146,19 @@ async def main():
         assert await canvas.get_attribute('data-camera-yaw') != initial_yaw, 'the second finger controls the camera'
         await B.wait_for_function("expected => { const c=document.querySelector('.world-canvas'); return c.dataset.peer==='live' && Math.hypot(Number(c.dataset.peerX)-expected[0],Number(c.dataset.peerZ)-expected[1])<.1; }", arg=after, timeout=6000)
         print('PASS: simultaneous touch movement/look; partner receives position', flush=True)
+        # Running: the Run toggle runs with the keys too, and the partner's phone shows a run (the pace travels encrypted)
+        run = A.get_by_role('button', name='Run', exact=True)
+        await run.click()
+        assert await run.get_attribute('aria-pressed') == 'true'
+        await A.locator('.world-stick').focus()
+        await A.keyboard.down('ArrowDown')
+        await A.wait_for_function("() => document.querySelector('.world-canvas').dataset.pace === 'run'", timeout=5000)
+        await B.wait_for_function("() => document.querySelector('.world-canvas').dataset.peerPace === 'run'", timeout=8000)
+        await A.keyboard.up('ArrowDown')
+        await run.click()
+        assert await run.get_attribute('aria-pressed') == 'false'
+        await A.wait_for_function("() => document.querySelector('.world-canvas').dataset.pace === ''", timeout=5000)
+        print('PASS: running, seen by the partner', flush=True)
         await A.get_by_role('button', name='React', exact=True).click()
         await A.get_by_role('button', name='Clap', exact=True).click()
         await B.wait_for_function("window.seenWorldReactions.has('clap')", timeout=18000)

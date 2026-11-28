@@ -59,6 +59,9 @@ assert(state.cleanPose({ ...pose, ...state.DESTINATIONS.lake }), 'a pose on the 
 assert.equal(state.cleanPose({ ...pose, x: -25, z: 2 }), null, 'never in the lake');
 assert.equal(state.cleanPose({ ...pose, mode: 'wave', gesture: 'unrecognized' }).gesture, undefined);
 assert.equal(state.cleanPose({ ...pose, gesture: 'cheer' }).gesture, undefined);
+// running travels as an optional pace on a walk, and is dropped anywhere else
+assert.equal(state.cleanPose({ ...pose, mode: 'walk', pace: 'run' }).pace, 'run');
+for (const odd of [{ mode: 'idle', pace: 'run' }, { mode: 'walk', pace: 'sprint' }, { mode: 'walk', pace: 1 }]) assert.equal(state.cleanPose({ ...pose, ...odd }).pace, undefined);
 assert(state.cleanPose({ ...pose, ...state.SEATS[0], mode: 'sit' }));
 assert(!('secret' in state.cleanPose({ ...pose, secret: 'never retained' })));
 assert.equal(state.cleanEnvelope({ u: 1, d: 'A'.repeat(1025) }), null);
@@ -159,6 +162,7 @@ async function faces() {
     const gender = id[0];
     const actor = await loadActor(['bad-import.glb', refined, original], gender, signal);
     const face = actor.holder.getObjectByName('TwodoFace');
+    actor.mode('run', false); actor.update(.2, false); actor.mode('idle', false); // a run cycle plays (and blends back)
     assert(face?.isSkinnedMesh, 'the new face uses the humanoid skin');
     assert(face.skeleton.bones.includes(actor.head), 'both the face and camera use the same head bone');
     for (const attr of Object.values(face.geometry.attributes)) {

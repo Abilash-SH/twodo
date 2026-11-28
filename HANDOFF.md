@@ -44,6 +44,18 @@ Last updated: 2026-11-28 (Explore bottom viewport follow-up).
   sun's glints on water) turns into a haze, so those stay capped. A NaN anywhere in the frame spreads through the
   bloom and blanks it (seen once during this work): `ease()` in `environment.ts` never returns NaN.
 
+## Current session: running in Explore (2026-11-28, Claude)
+
+- Step 3 of the owner's seven-step plan. On `feat/explore-run` (from `f8d1829`): the run clips (Rocketbox
+  `m_run_neutral_01`, `f_run_neutral_01`, converted with `scripts/people/motions_blender.py`, Blender 4; a sparse clone
+  of the Rocketbox repository was at `/tmp/rb/repo`), `actor.ts` (`ActorMode` adds `run`; without the file the walk
+  plays faster), `scene.ts` (`run(on)`, `input(x, y, sprint)`, 3 m/s, `pace` in the pose and `data-pace` /
+  `data-peer-pace` on the canvas), `state.ts` (`pace` in `cleanPose`, `WALK_SPEED`/`RUN_SPEED`), `presence.ts`, the
+  toggle in `CourtyardHome.tsx` + `54-explore-run.css`. Data decision in `docs/courtyard.md` ("Running"). Test 21
+  checks the toggle and that the partner sees the run.
+- Not this PR, noted for later: `public/sw.js` caches only the `f07`/`m17` Explore faces offline, not the couple
+  looks' (`f15`, `m18`) added in #53.
+
 ## Current session: Explore portrait fullscreen (2026-11-28)
 
 - Follow-up to #49: owner showed a fullscreen Home Screen city reference and requested its approach for Twodo.

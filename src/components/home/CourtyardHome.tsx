@@ -62,6 +62,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const [report, setReport] = useState(INITIAL), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState<Connection>('connecting'), [here, setHere] = useState(false);
   const [reactions, showReactions] = useState(false);
+  const [running, setRunning] = useState(false), runningNow = useRef(running); runningNow.current = running;
   const [reaction, setReaction] = useState<WorldGesture | null>(null);
   const entries = useStore(navState).entries, sheets = useStore(sheetStore), adding = useStore(boardAdd);
   const alerts = useStore(alertStore), viewingPhoto = useStore(photoStore), timer = useStore(focusOpen), gate = useStore(gateStore);
@@ -120,7 +121,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
           labels: [null, plate.current], residents,
         });
-        world.current = handle; handle.active(activity.current);
+        world.current = handle; handle.active(activity.current); handle.run(runningNow.current);
       }).catch(fail);
     };
     const ro = new ResizeObserver(es => {
@@ -157,10 +158,12 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     const b = box.current, s = stick.current, k = knob.current; if (!b || !s || !k) return;
     let lookId: number | null = null, moveId: number | null = null, lastX = 0, lastY = 0, centreX = 0, centreY = 0, mouseLook = false, mouseMove = false, touchAt = -1e9;
     const keys = new Set<string>();
+    let shift = false;
     const centre = () => { const r = s.getBoundingClientRect(); centreX = r.left + r.width / 2; centreY = r.top + r.height / 2; };
-    const move = (x: number, y: number) => { const dx = x - centreX, dy = y - centreY, distance = Math.hypot(dx, dy), limit = 35, f = Math.min(1, limit / Math.max(1, distance)); k.style.transform = `translate3d(${dx * f}px,${dy * f}px,0)`; world.current?.input(dx * f / limit, dy * f / limit); };
-    const releaseMove = () => { moveId = null; mouseMove = false; k.style.transform = ''; world.current?.input(0, 0); };
-    const reset = () => { releaseMove(); lookId = null; mouseLook = false; keys.clear(); };
+    // pushing past the stick's edge runs, for as long as the finger stays out there
+    const move = (x: number, y: number) => { const dx = x - centreX, dy = y - centreY, distance = Math.hypot(dx, dy), limit = 35, f = Math.min(1, limit / Math.max(1, distance)), sprint = distance > limit * 1.3; k.style.transform = `translate3d(${dx * f}px,${dy * f}px,0)`; s.dataset.sprint = sprint ? 'yes' : ''; world.current?.input(dx * f / limit, dy * f / limit, sprint); };
+    const releaseMove = () => { moveId = null; mouseMove = false; k.style.transform = ''; s.dataset.sprint = ''; world.current?.input(0, 0); };
+    const reset = () => { releaseMove(); lookId = null; mouseLook = false; keys.clear(); shift = false; };
     const start = (e: TouchEvent) => {
       touchAt = e.timeStamp; if (!activity.current) return;
       for (const touch of Array.from(e.changedTouches)) {
@@ -182,9 +185,14 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
       if (mouseMove || mouseLook) e.preventDefault();
     };
     const map: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
-    const keyInput = () => world.current?.input(Number(keys.has('right')) - Number(keys.has('left')), Number(keys.has('down')) - Number(keys.has('up')));
-    const kd = (e: KeyboardEvent) => { if (!activity.current || !map[e.key] || (e.target as Element).matches('input,textarea,select,[contenteditable]') || !(e.target as Element).closest('.world-home')) return; e.preventDefault(); e.stopPropagation(); keys.add(map[e.key]); keyInput(); };
-    const ku = (e: KeyboardEvent) => { if (map[e.key]) { keys.delete(map[e.key]); keyInput(); } };
+    const keyInput = () => world.current?.input(Number(keys.has('right')) - Number(keys.has('left')), Number(keys.has('down')) - Number(keys.has('up')), shift);
+    const kd = (e: KeyboardEvent) => {
+      if (!activity.current || (e.target as Element).matches('input,textarea,select,[contenteditable]') || !(e.target as Element).closest('.world-home')) return;
+      if (e.key === 'Shift') { shift = true; if (keys.size) keyInput(); return; } // hold Shift to run
+      if (!map[e.key]) return;
+      e.preventDefault(); e.stopPropagation(); keys.add(map[e.key]); keyInput();
+    };
+    const ku = (e: KeyboardEvent) => { if (e.key === 'Shift') { shift = false; if (keys.size) keyInput(); } else if (map[e.key]) { keys.delete(map[e.key]); keyInput(); } };
     const visibility = () => { if (document.hidden) reset(); };
     const focusOut = (e: FocusEvent) => { if (!b.contains(e.relatedTarget as Node | null)) { keys.clear(); if (moveId === null && !mouseMove) world.current?.input(0, 0); } };
     b.addEventListener('touchstart', start, { passive: false }); b.addEventListener('touchmove', follow, { passive: false }); b.addEventListener('touchend', end); b.addEventListener('touchcancel', reset); b.addEventListener('mousedown', md);
@@ -236,7 +244,8 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
               }}>{REACTIONS[gesture]}</button>)}
             </div> : null}
           </div>
-          <button type="button" className="world-stick" ref={stick} aria-label="Walk: drag this control, or focus it and use arrow keys or W A S D"><span className="world-stick-base" aria-hidden="true" /><span className="world-stick-knob" ref={knob} aria-hidden="true"><Icon name="arrowUp" /></span></button>
+          <button type="button" className="world-stick" ref={stick} aria-label="Walk: drag this control, or focus it and use arrow keys or W A S D. Drag past its edge, or hold Shift, to run."><span className="world-stick-base" aria-hidden="true" /><span className="world-stick-knob" ref={knob} aria-hidden="true"><Icon name="arrowUp" /></span></button>
+          <button type="button" className="world-run" aria-pressed={running} onClick={() => { setRunning(on => !on); world.current?.run(!running); }}>Run</button>
           <div className="world-interactions">
             <button type="button" onClick={() => world.current?.viewAvatar()} aria-pressed={report.portrait}>{report.portrait ? 'Back to explore' : 'View avatar'}</button>
             <button type="button" onClick={() => showReactions(v => !v)} aria-expanded={reactions}>React</button>
