@@ -303,7 +303,7 @@ async def main():
         other = 'Male' if before[0] == 'female' else 'Female'
         await A.click(f'.chv-pick[data-look="{other.lower()}"]'); await A.wait_for_timeout(300)
         faces = await q("[...document.querySelectorAll('.chv-face')].map(f => [f.dataset.person, f.getAttribute('aria-label')])")
-        assert len(faces) == 7 and all(f[0][0] == other[0].lower() for f in faces), ('seven people to pick from, of that look', faces)
+        assert len(faces) == 8 and all(f[0][0] == other[0].lower() for f in faces), ('eight people to pick from, of that look', faces)
         person = faces[-1][0]; skin, hair = faces[-1][1].split(' skin, ')[0], faces[-1][1].split(' skin, ')[1].split(' hair')[0].capitalize()
         await A.click(f'.chv-face[data-person="{person}"]'); await A.wait_for_timeout(300)
         await A.click('.chv-role:has-text("Calm friend")'); await A.wait_for_timeout(500)

@@ -1,6 +1,7 @@
 # Explore facial geometry prototypes
 
-Explore has two refined faces for the existing Female / Honey / Espresso and Male / Caramel / Black choices.
+Explore has refined faces for the Female / Honey / Espresso and Male / Caramel / Black choices, and (2026-11-28) for
+the two couple looks, Female / Honey / Chestnut (`f15`) and Male / Caramel / Espresso (`m18`; docs/characters.md).
 Twodo previously showed these faces at a distance and kept them neutral through every body reaction.
 These prototypes refine the cheek and jaw profile, shape the eyelid rims and lips, and add separate smile and
 brow shapes. Wave, Clap and Cheer use the existing body clips with different expression curves. Each face

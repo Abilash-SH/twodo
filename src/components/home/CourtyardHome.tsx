@@ -35,7 +35,7 @@ const WHERE = { plaza: 'City Plaza', lake: 'Lakeside', south: 'South Street', ea
 const REACTIONS = { wave: 'Wave', clap: 'Clap', cheer: 'Cheer' } as const;
 const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', moments: 'Open Moments', journal: 'Open journal', partner: 'Open chat' } as const;
 /** Who lives in the city: people the two of you didn't pick, in this order (a dancer, a photographer, a fan). */
-const RESIDENTS = ['f13', 'm12', 'f11', 'm06', 'f05', 'm08'];
+const RESIDENTS = ['f13', 'm12', 'f11', 'm04', 'f05', 'm08']; // never m06 or f03: the couple looks are made from them
 const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function TaskPatch() {

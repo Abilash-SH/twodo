@@ -71,9 +71,37 @@ screen; it replaces your Twodo person on both phones, encrypted (`docs/own-avata
   from the partner and waves; hop and happy bounce. With Reduce Motion they are drawn once. `<Character>` keeps the
   drawing underneath until the person is ready, and for good where WebGL is missing; `<Portrait>` is the face photo
   over the drawing.
-- **Picking:** Settings → *Your character*: *Who you are* (Woman or Man), then *Pick your person*, seven faces.
+- **Picking:** Settings → *Your character*: *Who you are* (Woman or Man), then *Pick your person*, eight faces (the
+  couple looks first).
 - **Content policy:** `connect-src` allows `blob:` (the model's textures are read from the downloaded file itself);
   no other origin was added.
+
+### The couple looks (2026-11-28)
+
+Asked for: the two of us in Explore as in the owner's two character sheets (him: dark wavy hair, a full beard, an
+open olive overshirt over a cream tee, charcoal cargo joggers, white trainers, a tag on a chain, a watch; her: long
+dark-brown hair, light freckles, hoops, a brick-red overshirt with rolled sleeves over a white ribbed tank, beige cargo
+trousers with a brown belt, white trainers, a pendant, a watch). The sheets were the reference only: they are not in
+the repository and nothing was traced from them.
+
+- **What was built** (of three options: recolour the closest Twodo person, model new people, or make an avatar
+  elsewhere and import it): the closest Twodo people, repainted and dressed. `m18` (Male · Caramel · Espresso) starts
+  from `m06` (wavy hair); `f15` (Female · Honey · Chestnut) from `f03` (long hair). `scripts/people/couple_looks.py`
+  (NumPy, SciPy, Pillow) finds where every texel sits on the body (it rasterises each triangle into its texture) and
+  paints by body position, not by hand: the overshirts open over the tee or tank, pockets, buttons, sleeves rolled
+  square to the forearm, ribbed cuffs, the belt and buckle, the beard (clear of the lips), brows, brown eyes, freckles,
+  the hair colour (painted hair and the see-through hair cards). The rig, weights and motion are the originals.
+- **Accessories** are small meshes on a bone (the watch on the left forearm, the chain on the chest, the hoops on the
+  head), so they move with the body without skinning; materials are plain (the app draws people without metalness).
+- **Smiles in Explore:** `scripts/people/explore_faces.py` now also sculpts `f15` and `m18`
+  (`public/people/explore/`), so Wave, Clap and Cheer smile on them too (`EXPLORE_FACES` in `people.ts`).
+- **Files:** `m18.glb` 1.1 MB, `f15.glb` 1.3 MB, their Explore faces 1.4 and 1.6 MB, `m18.jpg` and `f15.jpg` (the
+  192 px face photos, rendered the way `faceShot` draws one). From MIT Rocketbox, modified for Twodo
+  (`LICENSE-Rocketbox.md`).
+- **No new data:** each is one more look + skin + hair, the same `avatar` record. A phone on an older version shows the
+  closest person instead (m17 for him, f07 for her) until it updates. Rebuild with
+  `python3 scripts/people/couple_looks.py`, then the two new entries of `explore_faces.py` (the existing two files must
+  stay byte-identical).
 
 ## What it is
 

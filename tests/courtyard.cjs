@@ -154,7 +154,7 @@ async function faces() {
     fetch: async path => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(`public/${path}`, 'utf8')) }),
   });
   const signal = new AbortController().signal;
-  for (const id of ['f07', 'm17']) {
+  for (const id of ['f07', 'm17', 'f15', 'm18']) {
     const original = `people/${id}.glb`, refined = `people/explore/${id}.glb`;
     const gender = id[0];
     const actor = await loadActor(['bad-import.glb', refined, original], gender, signal);
@@ -185,6 +185,16 @@ async function faces() {
     actor.mode('wave', true, 'cheer');
     actor.update(.34, true);
     assert(face.morphTargetInfluences.every(weight => Math.abs(weight) < .001), 'Reduce Motion keeps the neutral face');
+    if (id === 'f15' || id === 'm18') {
+      // the couple looks' accessories ride on a bone, so they move with the body and never need skinning
+      const worn = id === 'f15' ? ['TwodoWatchL', 'TwodoChain', 'TwodoHoopL', 'TwodoHoopR'] : ['TwodoWatchL', 'TwodoChain'];
+      for (const name of worn) {
+        const piece = actor.holder.getObjectByName(name);
+        let meshes = 0;
+        piece?.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) meshes++; });
+        assert(meshes > 0 && piece.parent?.isBone, `${id} wears ${name} on a bone`);
+      }
+    }
     actor.destroy();
     const imported = await loadActor([original, refined], gender, signal);
     assert(!imported.holder.getObjectByName('TwodoFace'), 'a working imported rig has priority');
@@ -193,6 +203,6 @@ async function faces() {
     assert(!fallback.holder.getObjectByName('TwodoFace'), 'an unavailable prototype falls back to the selected rig');
     fallback.destroy();
   }
-  console.log('PASS: facial skin weights, both rigs, three expressions, neutral/reduced motion, import priority and fallback.');
+  console.log('PASS: facial skin weights, all four faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
 }
 main().then(faces).catch(error => { console.error(error); process.exitCode = 1; });

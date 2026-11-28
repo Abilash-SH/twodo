@@ -1,4 +1,4 @@
-"""Build the two local Explore face prototypes from the MIT Rocketbox files in public/people.
+"""Build the local Explore face prototypes from the MIT Rocketbox files in public/people (and the couple looks).
 
 Run from the repository root with python3 scripts/people/explore_faces.py (requires NumPy).
 The original rigs, images and body primitives are retained. Coordinates in the sculpts use metres.
@@ -14,6 +14,9 @@ PEOPLE = Path('public/people')
 SCULPTS = {
     'f07': (.0315, 1.614, .0225, 1.550, 1.578, 1.518, .022),
     'm17': (.0345, 1.687, .024, 1.620, 1.651, 1.581, .079),
+    # the couple looks (scripts/people/couple_looks.py builds them first): the same rigs, their own heads
+    'f15': (.0315, 1.614, .0225, 1.550, 1.578, 1.518, .017),
+    'm18': (.0345, 1.687, .024, 1.620, 1.651, 1.581, .062),
 }
 DTYPES = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 SIZES = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
