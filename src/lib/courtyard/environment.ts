@@ -275,6 +275,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(-4.01, -.13, .46, .15, .09, .135, beacon, train);
   box(4.01, -.13, .46, .15, .09, .135, screen, train);
 
+  /** the lamps that light people standing near them after dark (people-light.ts), with a light in each room's ceiling */
+  const lampSpots: T.Vector3[] = Object.values(ROOMS).map(r => new T.Vector3((r.minX + r.maxX) / 2, 2.6, (r.back + r.front) / 2));
   // ---------- the loft and the garage: two little houses ----------
   // Coloured lime plaster (warm sand for the loft, sage for the garage) over a darker base course, white corners,
   // window frames and cornice under a roof edge, a teal door, canopy and shutters at the loft, a mustard roller door
@@ -342,6 +344,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   }
   /** a porch lantern, on a wall bracket or hanging from a canopy, with a warm pool of light below it after dark */
   function lantern(lx: number, ly: number, lz: number, out: number, hanging: boolean, parent?: T.Object3D) {
+    lampSpots.push(new T.Vector3(lx, ly, lz));
     if (hanging) box(lx, ly + .2, lz, .02, .2, .02, frame, parent);
     else box(lx, ly + .13, lz - .03, .04, .04, .1, frame, parent);
     box(lx, ly, lz, .13, .2, .13, frame, parent);
@@ -480,6 +483,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(BENCH.x, .5, BENCH.z, 2.63, .12, .66, wood);
   box(BENCH.x, .8, BENCH.z - .3, 2.62, .46, .085, wood);
   for (const { x, z } of PLAZA_FIXTURES) {
+    lampSpots.push(new T.Vector3(x, 2.29, z));
     box(x, .34, z, .53, .68, .55, frame);
     box(x, .66, z, .62, .055, .64, steel);
     box(x, 1.51, z, .074, 1.65, .074, frame);
@@ -513,6 +517,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     for (const [dx, dz] of heads) {
       box(x + dx / 2, 4, z + dz / 2, dx ? .8 : .1, .07, dz ? .8 : .1, frame);
       box(x + dx, 3.94, z + dz, .32, .05, .22, lamp);
+      lampSpots.push(new T.Vector3(x + dx, 3.94, z + dz));
       ground(4.2, 4.2, x + dx, .004, z + dz, warmPool);
     }
   }
@@ -572,6 +577,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
         : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
     },
     look: () => look,
+    /** where the lamps are (heads of plaza and street lamps, porch lanterns, the rooms' ceilings): they light the people near them after dark */
+    lamps: lampSpots as readonly T.Vector3[],
     /** keep the sky centred on the camera */
     follow(eye: T.Vector3) { sky.centre(eye); },
     advance(seconds: number) {

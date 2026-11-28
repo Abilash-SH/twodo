@@ -145,10 +145,11 @@ async function faces() {
   const canvas = { getContext: () => ({
     createRadialGradient: () => ({ addColorStop() {} }), fillRect() {},
   }) };
+  const peopleLight = load('src/lib/courtyard/people-light.ts', { three });
   const { loadActor } = load('src/lib/courtyard/actor.ts', {
     three, 'three/examples/jsm/utils/SkeletonUtils.js': skeleton,
     '../config': { asset: path => path },
-    '../mocap': mocap, '../people3d': { model: loadModel, prepare: root => root },
+    '../mocap': mocap, '../people3d': { model: loadModel, prepare: root => root }, './people-light': peopleLight,
   }, {
     document: { createElement: () => canvas },
     fetch: async path => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(`public/${path}`, 'utf8')) }),
@@ -185,6 +186,10 @@ async function faces() {
     actor.mode('wave', true, 'cheer');
     actor.update(.34, true);
     assert(face.morphTargetInfluences.every(weight => Math.abs(weight) < .001), 'Reduce Motion keeps the neutral face');
+    // after dark the people get their own light, on their own materials only
+    let lit = 0;
+    actor.holder.traverse(o => { if (o.isMesh) for (const m of [o.material].flat()) { if (m.isMeshStandardMaterial) { assert.equal(m.customProgramCacheKey(), 'twodo-person-light'); lit++; } } });
+    assert(lit > 0, 'a person is lit at night');
     if (id === 'f15' || id === 'm18') {
       // the couple looks' accessories ride on a bone, so they move with the body and never need skinning
       const worn = id === 'f15' ? ['TwodoWatchL', 'TwodoChain', 'TwodoHoopL', 'TwodoHoopR'] : ['TwodoWatchL', 'TwodoChain'];

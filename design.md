@@ -235,6 +235,9 @@ draws at up to 2 pixels per point, stepping down to 1.5 and then 1 on a phone th
 > finger; that replaces "still by default" and "no idle loops" there, for the 3D people only. They stop when Home is
 > covered or hidden, rest two minutes after the last touch, and stand still with Reduce Motion (`docs/characters.md`,
 > "Moving").
+> **2026-11-28, Explore at night:** the people get their own light after dark (a warm key from the camera's side, a
+> cool rim, the nearest lamps), so faces and clothes read while the city stays dark; real diffuse light, never a glow
+> (`docs/explore-city.md`, "The two of you, lit at night").
 
 
 Two original characters, female and male, in a soft 3D style; each of you picks a look, a skin tone and a hair colour,
