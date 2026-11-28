@@ -166,6 +166,25 @@ phone on an older version simply shows you walking. Offline without the run file
   (0.45 s), the hands really meet on each clap (the hands are brought together when the recording brings them close,
   palms touching), you turn your head to your partner if they are near, and the smile comes with it.
 
+## Together, and more reactions (2026-11-28, ninth request)
+
+**React** opens a small grid of pictures and names, in two parts. **You**: wave, clap, cheer, blow a kiss, heart
+hands, laugh, dance, thumbs up, shy. **With your partner** (when they are here, live and near you; dimmed otherwise):
+give a rose, hug, high five, hold hands, slow dance, and at night by the lake, look at the stars. Laughing and
+dancing are recordings (Rocketbox, MIT: `*_gestic_laugh_loud`, the existing dance); the others are drawn on the body:
+the hands placed by IK, the spine and head turned, the smile eased in and out.
+
+- **Together**: you face your partner (or the lake, to look at the stars); their phone moves them to where the action
+  needs them (facing you, or beside you) and plays their part, so you both see it. A **rose** is made on the phone
+  (stem, leaves, petals; it reads by lamplight): you take it out and hold it out, they reach for it and smile, and
+  they hold it for about a minute. A **hug** puts your arms round their shoulders and theirs round your waist. A
+  **high five** meets above your heads. **Hold hands** stands you side by side, the nearest hands held. A **slow dance**
+  puts your hands on their waist and theirs on your shoulders, swaying. To **look at the stars** you both lie back on
+  the deck side by side and the camera turns up to the real stars over the lake; now and then a shooting star crosses
+  the sky (none with Reduce Motion). Tap it again, or move, to get up.
+- An older version on your partner's phone shows a plain wave for anything it doesn't know. Nothing is stored or
+  sent beyond the existing pose (`docs/courtyard.md`, "Together").
+
 ## Physical iPhone checklist
 
 1. Open **Home → Explore our place**: the city fills the screen, the status bar shows the sky's colour (not white),

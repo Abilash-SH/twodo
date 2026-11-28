@@ -89,6 +89,8 @@ assert(state.cleanPose({ ...pose, ...state.DESTINATIONS.lake }), 'a pose on the 
 assert.equal(state.cleanPose({ ...pose, x: -25, z: 2 }), null, 'never in the lake');
 assert.equal(state.cleanPose({ ...pose, mode: 'wave', gesture: 'unrecognized' }).gesture, undefined);
 assert.equal(state.cleanPose({ ...pose, gesture: 'cheer' }).gesture, undefined);
+// the new reactions and the together ones travel as gestures; an older app drops them and shows a plain wave
+for (const g of ['kiss', 'heart', 'laugh', 'dance', 'thumbs', 'shy', 'rose', 'hug', 'highfive', 'hands', 'slowdance', 'stargaze']) assert.equal(state.cleanPose({ ...pose, mode: 'wave', gesture: g }).gesture, g);
 // running travels as an optional pace on a walk, and is dropped anywhere else
 assert.equal(state.cleanPose({ ...pose, mode: 'walk', pace: 'run' }).pace, 'run');
 for (const odd of [{ mode: 'idle', pace: 'run' }, { mode: 'walk', pace: 'sprint' }, { mode: 'walk', pace: 1 }]) assert.equal(state.cleanPose({ ...pose, ...odd }).pace, undefined);
@@ -210,6 +212,16 @@ async function faces() {
       for (let t = 0; t < 2.4; t += .025) { actor.update(.025, false); closest = Math.min(closest, at(hands[0]).distanceTo(at(hands[1]))); }
       assert(closest < .09, `${id}'s hands meet on a clap: ${closest}`);
       actor.mode('idle', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
+      // the drawn reactions run on the body (here with itself as the partner); looking at the stars lies you down
+      actor.together('lead', actor);
+      for (const g of ['kiss', 'heart', 'thumbs', 'shy', 'rose', 'hug', 'highfive', 'hands', 'slowdance']) {
+        actor.mode('wave', false, g); for (let i = 0; i < 12; i++) actor.update(.1, false);
+        actor.mode('idle', false); actor.update(.5, false);
+      }
+      actor.mode('wave', false, 'stargaze'); for (let i = 0; i < 10; i++) actor.update(.1, false);
+      assert(at(actor.head).y < .45, `${id} lies back to look at the stars: head at ${at(actor.head).y}`);
+      actor.mode('idle', false); actor.update(.1, false);
+      assert(at(actor.head).y > 1.3, `${id} stands up again`);
     }
     assert(face?.isSkinnedMesh, 'the new face uses the humanoid skin');
     assert(face.skeleton.bones.includes(actor.head), 'both the face and camera use the same head bone');

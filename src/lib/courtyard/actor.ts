@@ -6,7 +6,7 @@ import { model, prepare } from '../people3d';
 import { lightPerson } from './people-light';
 import { GESTURE_SECONDS, RUN_SPEED, WALK_SPEED, type PoseMode, type WorldGesture } from './state';
 
-const EXPRESSION = { wave: [.42, .16], clap: [.60, .06], cheer: [.76, .68] } as const;
+const EXPRESSION: Partial<Record<WorldGesture, readonly [number, number]>> = { wave: [.42, .16], clap: [.60, .06], cheer: [.76, .68], laugh: [.95, .6], dance: [.55, .35] };
 
 /** Mix the shape curves with the existing body clips, so crossfades restore the neutral face. */
 function addExpression(clip: T.AnimationClip, face: T.Mesh | undefined, gesture: WorldGesture): void {
@@ -15,7 +15,7 @@ function addExpression(clip: T.AnimationClip, face: T.Mesh | undefined, gesture:
   for (const [i, name] of ['twodoSmile', 'twodoBrighten'].entries()) {
     const morph = face.morphTargetDictionary[name];
     if (morph === undefined) continue;
-    const peak = EXPRESSION[gesture][i];
+    const peak = EXPRESSION[gesture]?.[i] ?? .4;
     clip.tracks.push(new T.NumberKeyframeTrack(
       `${face.uuid}.morphTargetInfluences[${morph}]`, times, [0, peak, peak * .85, 0],
     ));
@@ -25,10 +25,15 @@ function addExpression(clip: T.AnimationClip, face: T.Mesh | undefined, gesture:
 /** what a person is doing: a pose, or running (a walk at RUN_SPEED, state.ts) */
 export type ActorMode = PoseMode | 'run';
 /** the part of each gesture's recording that is played, at its own speed (seconds; the clips are 20 frames a second) */
-const GESTURE_PARTS: Record<'m' | 'f', Record<WorldGesture, [number, number]>> = {
-  m: { wave: [0, 2.8], clap: [.2, 3], cheer: [.6, 3.8] },
-  f: { wave: [.5, 3.1], clap: [.6, 3.4], cheer: [.6, 3.8] },
+const GESTURE_PARTS: Record<'m' | 'f', Partial<Record<WorldGesture, [number, number]>>> = {
+  m: { wave: [0, 2.8], clap: [.2, 3], cheer: [.6, 3.8], laugh: [0, 3.4], dance: [.5, 6.5] },
+  f: { wave: [.5, 3.1], clap: [.6, 3.4], cheer: [.6, 3.8], laugh: [0, 3.4], dance: [.5, 6.5] },
 };
+/** reactions drawn on the body (no recording fits): hands placed by IK, the spine and head turned, the whole body
+ *  laid back to look at the stars. The together ones line up with your partner. */
+const DRAWN: readonly WorldGesture[] = ['kiss', 'heart', 'thumbs', 'shy', 'rose', 'hug', 'highfive', 'hands', 'slowdance', 'stargaze'];
+/** where a body's points are, in the world, for the other one's hands: chest, hips, head and which way it faces */
+export interface BodyPoints { chest: T.Vector3; hips: T.Vector3; head: T.Vector3; forward: T.Vector3; left: T.Vector3; rightHand: T.Vector3 }
 /** bones the legs' layer drives: during a wave, clap or cheer the legs keep standing (the feet never slide) */
 const LOWER = ['hips', 'lUpLeg', 'lLeg', 'lFoot', 'lToe', 'rUpLeg', 'rLeg', 'rFoot', 'rToe'];
 
@@ -40,6 +45,9 @@ export interface Actor {
   lookAt(target: T.Vector3 | null): void;
   /** lean a little to one side while sitting (−1 right, 1 left, 0 upright): towards the one sitting beside you */
   lean(side: number): void;
+  /** for a together action: who started it (lead) or joined (follow), and the other one's body */
+  together(role: 'lead' | 'follow', other: Actor | null): void;
+  points(): BodyPoints;
   destroy(): void;
 }
 async function loadRig(urls: readonly string[], signal: AbortSignal) {
@@ -112,14 +120,15 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
       const motion = parseMotion(await response.json()); if (!motion) throw new Error('A movement was invalid'); return motion;
     };
     const motions = await Promise.all(['idle', 'walk', 'wave'].map(loadMotion));
-    const additional = await Promise.all((['clap', 'cheer', 'run', 'sit'] as const).map(async name => {
+    const additional = await Promise.all((['clap', 'cheer', 'run', 'sit', 'laugh', 'dance'] as const).map(async name => {
       try { return { name, motion: await loadMotion(name) }; }
       catch { return null; } // Cached rooms still work offline without these clips (running plays the walk, faster; sitting uses a drawn pose).
     }));
     signal.throwIfAborted();
     root.rotation.y = -new T.Euler().setFromQuaternion(rig.face, 'YXZ').y;
     root.position.y = -(rig.hipsW.y - rig.hipsH);
-    const holder = new T.Group(); holder.scale.setScalar(1.7 / rig.height); holder.add(root);
+    // holder → tilt (lies back to look at the stars) → the body
+    const holder = new T.Group(), tilt = new T.Group(); holder.scale.setScalar(1.7 / rig.height); holder.add(tilt); tilt.add(root);
     // Static courtyard shadows are drawn once. A cheap contact shadow follows each moving person.
     const unshadow = contactShadow(holder);
     const mixer = new T.AnimationMixer(root);
@@ -172,7 +181,7 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
     }
     // gestures: the recorded part, at its own speed, with the smile; upper body only
     const gesture = (name: WorldGesture, motion: Motion) => {
-      const [from, to] = GESTURE_PARTS[gender][name], full = bake(motion, rig);
+      const [from, to] = GESTURE_PARTS[gender][name] || [0, motion.frames / motion.fps], full = bake(motion, rig);
       const clip = T.AnimationUtils.subclip(full, name, Math.round(from * motion.fps), Math.min(motion.frames - 1, Math.round(to * motion.fps)), motion.fps);
       addExpression(clip, face, name);
       add(name, clip, false);
@@ -182,7 +191,7 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
       action.setEffectiveTimeScale(clip.duration / GESTURE_SECONDS[name]);
     };
     gesture('wave', motions[2]);
-    for (const item of additional) if (item && (item.name === 'clap' || item.name === 'cheer')) gesture(item.name, item.motion);
+    for (const item of additional) if (item && (item.name === 'clap' || item.name === 'cheer' || item.name === 'laugh' || item.name === 'dance')) gesture(item.name, item.motion);
 
     // the head turns towards your partner, the body leans a little towards them on a bench, and on a clap the hands
     // really meet: small corrections on top of the recorded movement, eased in and out
@@ -225,6 +234,13 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
           reach(right[0], right[1], right[2], r.lerp(mid.clone().sub(across), pull));
         }
       }
+      // the drawn reactions, eased in and out over 0.4 s
+      if (drawnName) {
+        drawnTime += dt;
+        const length = GESTURE_SECONDS[drawnName], t = drawnTime, w = Math.min(1, t / .4, Math.max(0, (length - t) / .4));
+        drawn(drawnName, t, w);
+      }
+      applySmile(dt);
       // lean towards the one beside you on a bench
       const sit = upper.get('sit');
       leanWeight += ((sit ? sit.getEffectiveWeight() : 0) * leanSide - leanWeight) * Math.min(1, dt * 4 + (dt ? 0 : 1));
@@ -247,6 +263,90 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
         }
       }
     }
+    // ---- the drawn reactions ----
+    let drawnName: WorldGesture | null = null, drawnTime = 0, role: 'lead' | 'follow' = 'lead', other: Actor | null = null;
+    const chestBone = rig.bone.get('spine2') || rig.bone.get('spine1') || head, hipsBone = rig.bone.get('hips')!;
+    const me = (): BodyPoints => {
+      const forward = holder.getWorldDirection(new T.Vector3()).setY(0).normalize();
+      return {
+        chest: chestBone.getWorldPosition(new T.Vector3()), hips: hipsBone.getWorldPosition(new T.Vector3()), head: head.getWorldPosition(new T.Vector3()),
+        forward, left: new T.Vector3(forward.z, 0, -forward.x), rightHand: (arms[1][2] || head).getWorldPosition(new T.Vector3()),
+      };
+    };
+    const ease = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    /** a hand towards a point, by a share w (0: as recorded, 1: there) */
+    const hand = (side: 0 | 1, target: T.Vector3, w: number) => {
+      const [arm, fore, palm] = arms[side];
+      if (!arm || !fore || !palm || w < .01) return;
+      const from = palm.getWorldPosition(new T.Vector3());
+      reach(arm, fore, palm, from.lerp(target, Math.min(1, w)));
+    };
+    // the drawn reactions' smile: eased in and out (the recorded ones carry their own)
+    let smileTarget = 0, smileNow = 0, smiled = false;
+    const smile = (w: number) => { smileTarget = Math.max(smileTarget, .7 * w); };
+    const applySmile = (dt: number) => {
+      smileNow += (smileTarget - smileNow) * Math.min(1, dt * 6 + (dt ? 0 : 1));
+      smileTarget = 0;
+      const i = face?.morphTargetDictionary?.twodoSmile;
+      if (i === undefined || !face?.morphTargetInfluences || !(smileNow > .001 || smiled)) return;
+      face.morphTargetInfluences[i] = smileNow > .001 ? smileNow : 0;
+      smiled = smileNow > .001;
+    };
+    const at = (p: BodyPoints, ahead: number, left: number, up: number) => p.chest.clone().addScaledVector(p.forward, ahead).addScaledVector(p.left, left).add(new T.Vector3(0, up, 0));
+    function drawn(name: WorldGesture, t: number, w: number) {
+      const p = me(), s = holder.scale.x, them = other?.points();
+      if (name === 'kiss') { // a kiss to the lips, then blown towards you
+        const blow = ease(.9, 1.4, t), mouth = p.head.clone().addScaledVector(p.forward, .09 * s).add(new T.Vector3(0, -.06 * s, 0));
+        hand(1, mouth.lerp(at(p, .5 * s, -.08 * s, .32 * s), blow), w); smile(w);
+      } else if (name === 'heart') { // a heart of both hands in front of the chest
+        hand(0, at(p, .3 * s, .035 * s, .06 * s), w); hand(1, at(p, .3 * s, -.035 * s, .06 * s), w); smile(w);
+      } else if (name === 'thumbs') { // a thumbs up, held out
+        hand(1, at(p, .34 * s, -.12 * s, .02 * s), w); smile(w);
+        for (const finger of ['rIndex', 'rMiddle', 'rRing', 'rPinky']) for (const j of [1, 2, 3]) {
+          const b = rig.bone.get(finger + j); if (b) turn(b, q1.setFromAxisAngle(up, 1.2 * w));
+        }
+      } else if (name === 'shy') { // hands together low, head down and turned away, a little sway
+        hand(0, at(p, .22 * s, .03 * s, -.42 * s), w); hand(1, at(p, .22 * s, -.03 * s, -.42 * s), w);
+        if (spine) turn(spine, q1.setFromAxisAngle(p.left, .12 * w));
+        turn(head, q1.setFromAxisAngle(p.left, .3 * w).multiply(q2.setFromAxisAngle(up, (.35 + .08 * Math.sin(t * 2.4)) * w)));
+        smile(w * .6);
+      } else if (name === 'rose' && them) { // the lead offers a rose, the other takes it
+        const meet = p.chest.clone().lerp(them.chest, .5).add(new T.Vector3(0, -.08 * s, 0));
+        if (role === 'lead') hand(1, t < 2.6 ? meet : at(p, .25 * s, -.15 * s, -.15 * s), w * ease(.2, .9, t) * (t < 2.6 ? 1 : 1 - ease(2.6, 3.2, t)));
+        else { hand(1, t < 2.6 ? meet : at(p, .24 * s, -.1 * s, -.05 * s), w * ease(1.3, 2.1, t)); smile(ease(2, 2.6, t) * w); }
+      } else if (name === 'hug' && them) { // arms round each other: the lead's round the shoulders, the other's round the waist
+        const high = role === 'lead', y = high ? .06 : -.25;
+        for (const side of [0, 1] as const) {
+          const target = them.chest.clone().addScaledVector(them.forward, -.12 * s).addScaledVector(them.left, (side ? -.13 : .13) * s).add(new T.Vector3(0, y * s, 0));
+          hand(side, target, w);
+        }
+        if (spine) turn(spine, q1.setFromAxisAngle(p.left, .1 * w));
+        smile(w);
+      } else if (name === 'highfive' && them) { // right hands meet above your heads
+        const meet = p.rightHand.clone().lerp(them.rightHand, .5);
+        meet.y = Math.max(p.head.y, them.head.y) + .1 * s;
+        hand(1, meet, w * ease(.15, .75, t) * (1 - ease(1.2, 1.8, t))); smile(w);
+      } else if (name === 'hands' && them) { // side by side, the hands nearest each other held
+        const inner: 0 | 1 = them.chest.clone().sub(p.chest).dot(p.left) > 0 ? 0 : 1;
+        const meet = p.hips.clone().lerp(them.hips, .5).addScaledVector(p.forward, .08 * s).add(new T.Vector3(0, -.04 * s, 0));
+        hand(inner, meet, w); smile(w * .7);
+      } else if (name === 'slowdance' && them) { // hands on the other's waist (lead) or shoulders, swaying slowly
+        for (const side of [0, 1] as const) {
+          const target = role === 'lead'
+            ? them.hips.clone().addScaledVector(them.left, (side ? -.15 : .15) * s).add(new T.Vector3(0, .1 * s, 0))
+            : them.chest.clone().addScaledVector(them.left, (side ? -.16 : .16) * s).add(new T.Vector3(0, .13 * s, 0));
+          hand(side, target, w);
+        }
+        if (spine) turn(spine, q1.setFromAxisAngle(p.forward, Math.sin(t * 1.6) * .06 * w));
+        smile(w * .8);
+      }
+      // stargazing: lie back on the deck, face to the sky
+      const lying = name === 'stargaze' ? w : 0;
+      tilt.rotation.x = -Math.PI / 2 * lying;
+      tilt.position.y = .13 / s * lying;
+      // together, you look at each other (not while lying)
+      if (them && name !== 'stargaze' && name !== 'hands') { looking = true; lookTarget.copy(them.head); }
+    }
     const layers = { upper: null as T.AnimationAction | null, lower: null as T.AnimationAction | null };
     const fadeTo = (layer: 'upper' | 'lower', next: T.AnimationAction, fade: number) => {
       const current = layers[layer];
@@ -259,7 +359,9 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
     const actor: Actor = {
       holder, head,
       mode(next, reduced, gestureName) {
-        const name = reduced && next !== 'sit' ? 'idle' : next === 'wave' && gestureName && upper.has(gestureName) ? gestureName : next;
+        const isDrawn = !reduced && next === 'wave' && !!gestureName && DRAWN.includes(gestureName);
+        if (isDrawn ? drawnName !== gestureName : drawnName) { drawnName = isDrawn ? gestureName! : null; drawnTime = 0; tilt.rotation.x = 0; tilt.position.y = 0; }
+        const name = reduced && next !== 'sit' ? 'idle' : isDrawn ? 'idle' : next === 'wave' && gestureName && upper.has(gestureName) ? gestureName : next;
         if (name === currentMode) return;
         const fade = reduced ? 0 : name === 'sit' || currentMode === 'sit' ? .6 : upper.has(name) && !lower.has(name) || currentMode && !lower.has(currentMode) ? .45 : .3;
         fadeTo('upper', upper.get(name)!, fade);
@@ -270,6 +372,8 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
       update(dt, reduced) { if (!reduced) { mixer.update(dt); adjust(dt); } },
       lookAt(target) { looking = !!target; if (target) lookTarget.copy(target); },
       lean(side) { leanSide = Math.max(-1, Math.min(1, side)); },
+      together(r, o) { role = r; other = o; },
+      points: () => me(),
       destroy() { mixer.stopAllAction(); mixer.uncacheRoot(root); owned.forEach(m => m.dispose()); unshadow(); holder.removeFromParent(); },
     };
     actor.mode('idle', false); mixer.update(.05); adjust(.05);

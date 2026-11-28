@@ -64,6 +64,17 @@ envelope, encryption and rules. An app from before this change rejects a sit at 
 shows the partner resting on the plaza bench until it updates. A wave, clap or cheer now lasts as long as its
 recording (`GESTURE_SECONDS`), on both phones; an older phone plays it shorter.
 
+**Together, and more reactions (2026-11-28, written before implementation).** The pose's existing `gesture` field
+(with `mode: 'wave'`) may now also be `kiss`, `heart`, `laugh`, `dance`, `thumbs`, `shy` (on your own) and `rose`,
+`hug`, `highfive`, `hands`, `slowdance`, `stargaze` (together). `cleanPose` accepts exactly these names; an app from
+before this change drops a name it doesn't know and shows a plain wave. A together action starts only when the
+partner is live, standing and within 2.5 m (4 m to look at the stars, by the lake at night). The partner's phone,
+seeing it from someone within 4.5 m, joins in by itself: it moves its own figure to the place the action needs
+(`TOGETHER_PLACE`: facing you at a set distance, or beside you), only if that place is walkable, and reports the same
+gesture, so both phones show both of you doing it. No new field, record or channel; nothing is stored. The rose is
+drawn on each phone and stays in the hand of the one who took it for a minute, on each phone, then goes. Looking at
+the stars lasts until one of you moves (at most two minutes).
+
 ## Rendering and interaction budgets
 
 - One demand-driven WebGL renderer, capped pixel density, bounded textures and geometry; no scenery animation loop.
