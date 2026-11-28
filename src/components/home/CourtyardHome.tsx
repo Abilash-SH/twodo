@@ -38,9 +38,11 @@ const REACTIONS: Record<WorldGesture, [string, string]> = {
   laugh: ['Laugh', '😂'], dance: ['Dance', '💃'], thumbs: ['Thumbs up', '👍'], shy: ['Shy', '🙈'],
   rose: ['Give a rose', '🌹'], hug: ['Hug', '🤗'], highfive: ['High five', '✋'], hands: ['Hold hands', '🤝'], slowdance: ['Slow dance', '🕺'], stargaze: ['Look at the stars', '✨'],
 };
-const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', moments: 'Open Moments', journal: 'Open journal', partner: 'Open chat' } as const;
+const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', journal: 'Open journal', partner: 'Open chat' } as const;
 /** Who lives in the city: people the two of you didn't pick, in this order (a dancer, a photographer, a fan). */
 const RESIDENTS = ['f13', 'm12', 'f11', 'm04', 'f05', 'm08']; // never m06 or f03: the couple looks are made from them
+/** a person's colour as the page draws it (one of the palette's, set in Settings) */
+const hueOf = (k: 'a' | 'b') => getComputedStyle(document.documentElement).getPropertyValue(`--c-${person(k).color}`).trim();
 const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function TaskPatch() {
@@ -125,6 +127,11 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           partner: { urls: exploreModels(theirPerson, theirUrl), gender: theirPerson.look === 'male' ? 'm' : 'f' },
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
           labels: [null, plate.current], residents,
+          // the Moments pillars: each of you in your own colour (from the palette) with your first name
+          pillars: {
+            names: [firstWord(person('a').name) || 'A', firstWord(person('b').name) || 'B'],
+            colours: [hueOf('a'), hueOf('b')],
+          },
         });
         world.current = handle; handle.active(activity.current); handle.run(runningNow.current);
       }).catch(fail);
@@ -208,12 +215,14 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const toChat = () => paired ? ChatCtl.open() : openInviteSheet();
   const openNear = () => {
     if (report.near === 'tasks' || report.near === 'workbench') openTaskPatch();
-    else if (report.near === 'moments') paired ? openMoments() : openInviteSheet();
+    else if (report.near === myPillar) pickMoment(true); // at your own pillar: take a Moment and send it
+    else if (report.near === 'pillarA' || report.near === 'pillarB') paired ? openMoments() : openInviteSheet(); // theirs: see it
     else if (report.near === 'journal') openJournal();
     else toChat();
   };
   const status = !paired ? 'Invite your partner' : !active ? 'Paused' : connection === 'unavailable' ? 'Live movement unavailable' : connection === 'offline' ? 'Offline · resting together' : connection === 'connecting' ? 'Connecting…' : here ? `${name} is here` : `${name} is resting`;
   const myName = firstWord(person(me).name) || 'You';
+  const myPillar = me === 'a' ? 'pillarA' : 'pillarB';
   const plateLine = !paired ? 'Not here yet' : here && active ? 'Here now' : 'Resting on the bench';
   return (
     <main className="world-home" aria-label="Our city, 3D Explore preview" style={{ ['--world-tint' as string]: tint }}>
@@ -261,7 +270,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
             <button type="button" onClick={() => world.current?.viewAvatar()} aria-pressed={report.portrait}>{report.portrait ? 'Back to explore' : 'View avatar'}</button>
             <button type="button" onClick={() => showReactions(v => !v)} aria-expanded={reactions}>React</button>
             {report.canSit || report.sitting ? <button type="button" onClick={() => world.current?.sit()}>{report.sitting ? 'Stand up' : 'Sit together'}</button> : null}
-            {report.near ? <button type="button" onClick={openNear}>{NEAR_LABELS[report.near]}</button> : null}
+            {report.near ? <button type="button" onClick={openNear}>{report.near === myPillar ? 'Take a Moment' : report.near === 'pillarA' || report.near === 'pillarB' ? `See ${name}’s Moment` : NEAR_LABELS[report.near]}</button> : null}
           </div>
           <span className="world-reaction-status" role="status" hidden={!reaction}>{reaction ? REACTIONS[reaction][0] : ''}</span>
         </> : null}

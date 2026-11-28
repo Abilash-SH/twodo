@@ -33,6 +33,12 @@ for (const [name, room] of Object.entries(state.ROOMS)) {
   assert.equal(state.areaAt(back.x, back.z), 'garden', 'can leave through the same opening');
 }
 assert.equal(state.route(state.SPAWN, { x: NaN, z: 0 }).length, 0);
+// Two Moments pillars, one each, apart on the plaza: not walkable themselves, each with a place in front of it
+assert.equal(state.MOMENTS_PILLARS.length, 2);
+assert(Math.hypot(state.MOMENTS_PILLARS[0].x - state.MOMENTS_PILLARS[1].x, state.MOMENTS_PILLARS[0].z - state.MOMENTS_PILLARS[1].z) > 1.5);
+for (const [p, place] of [[state.MOMENTS_PILLARS[0], state.PLACES.pillarA], [state.MOMENTS_PILLARS[1], state.PLACES.pillarB]]) {
+  assert(!state.walkable(p.x, p.z) && state.walkable(place.x, place.z) && Math.hypot(place.x - p.x, place.z - p.z) < 1.2);
+}
 // The bigger map: the promenade, the south and east walks are walkable; the lake and the streets are not.
 for (const [x, z] of [[-15, 2], [-18.9, -7], [-12, 12.9], [5, 11], [11.8, -6], [11.8, 12.5]]) assert(state.walkable(x, z), `walkable at ${x},${z}`);
 for (const [x, z] of [[-19.8, 2], [-25, 0], [0, 14.2], [13, 0], [0, -8.6], [-9.5, -8.2]]) assert(!state.walkable(x, z), `not walkable at ${x},${z}`);

@@ -69,6 +69,14 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
   sun's glints on water) turns into a haze, so those stay capped. A NaN anywhere in the frame spreads through the
   bloom and blanks it (seen once during this work): `ease()` in `environment.ts` never returns NaN.
 
+## Current session: two Moments pillars (2026-11-28, Claude)
+
+- Step 6 of the plan, on `feat/explore-moments-pillars`, stacked on #60. `state.ts`: `MOMENTS_PILLARS` (person a, b),
+  obstacles in `walkable()`, places `pillarA`/`pillarB` (the kiosk and its `moments` place are gone).
+  `environment.ts`: the pillars (colour, name sign, photo, light), `buildEnvironment(…, pillars)`; `scene.ts` passes
+  `o.pillars` with the slot; `CourtyardHome.tsx` gives names and colours (`hueOf`) and the buttons (**Take a
+  Moment** at yours, **See …'s Moment** at theirs). Next: step 7, Explore as the main screen.
+
 ## Current session: together, and more reactions (2026-11-28, Claude)
 
 - Step 5 of the plan, on `feat/explore-together`, stacked on #59. `state.ts`: `GESTURES` (15), `TOGETHER`,

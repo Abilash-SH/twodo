@@ -11,7 +11,7 @@ import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, p
 import { mixHex, type Daylight } from './daylight';
 import { buildSky, skyReflections } from './sky';
 import {
-  BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_KIOSK, PLAZA_FIXTURES, ROOMS, SOUTH_KERB,
+  BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, ROOMS, SOUTH_KERB,
   STREET_LAMPS, TASK_TERMINAL, walls, type RoomName, type Solid,
 } from './state';
 
@@ -25,7 +25,9 @@ const TILE_U = 14, TILE_V = 36;
 /** 0 below a, 1 above b, smooth between (never NaN, even when a and b meet: a NaN would spread through the bloom) */
 const ease = (a: number, b: number, x: number) => { if (!(b > a)) return x >= b ? 1 : 0; const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, renderer?: T.WebGLRenderer) {
+/** who the two Moments pillars belong to: names and colours in the order person a, person b, and which one is you */
+export interface Pillars { slot: 0 | 1; names: readonly [string, string]; colours: readonly [string, string] }
+export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, renderer?: T.WebGLRenderer, pillars?: Pillars) {
   const anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 1);
   const art = cityArt(scene, tokens, anisotropy);
   const { box, mesh, material, texture, ink, color, shape } = art;
@@ -39,7 +41,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     glows.push([surface, tint.clone(), day, night]);
     return surface;
   };
-  const lamp = glow('lamp', .3, 2.3), neonCyan = glow('cyan', .2, 1), neonPink = glow('pink', .2, 1.2), neonAmber = glow('amber', .3, 1.3);
+  const lamp = glow('lamp', .3, 2.3), neonCyan = glow('cyan', .2, 1), neonAmber = glow('amber', .3, 1.3);
   const beacon = glow('beacon', .35, 2), trainWindow = glow('amber', .3, 1.4), screen = glow('white', .75, 1.05);
 
   const frame = solid('frame', { roughness: .5, metalness: .4 }), steel = solid('steel', { metalness: .8, roughness: .32 });
@@ -86,7 +88,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   scene.add(key, key.target);
   const lamps: T.PointLight[] = [];
   for (const [role, x, y, z, reach] of [
-    ['lamp', FOUNTAIN.x, 2.4, FOUNTAIN.z + 1.6, 9], ['amber', .1, 2.3, -9.2, 8], ['lamp', MOMENTS_KIOSK.x - .5, 2.4, MOMENTS_KIOSK.z + 1, 7],
+    ['lamp', FOUNTAIN.x, 2.4, FOUNTAIN.z + 1.6, 9], ['amber', .1, 2.3, -9.2, 8], ['lamp', 7.7, 2.4, -1.2, 7],
     ['lamp', -14.4, 3.6, 2.2, 10],
   ] as const) {
     const point = new T.PointLight(color(role), 0, reach, 2);
@@ -103,9 +105,9 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     rect(w, d, x, y, z, surface).rotation.x = -Math.PI / 2;
   }
   /** a lit sign; `sharp` paints it at twice the resolution, `backing` is the board's frame */
-  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D, sharp = 1, backing = frame) {
+  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D, sharp = 1, backing = frame, hue = ink(role)) {
     const surface = glow(role, .8, 1.1, new T.Color(1, 1, 1));
-    surface.map = texture(512 * sharp, 152 * sharp, ctx => { ctx.scale(sharp, sharp); paintSign(ctx, title, subtitle, ink(role)); });
+    surface.map = texture(512 * sharp, 152 * sharp, ctx => { ctx.scale(sharp, sharp); paintSign(ctx, title, subtitle, hue); });
     box(x, y, z - .065, w + .08, w * .297 + .08, .11, backing, parent);
     return rect(w, w * .297, x, y, z, surface, parent);
   }
@@ -122,7 +124,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     spills.push([surface, opacity]);
     return surface;
   }
-  const warmPool = spill('lamp', .4), coolPool = spill('cyan', .16), pinkPool = spill('pink', .18);
+  const warmPool = spill('lamp', .4), coolPool = spill('cyan', .16);
   ground(220, 400, LAKE_EDGE + 110, -.08, 0, asphalt);
   ground(240, 1400, LAKE_EDGE - 120.2, -.55, 0, water);
   ground(860, 1400, -690, -.3, 0, shore); // the far shore, from 260 m out, under the skyline across the water
@@ -491,13 +493,23 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     box(x, 2.288, z, .5, .04, .26, lamp);
     ground(3.25, 3.25, x, .005, z, warmPool);
   }
+  // ---------- the two Moments pillars: one each, in your colour, your name on top and your latest photo ----------
+  // photoMaterials[0] is yours and [1] your partner's (photos() fills them in that order); pillar i is person a or b
   const photoMaterials = [0, 1].map(() => solid('glass', { emissive: color('glass'), emissiveIntensity: .3 }));
-  const kiosk = MOMENTS_KIOSK;
-  box(kiosk.x, 1.36, kiosk.z, .96, 1.17, .32, frame);
-  sign('MOMENTS', 'PHOTO KIOSK', 'pink', kiosk.x, 1.83, kiosk.z + .183, .91);
-  photoMaterials.forEach((surface, i) => box(kiosk.x - .23 + .46 * i, 1.32, kiosk.z + .183, .41, .52, .036, surface));
-  box(kiosk.x, .98, kiosk.z + .186, .94, .031, .033, neonPink);
-  ground(3.4, 3.6, kiosk.x, .006, kiosk.z + .5, pinkPool);
+  const PERSON_HUE = /^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$/i;
+  MOMENTS_PILLARS.forEach((p, i) => {
+    const raw = pillars?.colours[i] || '', hue = PERSON_HUE.test(raw) ? raw : ink(i ? 'cyan' : 'pink');
+    const name = (pillars?.names[i] || (i ? 'B' : 'A')).slice(0, 18).toUpperCase();
+    const body = solid('white', { color: new T.Color(hue), roughness: .42, metalness: .08 });
+    const strip = glow('white', .35, 1.1, new T.Color(hue));
+    box(p.x, .06, p.z, .8, .12, .52, steel); // its foot
+    box(p.x, 1.21, p.z, .64, 2.3, .28, body); // the pillar, in your colour
+    box(p.x, 1.42, p.z + .145, .56, .74, .02, frame); // the photo's frame
+    box(p.x, 1.42, p.z + .158, .5, .66, .012, photoMaterials[pillars && i === pillars.slot ? 0 : pillars ? 1 : i]);
+    box(p.x, .74, p.z + .148, .5, .028, .02, strip); // a light in your colour under the photo
+    sign(name, 'MOMENTS', 'white', p.x, 2.13, p.z + .2, .6, undefined, 2, frame, hue);
+    ground(2.2, 2.4, p.x, .006, p.z + .7, warmPool);
+  });
   box(TASK_TERMINAL.x, .91, TASK_TERMINAL.z, .67, .54, .51, frame);
   sign('TODAY', 'TASK PATCH', 'cyan', TASK_TERMINAL.x, 1.07, TASK_TERMINAL.z + .27, .61);
 
