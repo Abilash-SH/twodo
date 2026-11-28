@@ -19,3 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+Twodo changes: the files here are converted from the Microsoft Rocketbox avatars. `m18.glb` and `f15.glb` (and their
+Explore faces in `explore/`) are `m06` and `f03` with repainted colour textures and small added accessory meshes, made
+by `scripts/people/couple_looks.py`; the skeletons, weights and geometry of the originals are unchanged.
