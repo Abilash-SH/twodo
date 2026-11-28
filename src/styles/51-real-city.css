@@ -22,9 +22,25 @@
   --world-cushion: #a36b52;
   --world-wood: #8b6547;
   --world-paint: #ebe7dd;
-  --world-bark: #4b3b2f;
   --world-leaf: #4f7b3b;
-  --world-leaf2: #3c6531;
+  /* the two houses: the loft in warm terracotta sand with teal, the garage in sage with mustard, white trims */
+  --world-loft: #dda383;
+  --world-loft-base: #a8654b;
+  --world-roof-loft: #7a402e;
+  --world-teal: #1d7d7b;
+  --world-teal-shade: #135553;
+  --world-garage: #a2c193;
+  --world-garage-base: #6b8a5f;
+  --world-roof-garage: #3d4b42;
+  --world-mustard: #dfae35;
+  --world-trim: #f6f2ea;
+  --world-brass: #c9a15a;
+  --world-pot: #b9633e;
+  --world-soil: #3d2b20;
+  --world-flower1: #ff6b8e;
+  --world-flower2: #ffd447;
+  --world-flower3: #ffffff;
+  --world-flower4: #b48cff;
   --world-train: #c8cdd3;
   --world-stripe: #2f72c8;
   --world-spray: #e2f4ff;

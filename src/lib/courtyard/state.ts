@@ -55,12 +55,7 @@ export const REGIONS = [
 ] as const; // each overlaps the plaza a little, so its edge is never a gap
 /** the railing above the lake, and the far side of the walks (the street kerbs) */
 export const LAKE_EDGE = -19.65, SOUTH_KERB = 13.55, EAST_KERB = 12.45;
-/** trees in planters and benches looking over the lake; lamp posts are thin and kept apart like plaza fixtures */
-export const TREES: Point[] = [
-  { x: -11.8, z: -5.4 }, { x: -11.8, z: -1.2 }, { x: -11.8, z: 3 }, { x: -11.8, z: 7.2 }, { x: -11.8, z: 11.4 },
-  { x: -17.3, z: -3.6 }, { x: -17.3, z: .6 }, { x: -17.3, z: 4.8 }, { x: -17.3, z: 9 },
-  { x: -6, z: 12.4 }, { x: 1, z: 12.4 }, { x: 8, z: 12.4 }, { x: 11.4, z: -5 }, { x: 11.4, z: 1.5 }, { x: 11.4, z: 8 },
-];
+/** benches looking over the lake; lamp posts are thin and kept apart like plaza fixtures (no trees for now) */
 export const LAKE_BENCHES: Point[] = [{ x: -18.75, z: -1.4 }, { x: -18.75, z: 7 }];
 export const STREET_LAMPS: Point[] = [
   { x: -14.4, z: -6.2 }, { x: -14.4, z: -.6 }, { x: -14.4, z: 5 }, { x: -14.4, z: 10.6 },
@@ -93,7 +88,6 @@ export const SOLIDS: Solid[] = [
   ...Object.values(ROOMS).flatMap(walls),
   ...Object.values(FURNITURE),
   { ...BENCH, w: 2.7, d: .85, h: 1.1 },
-  ...TREES.map(t => ({ ...t, w: 1.15, d: 1.15, h: .55 })),
   ...LAKE_BENCHES.map(b => ({ ...b, w: .7, d: 1.9, h: .9 })),
   { ...PHOTOGRAPHER, w: .55, d: .55, h: 1.7 },
 ];

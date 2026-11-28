@@ -52,14 +52,16 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const renderer: T.WebGLRenderer = created;
   let invalidate = () => {};
   let environment: ReturnType<typeof buildEnvironment>;
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(fov(w, h), w / h, .08, 600);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(fov(w, h), w / h, .08, 1400);
   try { environment = buildEnvironment(scene, getComputedStyle(canvas), renderer); } catch (error) { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); throw error; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
   let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null;
   const residents: Resident[] = [];
-  const finish = makeFinish(renderer, scene, camera, w, h, Math.min(1.5, devicePixelRatio || 1));
+  // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
+  const startDpr = Math.min(2, devicePixelRatio || 1);
+  const finish = makeFinish(renderer, scene, camera, w, h, startDpr);
   canvas.dataset.finish = finish.kind;
   renderer.info.autoReset = false; // count every pass of a frame, not just the last one
   renderer.toneMappingExposure = .86;
@@ -92,9 +94,9 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   let position: Point = { ...SPAWN, x: o.slot === 0 ? -.7 : .7 }, yaw = Math.PI, sitting = false, standAt = { ...position }, waveUntil = 0;
   let movement = { x: 0, y: 0 }, path: Point[] = [], cameraYaw = 0, pitch = .14, size = { w, h };
-  let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = Math.min(1.5, devicePixelRatio || 1);
+  let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = startDpr;
   let directLook = false, placementBlend = 0;
-  // A phone that can't keep up draws at its plain pixel ratio instead (once): the neon and bloom stay.
+  // A phone that can't keep up draws with fewer pixels instead, a step at a time (2, 1.5, then 1): the neon and bloom stay.
   let slowFrames = 0, timedFrames = 0;
   let gesture: WorldGesture = 'wave', peerGesture: WorldGesture = 'wave';
   let reactionLeft = 0, peerReactionLeft = 0;
@@ -166,7 +168,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     const elapsed = last ? Math.min(.25, (now - last) / 1000) : .016;
     if (last && dpr > 1) {
       timedFrames++; if (elapsed > .045) slowFrames++;
-      if (timedFrames >= 40) { if (slowFrames > 24) { dpr = 1; resize(size.w, size.h); } timedFrames = slowFrames = 0; }
+      if (timedFrames >= 40) { if (slowFrames > 24) { dpr = dpr > 1.5 ? 1.5 : 1; resize(size.w, size.h); } timedFrames = slowFrames = 0; }
     }
     const dt = Math.min(.05, elapsed);
     const metres = 1.45 * elapsed;
@@ -228,6 +230,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     aim.copy(target);
     aim.y += skylineLift;
     directLook = false; placementBlend = Math.max(0, placementBlend - dt); camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
+    environment.follow(eye);
     if (!reduced) { environment.advance(elapsed); for (const resident of residents) resident.update(elapsed); }
     placeLabel(0, player); placeLabel(1, partner);
     renderer.info.reset();

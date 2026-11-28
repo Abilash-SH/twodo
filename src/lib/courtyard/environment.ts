@@ -1,18 +1,18 @@
 /** Original 3D city art. All textures are painted on the phone when Explore opens; nothing is downloaded.
  *  A modern city lit by the real hour (daylight.ts): glass, concrete and charcoal towers whose windows light up after
- *  sunset, a granite plaza, a lakeside boardwalk with trees and benches, streets to the south and east, an elevated
+ *  sunset, a granite plaza, a lakeside boardwalk with benches, streets to the south and east, an elevated
  *  train, the loft and the garage. Signs and neon are night accents only. Coordinates, rooms, seats and obstacles come
  *  from state.ts, so walking, presence and the camera all agree with what is drawn. */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { buildBirds } from './birds';
-import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintRipples, paintSign, paintWallPanels, paintWindowsAtNight, seededNoise } from './city-art';
+import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintRipples, paintSign, paintStucco, paintWindowsAtNight, seededNoise } from './city-art';
 import { mixHex, type Daylight } from './daylight';
 import { buildSky, MOON, skyReflections } from './sky';
 import {
   BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_KIOSK, PLAZA_FIXTURES, ROOMS, SOUTH_KERB,
-  STREET_LAMPS, TASK_TERMINAL, TREES, walls, type RoomName, type Solid,
+  STREET_LAMPS, TASK_TERMINAL, walls, type RoomName, type Solid,
 } from './state';
 
 /** What the rest of the frame needs from the hour: exposure, how much glow blooms, and the sky at the top of the
@@ -22,6 +22,8 @@ export type Phase = 'Morning' | 'Afternoon' | 'Evening' | 'Sunrise' | 'Sunset' |
 
 /** a window tile is 10 windows by 12 floors: 1.4 m windows, 3 m floors */
 const TILE_U = 14, TILE_V = 36;
+/** 0 below a, 1 above b, smooth between (never NaN, even when a and b meet: a NaN would spread through the bloom) */
+const ease = (a: number, b: number, x: number) => { if (!(b > a)) return x >= b ? 1 : 0; const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, renderer?: T.WebGLRenderer) {
   const anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 1);
@@ -42,13 +44,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
 
   const frame = solid('frame', { roughness: .5, metalness: .4 }), steel = solid('steel', { metalness: .8, roughness: .32 });
   const concrete = solid('concrete', { roughness: .9 }), podium = solid('podium', { roughness: .62, metalness: .15 });
-  const panelMap = texture(128, 128, paintWallPanels);
-  panelMap.wrapS = panelMap.wrapT = T.RepeatWrapping;
-  panelMap.repeat.set(3, 2);
-  const panels = solid('white', { map: panelMap, roughness: .82 });
   const floor = solid('floor', { roughness: .45, metalness: .1 }), textile = solid('cloth'), cushion = solid('cushion');
-  const wood = solid('wood', { roughness: .75 }), paint = solid('paint', { roughness: .8 }), bark = solid('bark', { roughness: .95 });
-  const leaves = [solid('leaf', { roughness: .92 }), solid('leaf2', { roughness: .92 })];
+  const wood = solid('wood', { roughness: .75 }), paint = solid('paint', { roughness: .8 });
   // shop windows: dark glass by day, warm rooms behind them after sunset
   const shopfront = solid('glass', { roughness: .12, metalness: .5, emissive: color('shop'), emissiveIntensity: 0 });
   const glass = solid('glass', { roughness: .1, metalness: .6 });
@@ -57,7 +54,13 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   ripples.colorSpace = T.NoColorSpace; // slopes, not colours
   ripples.wrapS = ripples.wrapT = T.RepeatWrapping;
   ripples.repeat.set(240, 280); // one swell every five metres or so
-  const water = solid('water', { roughness: .12, metalness: .85, normalMap: ripples, normalScale: new T.Vector2(.45, .45) });
+  const water = solid('water', { roughness: .055, metalness: .85, normalMap: ripples, normalScale: new T.Vector2(.6, .6) });
+  // The low sun's glints on the ripples are its glitter path on the lake. They are thousands of times brighter than
+  // the sky and would bloom into a white haze: each keeps its colour but is no brighter than 3, so they stay sparkles.
+  water.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+      '#include <opaque_fragment>\n  float glint = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);\n  if (glint > 3.0) gl_FragColor.rgb *= 3.0 / glint;');
+  };
   const pond = solid('water', { roughness: .08, metalness: .85 });
   const asphalt = solid('asphalt', { roughness: .85 }), sidewalk = solid('sidewalk', { roughness: .85 }), shore = solid('shore', { roughness: .95 });
   const floorMap = texture(256, 256, paintPavers);
@@ -100,10 +103,11 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   function ground(w: number, d: number, x: number, y: number, z: number, surface: T.Material) {
     rect(w, d, x, y, z, surface).rotation.x = -Math.PI / 2;
   }
-  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D) {
+  /** a lit sign; `sharp` paints it at twice the resolution, `backing` is the board's frame */
+  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D, sharp = 1, backing = frame) {
     const surface = glow(role, .8, 1.1, new T.Color(1, 1, 1));
-    surface.map = texture(512, 152, ctx => paintSign(ctx, title, subtitle, ink(role)));
-    box(x, y, z - .065, w + .08, w * .297 + .08, .11, frame, parent);
+    surface.map = texture(512 * sharp, 152 * sharp, ctx => { ctx.scale(sharp, sharp); paintSign(ctx, title, subtitle, ink(role)); });
+    box(x, y, z - .065, w + .08, w * .297 + .08, .11, backing, parent);
     return rect(w, w * .297, x, y, z, surface, parent);
   }
 
@@ -121,8 +125,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   }
   const warmPool = spill('lamp', .4), coolPool = spill('cyan', .16), pinkPool = spill('pink', .18);
   ground(220, 400, LAKE_EDGE + 110, -.08, 0, asphalt);
-  ground(1200, 1400, LAKE_EDGE - 600.2, -.55, 0, water);
-  ground(500, 1400, -510, -.5, 0, shore); // the far shore, under the skyline across the water
+  ground(240, 1400, LAKE_EDGE - 120.2, -.55, 0, water);
+  ground(860, 1400, -690, -.3, 0, shore); // the far shore, from 260 m out, under the skyline across the water
   box(LAKE_EDGE - .1, -.32, 10, .3, .52, 120, concrete);
   ground(19.1, 17.1, 0, -.02, -.16, pavement);
   const deckW = -9.45 - LAKE_EDGE;
@@ -202,10 +206,11 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     body(x, z, w, d, 0, h, i);
     box(x, h + .2, z, w + .1, .4, d + .1, concrete);
   }
-  // across the lake, about 300 m away: low and hazy by day, a line of lit windows at night
+  // across the lake, about 300 m away: low and hazy by day, a line of lit windows at night. Low-rise to the
+  // south-west, where the sun goes down over the water through the winter: its disc stays in view as it sets.
   for (let i = 0; i < 34; i++) {
-    const x = -275 - far() * 70, z = -190 + i * 11.5 + far() * 6, w = 9 + far() * 14, d = 9 + far() * 12, h = 14 + Math.pow(far(), 2) * 62;
-    body(x, z, w, d, -.5, h, i);
+    const x = -275 - far() * 70, z = -190 + i * 11.5 + far() * 6, w = 9 + far() * 14, d = 9 + far() * 12, tall = 14 + Math.pow(far(), 2) * 62;
+    body(x, z, w, d, -.5, z > 55 ? 7 + (tall - 14) * .12 : tall, i);
   }
   // a row of shops under the train, between the plaza and the towers
   box(0, 1.6, -12.75, 21, 3.2, 2.1, podium);
@@ -270,39 +275,159 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(-4.01, -.13, .46, .15, .09, .135, beacon, train);
   box(4.01, -.13, .46, .15, .09, .135, screen, train);
 
-  // ---------- the loft and the garage ----------
+  // ---------- the loft and the garage: two little houses ----------
+  // Coloured lime plaster (warm sand for the loft, sage for the garage) over a darker base course, white corners,
+  // window frames and cornice under a roof edge, a teal door, canopy and shutters at the loft, a mustard roller door
+  // at the garage, flowers by each door, porch lights and warm windows after dark. Walls, doorways and every coordinate
+  // are state.ts's, unchanged. Nothing added changes where you can walk: walkable() keeps people .34 m from a wall's
+  // centre line, so everything on a wall stays within .14 m of its face (a body passes in front of it), and the
+  // canopies and lanterns over the doors are above head height.
+  const plaster = (role: string, seed: number) => {
+    const map = texture(512, 512, ctx => paintStucco(ctx, ink(role), seed));
+    map.wrapS = map.wrapT = T.RepeatWrapping;
+    return solid('white', { map, roughness: .9 });
+  };
+  const houses = {
+    villa: { wall: plaster('loft', 1), base: solid('loft-base', { roughness: .85 }), roof: solid('roof-loft', { roughness: .65 }), paint: solid('teal', { roughness: .45 }) },
+    garage: { wall: plaster('garage', 2), base: solid('garage-base', { roughness: .85 }), roof: solid('roof-garage', { roughness: .65 }), paint: solid('mustard', { roughness: .5 }) },
+  };
+  const trim = solid('trim', { roughness: .55 }), louvre = solid('teal-shade', { roughness: .6 });
+  // the houses' windows: dark glass by day, a warm room behind it after dark
+  const homeGlass = solid('glass', { roughness: .08, metalness: .5, emissive: color('shop'), emissiveIntensity: 0 });
+  const pot = solid('pot', { roughness: .85 }), soil = solid('soil', { roughness: 1 });
+  const foliage = solid('leaf', { roughness: .9, flatShading: true });
+  const petal = solid('white', { roughness: .6, flatShading: true, vertexColors: true });
+  const petalColours = ['flower1', 'flower2', 'flower3', 'flower4'].map(role => color(role));
+  const porch = glow('lamp', .3, 2.2), brass = solid('brass', { roughness: .35, metalness: .6 });
+  /** a wall with its plaster at true scale (one tile every 1.3 m), so it stays crisp however long the wall is */
+  function plastered(x: number, y: number, z: number, w: number, h: number, d: number, surface: T.Material, parent?: T.Object3D) {
+    const g = new T.BoxGeometry(w, h, d), uv = g.getAttribute('uv') as T.BufferAttribute;
+    const sizes = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], shift = (x * .37 + z * .61) % 1;
+    for (let face = 0; face < 6; face++) for (let k = 0; k < 4; k++) {
+      const i = face * 4 + k;
+      uv.setXY(i, uv.getX(i) * sizes[face][0] / 1.3 + shift, uv.getY(i) * sizes[face][1] / 1.3);
+    }
+    g.translate(x, y, z);
+    shape(g, surface, parent);
+  }
+  const bloom = seededNoise(73);
+  /** a planter or window box (w along x, d along z) with leaves and small flowers in four colours */
+  function flowers(cx: number, cy: number, cz: number, w: number, h: number, d: number) {
+    box(cx, cy, cz, w, h, d, pot);
+    box(cx, cy + h / 2 + .005, cz, w - .04, .02, d - .04, soil);
+    for (let i = 0; i < Math.round(Math.max(w, d) * 26); i++) {
+      const fx = cx + (bloom() - .5) * (w - .08), fz = cz + (bloom() - .5) * (d - .08), fy = cy + h / 2 + .05 + bloom() * .09;
+      const leaf = new T.SphereGeometry(.045 + bloom() * .03, 6, 4);
+      leaf.translate(fx, fy - .02, fz);
+      shape(leaf, foliage);
+      if (bloom() < .75) {
+        const flower = new T.SphereGeometry(.024 + bloom() * .014, 5, 3);
+        flower.translate(fx + (bloom() - .5) * .04, fy + .045, fz + (bloom() - .5) * .04);
+        const tint = petalColours[Math.floor(bloom() * petalColours.length)];
+        const count = flower.getAttribute('position').count, tones = new Float32Array(count * 3);
+        for (let v = 0; v < count; v++) tones.set([tint.r, tint.g, tint.b], v * 3);
+        flower.setAttribute('color', new T.BufferAttribute(tones, 3));
+        shape(flower, petal);
+      }
+    }
+  }
+  const wash = spill('lamp', .3);
+  /** a lantern's warm light on the front of a house after dark: a glow on the wall, cut to the wall (x0…x1) */
+  function wallWash(x0: number, x1: number, y0: number, y1: number, z: number, cx: number, cy: number, radius: number) {
+    const g = new T.PlaneGeometry(x1 - x0, y1 - y0);
+    g.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
+    const uv = g.getAttribute('uv') as T.BufferAttribute, at = g.getAttribute('position') as T.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + (at.getX(i) - cx) / (2 * radius), .5 + (at.getY(i) - cy) / (2 * radius));
+    shape(g, wash);
+  }
+  /** a porch lantern, on a wall bracket or hanging from a canopy, with a warm pool of light below it after dark */
+  function lantern(lx: number, ly: number, lz: number, out: number, hanging: boolean, parent?: T.Object3D) {
+    if (hanging) box(lx, ly + .2, lz, .02, .2, .02, frame, parent);
+    else box(lx, ly + .13, lz - .03, .04, .04, .1, frame, parent);
+    box(lx, ly, lz, .13, .2, .13, frame, parent);
+    box(lx, ly - .005, lz, .1, .15, .135, porch, parent);
+    box(lx, ly - .005, lz, .135, .15, .1, porch, parent);
+    box(lx, ly + .115, lz, .17, .035, .17, frame, parent);
+    ground(2.6, 2.6, lx, .007, lz + out, warmPool);
+  }
+  type WallPlace = (s: number, y: number, t: number, ws: number, h: number, wt: number, surface: T.Material) => void;
+  /** a window on a wall (s along the wall, t out from its centre line): white frame, glazing bars and sill, warm
+   *  glass after dark; at the loft, teal shutters and a window box of flowers in place of the sill */
+  function windowAt(place: WallPlace, s: number, loft: boolean, paint: T.Material, box3: (s: number, w: number) => void) {
+    const fw = .8, fh = 1.3, cy = 1.33;
+    place(s, cy, .1, fw, fh, .05, trim);
+    place(s, cy, .127, fw - .13, fh - .13, .016, homeGlass);
+    place(s, cy, .14, .035, fh - .12, .02, trim);
+    place(s, cy + .1, .14, fw - .1, .035, .02, trim);
+    if (!loft) { place(s, cy - fh / 2 - .025, .155, fw + .14, .05, .13, trim); return; }
+    for (const side of [-1, 1]) {
+      const at = s + side * (fw / 2 + .16);
+      place(at, cy, .108, .28, fh, .03, paint);
+      for (let k = 0; k < 8; k++) place(at, cy - fh / 2 + .15 + k * .145, .125, .22, .016, .008, louvre);
+    }
+    box3(s, fw + .06);
+  }
   const roofs = new Map<RoomName, T.Group>();
   for (const [name, room] of Object.entries(ROOMS) as [RoomName, typeof ROOMS[RoomName]][]) {
     const { minX, maxX, back, front, doorLeft, doorRight } = room;
     const x = (minX + maxX) / 2, z = (back + front) / 2, w = maxX - minX, d = front - back;
     const entry = (doorLeft + doorRight) / 2, opening = doorRight - doorLeft;
-    const loft = name === 'villa', accent = loft ? neonAmber : neonCyan;
+    const loft = name === 'villa', accent = loft ? neonAmber : neonCyan, house = houses[name];
     const roof = new T.Group();
     scene.add(roof);
     roofs.set(name, roof);
-    for (const wall of walls(room)) box(wall.x, wall.h / 2, wall.z, wall.w, wall.h, wall.d, panels);
+    for (const wall of walls(room)) {
+      plastered(wall.x, wall.h / 2, wall.z, wall.w, wall.h, wall.d, house.wall);
+      box(wall.x, .16, wall.z, wall.w + .03, .32, wall.d + .03, house.base); // the base course
+    }
+    for (const cx of [minX, maxX]) for (const cz of [back, front]) box(cx, 1.42, cz, .25, 2.84, .25, trim); // the corners
     box(x, -.02, z, w, .048, d, floor);
     box(entry, .008, front + .43, opening + .19, .043, 1.1, steel);
-    for (const edge of [doorLeft, doorRight]) box(edge, 1.13, front + .06, .14, 2.25, .24, frame);
-    box(entry, 2.48, front, opening, .64, .21, steel, roof);
-    box(x, 2.83, z, w + .37, .2, d + .33, frame, roof);
-    box(entry, 2.47, front + .39, opening + .57, .13, .83, frame, roof);
-    box(entry, 2.42, front + .8, opening + .59, .039, .036, accent, roof);
-    sign(loft ? 'AFTER HOURS' : 'MOTOR BAY', loft ? 'JOURNAL LOUNGE' : 'WORKBENCH', loft ? 'amber' : 'cyan', x, 3.11, front + .1, 2.72, roof);
-    for (const side of [-1, 1]) {
-      const start = side < 0 ? minX : doorRight, end = side < 0 ? doorLeft : maxX;
-      const width = end - start - .36;
-      if (width < .5) continue;
-      const px = (start + end) / 2;
-      box(px, 1.29, front + .11, width, 1.24, .04, frame);
-      box(px, 1.32, front + .138, width - .12, 1.08, .018, shopfront);
-      for (let i = -1; i <= 1; i++) box(px + i * width * .29, 1.32, front + .17, .054, 1.15, .03, frame);
-      box(px, .67, front + .16, width + .12, .042, .1, steel);
+    // the door casing: teal at the loft (its two doors stand open, folded back inside), mustard at the garage
+    for (const edge of [doorLeft, doorRight]) box(edge, 1.13, front + .06, .14, 2.25, .24, house.paint);
+    // the roof edge: a white cornice under a darker cap (hidden from inside, like the rest of the roof)
+    box(x, 2.85, z, w + .3, .14, d + .3, trim, roof);
+    box(x, 2.98, z, w + .22, .13, d + .22, house.roof, roof);
+    if (loft) {
+      box(entry, 2.31, front + .06, opening + .28, .14, .24, house.paint); // the head of the door frame
+      plastered(entry, 2.59, front, opening + .02, .42, .18, house.wall, roof); // the wall over the door
+      for (const [hinge, out] of [[doorLeft, -1], [doorRight, 1]] as const) {
+        const leafX = hinge + out * (.09 + opening / 4);
+        box(leafX, 1.1, front - .13, opening / 2 - .04, 2.14, .045, house.paint);
+        for (const py of [.62, 1.55]) box(leafX, py, front - .158, opening / 2 - .22, .62, .012, trim);
+        box(leafX - out * (opening / 4 - .1), 1.05, front - .165, .025, .12, .025, brass);
+      }
+      box(entry, 2.5, front + .38, opening + .6, .08, .76, house.paint, roof); // a teal canopy over the door
+      box(entry, 2.47, front + .765, opening + .62, .12, .03, trim, roof);
+      lantern(entry, 2.15, front + .45, .55, true, roof);
+      for (const [x0, x1] of [[minX + .13, doorLeft - .07], [doorRight + .07, maxX - .13]]) wallWash(x0, x1, .3, 2.76, front + .135, entry, 1.95, 2.1);
+    } else {
+      // the roller door, rolled up: its housing, and the bottom slats still showing at the top of the opening
+      box(entry, 2.48, front + .01, opening + .08, .64, .23, house.paint, roof);
+      for (let i = 0; i < 5; i++) box(entry, 2.24 + i * .11, front + .128, opening + .02, .014, .012, steel, roof);
+      box(entry, 2.13, front + .02, opening - .04, .06, .05, house.paint, roof);
+      for (const lx of [doorLeft - .32, doorRight + .32]) lantern(lx, 2.2, front + .14, 1.1, false);
+      for (const [x0, x1, lx] of [[minX + .13, doorLeft - .07, doorLeft - .32], [doorRight + .07, maxX - .13, doorRight + .32]]) {
+        wallWash(x0, x1, .6, 2.76, front + .135, lx, 2.05, 1.25);
+      }
     }
+    // the name on the roof edge, in a white frame like the windows
+    sign(loft ? 'AFTER HOURS' : 'MOTOR BAY', loft ? 'JOURNAL LOUNGE' : 'WORKBENCH', loft ? 'amber' : 'cyan', x, 3.38, front + .1, 2.1, roof, 2, trim);
+    // flowers at each side of the door
+    for (const side of [-1, 1]) flowers(side < 0 ? doorLeft - (loft ? .24 : .42) : doorRight + (loft ? .24 : .42), .21, front + .16, loft ? .3 : .5, .42, .14);
+    // windows: either side of the loft's door (the garage's front has no room), and one on every side wall
+    const front3: WallPlace = (s, y, t, ws, h, wt, surface) => box(s, y, front + t, ws, h, wt, surface);
+    const left3: WallPlace = (s, y, t, ws, h, wt, surface) => box(minX - t, y, s, wt, h, ws, surface);
+    const right3: WallPlace = (s, y, t, ws, h, wt, surface) => box(maxX + t, y, s, wt, h, ws, surface);
+    if (loft) for (const s of [(minX + .13 + doorLeft - .09) / 2, (doorRight + .09 + maxX - .13) / 2]) {
+      windowAt(front3, s, loft, house.paint, (at, size) => flowers(at, .58, front + .16, size, .16, .14));
+    }
+    windowAt(left3, z, loft, house.paint, (at, size) => flowers(minX - .16, .58, at, .14, .16, size));
+    windowAt(right3, z, loft, house.paint, (at, size) => flowers(maxX + .16, .58, at, .14, .16, size));
     box(x, 2.14, back + .11, w - .2, .067, .065, accent);
     for (let i = 0; i < 5; i++) box(x - 1.6 + .8 * i, .63, back + .108, .49, .65, .06, frame);
-    if (loft) sign('AFTER HOURS', 'JOURNAL LOUNGE', 'amber', x - .68, 1.64, back + .16, 1.86);
-    else sign('SERVICE', 'WORKBENCH BAY', 'cyan', x - 1.07, 1.63, back + .16, 1.32);
+    if (loft) sign('AFTER HOURS', 'JOURNAL LOUNGE', 'amber', x - .68, 1.64, back + .16, 1.86, undefined, 2);
+    else sign('SERVICE', 'WORKBENCH BAY', 'cyan', x - 1.07, 1.63, back + .16, 1.32, undefined, 2);
   }
 
   const sofa = FURNITURE.sofa;
@@ -372,7 +497,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(TASK_TERMINAL.x, .91, TASK_TERMINAL.z, .67, .54, .51, frame);
   sign('TODAY', 'TASK PATCH', 'cyan', TASK_TERMINAL.x, 1.07, TASK_TERMINAL.z + .27, .61);
 
-  // ---------- the lakeside: railing, benches, street lamps and trees ----------
+  // ---------- the lakeside: railing, benches and street lamps (no trees for now) ----------
   for (let z = -8.4; z <= 13.6; z += 1.6) box(LAKE_EDGE + .05, .55, z, .07, 1.1, .07, steel);
   box(LAKE_EDGE + .05, 1.12, 2.6, .12, .07, 22.1, wood);
   box(LAKE_EDGE + .05, .55, 2.6, .025, .95, 22, railGlass);
@@ -389,30 +514,6 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       box(x + dx / 2, 4, z + dz / 2, dx ? .8 : .1, .07, dz ? .8 : .1, frame);
       box(x + dx, 3.94, z + dz, .32, .05, .22, lamp);
       ground(4.2, 4.2, x + dx, .004, z + dz, warmPool);
-    }
-  }
-  const tree = seededNoise(42);
-  for (const { x, z } of TREES) {
-    box(x, .27, z, 1.15, .55, 1.15, concrete);
-    box(x, .53, z, .98, .04, .98, podium);
-    const trunk = new T.CylinderGeometry(.06, .1, 2.9, 7);
-    trunk.translate(x, 2, z);
-    shape(trunk, bark);
-    // a crown of foliage clumps, each a little lumpy, in two greens
-    const top = 3.7 + tree() * .4;
-    for (let i = 0; i < 7; i++) {
-      const a = i / 6 * Math.PI * 2 + tree(), out = i === 6 ? 0 : .45 + tree() * .2;
-      // lumps from the vertex's own position, so corners shared by two faces move together (no cracks); the
-      // sphere's smooth normals stay
-      const clump = new T.IcosahedronGeometry(.45 + tree() * .25, 1), at = clump.getAttribute('position') as T.BufferAttribute;
-      const s1 = tree() * 6, s2 = tree() * 6;
-      for (let k = 0; k < at.count; k++) {
-        const px = at.getX(k), py = at.getY(k), pz = at.getZ(k);
-        const n = 1 + .14 * Math.sin(px * 4.1 + s1) * Math.cos(pz * 3.7 + s2) + .08 * Math.sin(py * 5.3 + s1);
-        at.setXYZ(k, px * n, py * n * .85, pz * n);
-      }
-      clump.translate(x + Math.cos(a) * out, top + (i === 6 ? .5 : (tree() - .5) * .5), z + Math.sin(a) * out);
-      shape(clump, leaves[i % 2]);
     }
   }
   art.finish();
@@ -432,21 +533,27 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       if (bySun) keyDir.set(d.sun[0], Math.max(.06, d.sun[1]), d.sun[2]).normalize(); else keyDir.copy(moonDir);
       key.position.copy(key.target.position).addScaledVector(keyDir, 70);
       key.color.set(bySun ? d.sunColor : '#aebfdc');
-      key.intensity = bySun ? 2.9 * Math.min(1, Math.max(0, (d.elevation + 4) / 14)) : .45 * night;
+      // the low sun stays strong (warm light on the sides facing it, a glitter path on the lake) until it touches the
+      // far shore, and is gone once it has set: after that only the sky lights the city
+      key.intensity = bySun ? 2.9 * ease(-1, 4.5, d.elevation) : .45 * night;
       if (renderer && lastKey.angleTo(keyDir) > .01) { lastKey.copy(keyDir); renderer.shadowMap.needsUpdate = true; }
       skyTop.set(d.zenith).lerp(mix.set(d.horizon), .35);
-      // the sky's own light, and moonlight at night: soft and blue, enough to see each other by
-      hemisphere.color.copy(skyTop).lerp(whiteLight, .3 * d.day).lerp(moonlight, .75 * night);
+      // the sky's own light, and moonlight at night: soft and blue, enough to see each other by. At sunset it comes
+      // from the blue above, not the gold horizon, so the city isn't washed orange (only the sun is warm).
+      hemisphere.color.copy(skyTop).lerp(mix.set(d.zenith).lerp(whiteLight, .35), Math.min(1, d.golden * 1.5))
+        .lerp(whiteLight, .3 * d.day).lerp(moonlight, .75 * night);
       hemisphere.groundColor.set(mixHex('#221d1a', '#5a4c3c', d.day));
-      hemisphere.intensity = .45 + .75 * d.day + .3 * d.golden;
+      hemisphere.intensity = .45 + .75 * d.day + .2 * d.golden;
       const fog = scene.fog as T.Fog;
-      fog.color.set(d.horizon);
-      fog.far = 420 + 200 * night; // clearer at night, so the far shore's lights carry
+      fog.color.set(d.horizon).lerp(mix.set(d.middle), .4 * d.golden);
+      // clear air: much thinner around sunset, and at night so the far shore's lights carry
+      fog.far = 420 + 200 * night + 700 * d.golden;
       for (const [surface, base, day, nightLevel] of glows) surface.color.copy(base).multiplyScalar(day + (nightLevel - day) * evening);
       for (const [surface, opacity] of spills) surface.opacity = opacity * Math.max(night, d.golden * .5);
       for (const facade of facades) facade.emissiveIntensity = .02 + .45 * d.golden + .9 * night;
       for (const board of billboards) board.emissiveIntensity = .02 + .8 * night;
       shopfront.emissiveIntensity = .06 + .3 * d.golden + .85 * night;
+      homeGlass.emissiveIntensity = .04 + .35 * d.golden + 1.05 * night;
       lamps.forEach(point => { point.intensity = 14 * night + 3 * d.golden; });
       birdsShown = reduced ? 0 : Math.min(1, Math.max(d.day, d.golden * .8) * 1.2);
       birds.show(birdsShown);
@@ -456,8 +563,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
         const next = skyReflections(renderer, sky.reflectionScene);
         if (next) { reflections.target?.dispose(); reflections.target = next; reflections.at = d.elevation; reflections.colours = colours; scene.environment = next.texture; }
       }
-      scene.environmentIntensity = .3 + .7 * d.day;
-      look.exposure = .8 + .2 * night;
+      scene.environmentIntensity = (.3 + .7 * d.day) * (1 - .45 * d.golden);
+      look.exposure = .8 + .2 * night + .06 * d.golden;
       look.bloom = .03 + .1 * d.golden + .25 * night;
       look.fill = 2.6 * night + .8 * d.golden;
       look.sky.copy(skyTop);
@@ -465,6 +572,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
         : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
     },
     look: () => look,
+    /** keep the sky centred on the camera */
+    follow(eye: T.Vector3) { sky.centre(eye); },
     advance(seconds: number) {
       train.position.x += seconds * 3.4;
       if (train.position.x > 34) train.position.x -= 68;
