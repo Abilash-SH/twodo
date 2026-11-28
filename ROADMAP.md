@@ -266,6 +266,8 @@ and data checks, and a short iPhone checklist.
 - **The couple looks (PR #53, merged):** two more 3D people made from the owner's character sheets (olive overshirt and
   beard; brick-red overshirt and long dark-brown hair), with accessories and Explore smiles. No data change.
   `docs/characters.md`, "The couple looks".
+- **The two of you lit at night (this PR):** a warm key, a cool rim and the nearest lamps on the people only, so faces
+  read after dark while the city stays dark. No data change. `docs/explore-city.md`, "The two of you, lit at night".
 - **Explore by the hour (PR #49, merged):** requested fullscreen with the status bar in the sky's colour, a couple badge, light and
   sky from the phone's clock (sunsets, night, moon, birds), realistic materials with neon only at night, a lakeside
   promenade and south/east streets, and 30 s of ambient life after the last touch. Presence format unchanged; the new

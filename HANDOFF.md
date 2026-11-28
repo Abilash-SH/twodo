@@ -33,6 +33,14 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 - No full-width strip was added at the top: #50 already gives html, body and `#app` the sky's colour. If the bar is
   still white on the iPhone, a fixed strip (12 px or more, plain sky colour, taking taps) is the next step.
 
+## Current session: the two of you lit at night (2026-11-28, Claude)
+
+- Step 2 of the owner's seven-step plan (see the session on the real moon and stars). On `feat/explore-night-light`
+  (from `f8d1829`): `people-light.ts` adds a key, a rim and the three nearest lamps to the people's own materials
+  (`actor.ts` `ownMaterials`), `environment.ts` lists the lamp spots (`lamps`), `scene.ts` sets the light each frame
+  from the camera and the night (`look().fill`). Off by day. Checked at 19:30, 22:00, 01:00 and noon on the plaza, at
+  the lake, in the Loft and in the avatar close-up.
+
 ## Earlier session: Explore bottom viewport (2026-11-28)
 
 - #50 merged and Pages deployed successfully; owner freshly installed and reports a white bottom strip.

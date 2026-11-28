@@ -69,6 +69,16 @@ beautiful, with colour.
 - **Data**: nothing stored, synced or requested changes; no new origins; everything is painted on the phone. The
   opening render is still about 105–110 draw calls and 70,000 triangles.
 
+## The two of you, lit at night (2026-11-28, sixth request)
+
+Asked for: the characters weren't lit enough at night. After dark the people get their own light
+(`people-light.ts`), added to their own materials only (a few lines in three.js's standard shader), so faces and
+clothes read while the city stays dark: a soft warm key from the camera's side that wraps a little round the face, a
+cool rim on the edges turned to the night sky behind them, and the warm light of the three lamps nearest to you
+(plaza and street lamps, the porch lanterns, a light in each room's ceiling). It is diffuse light on the skin's own
+colour and shape, never a glow; it fades in at dusk and is off by day. The city's residents get it too. Nothing else
+changes: no new data, origins or requests.
+
 ## The light follows the hour (2026-11-28, third request)
 
 Asked for: full screen like other city apps, no white strip at the top, a badge instead of the two names across the
