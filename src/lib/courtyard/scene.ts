@@ -58,7 +58,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
-  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null;
+  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false;
   // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
   const startDpr = Math.min(2, devicePixelRatio || 1);
   const finish = makeFinish(renderer, scene, camera, w, h, startDpr);
@@ -133,7 +133,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   function report() {
     const value: SceneReport = {
       near: nearest(), area: room, portrait,
-      ready: !!player, partnerReady: !!partner, where: room === 'garden' ? outdoorAt(position.x, position.z) : room, tint, phase,
+      ready: !!player && buildingsReady, partnerReady: !!partner, where: room === 'garden' ? outdoorAt(position.x, position.z) : room, tint, phase,
     }, key = JSON.stringify(value);
     if (key !== lastReport) { lastReport = key; o.report(value); }
   }
@@ -263,6 +263,9 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const seen = new IntersectionObserver(es => { inViewport = es[es.length - 1].isIntersecting; if (inViewport) wake(); else stop(); }); seen.observe(canvas);
   const motion = () => { settling = .3; lightAt = -1e9; wake(); }, motionMedia = matchMedia('(prefers-reduced-motion: reduce)'); motionMedia.addEventListener('change', motion);
   resize(w, h);
+  void environment.loadBuildings(abort.signal).then(count => {
+    if (gone) return; buildingsReady = true; canvas.dataset.buildings = String(count); settling = .4; report(); wake();
+  }).catch(() => { if (!gone) fail(); });
   let wearing: readonly OutfitId[] = o.outfits || ['original', 'original'];
   [o.me, o.partner].forEach(async (person, index) => {
     try {

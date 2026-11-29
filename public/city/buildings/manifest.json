@@ -1,0 +1,50 @@
+[
+  {
+    "file": "apartments-far.glb",
+    "bytes": 1391328,
+    "triangles": 27480,
+    "sha256": "02bfba463617d4e73d014f67f45a65485dc5346564e1007bddb03a626cf2cdb2"
+  },
+  {
+    "file": "apartments-near.glb",
+    "bytes": 2954156,
+    "triangles": 48000,
+    "sha256": "881e69fbeeea8ae78cc8ee2a50816d0130c4fcd0815fa8ade2e9bbbdc7f69f0a"
+  },
+  {
+    "file": "corner-far.glb",
+    "bytes": 1056976,
+    "triangles": 21148,
+    "sha256": "60f217394ebdd0506a65ddf50ed49e17e61cf595cec2307e4f569244206e7964"
+  },
+  {
+    "file": "corner-near.glb",
+    "bytes": 2661816,
+    "triangles": 48000,
+    "sha256": "20f7cd881c062234c49eb62b5ac50ba3fa70a63e091a7a9057dac0b6f514e217"
+  },
+  {
+    "file": "townhouse-far.glb",
+    "bytes": 819968,
+    "triangles": 16000,
+    "sha256": "a0553aba146b2ab1b216434df1d1f5323146a6aea1f7b78aed428d791a0b0b81"
+  },
+  {
+    "file": "townhouse-near.glb",
+    "bytes": 2566220,
+    "triangles": 48000,
+    "sha256": "1446d36807ee1887b2e366b4c40442e37f98fc98895720ceb35f73b2010c3c7f"
+  },
+  {
+    "file": "villa-far.glb",
+    "bytes": 1374512,
+    "triangles": 26628,
+    "sha256": "a92e76d5863fa9a9a38613cf01f89c95289c61e25e7cf6a8b44d76f9eb0837cc"
+  },
+  {
+    "file": "villa-near.glb",
+    "bytes": 2985780,
+    "triangles": 48000,
+    "sha256": "cab794da70b66ec90d547069680798f22d632819393437678bee21acc25401a9"
+  }
+]

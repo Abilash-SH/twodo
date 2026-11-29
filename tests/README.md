@@ -117,3 +117,10 @@ the browser Back button, a system back racing our own swipe (both orders), Back 
 fully on screen), simulated keyboard sizing, and Reduce Motion.
 
 `node tests/character-lifecycle.cjs` checks cancellation, partial loading failure, unavailable WebGL and thumbnail retry cleanup.
+
+## Supplied city buildings
+
+`node tests/buildings.cjs` checks the eight asset hashes, embedded resources, UVs, triangle budgets,
+actual Three.js geometry bounds/LODs, room-shell material type, partial/cancelled loading cleanup and
+the generated service worker shell. Run after a build. `test_24_buildings.py` (after test 1) checks local
+lazy loading, portrait/landscape rendering and the Loft Journal and Garage workbench routes.

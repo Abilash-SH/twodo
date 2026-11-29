@@ -1,37 +1,23 @@
 {
-  "goal": "import_supplied_buildings_and_audit_characters",
+  "goal": "replace_city_buildings_with_supplied_glbs",
   "done": [
-    "read_claude_character_updates",
-    "confirmed_main_through_pr_71",
-    "attempted_three_building_downloads",
-    "fixed_character_resource_cleanup",
-    "targeted_failure_tests_passed",
-    "character_lifecycle_regressions_passed",
-    "production_and_offline_builds",
-    "pairing_and_character_browser_tests_passed",
-    "all_22_browser_test_files_attempted",
-    "draft_cleanup_pr_opened"
+    "downloaded_four_owner_building_glbs",
+    "preserved_main_after_character_pr_72",
+    "prepared_uv_aware_embedded_models",
+    "removed_legacy_exterior_generators",
+    "preserved_room_routes_and_character_system",
+    "added_asset_lifecycle_and_cache_quota_regressions",
+    "pairing_chat_passed"
   ],
   "state": {
-    "branch": "fix/character-resource-cleanup",
-    "base": "673913f",
-    "worktree": "/workspace/twodo-buildings",
-    "building_import": "blocked_each_asset_exceeds_32_MiB_transfer_limit",
-    "browser_logs": "/tmp/twodo-character-cleanup-tests",
-    "outfit_test": "synced_profile_then_timed_out_opening_explore_closeup",
-    "browser_results": {
-      "passed": 17,
-      "failed": [
-        23,
-        21,
-        11,
-        17
-      ],
-      "harness_timeout": [
-        13
-      ]
-    },
-    "pr": "https://github.com/Abilash-SH/twodo/pull/72"
+    "branch": "feat/imported-city-models",
+    "base": "d5a0360",
+    "worktree": "/workspace/twodo-city-models",
+    "sources": "/workspace/building-sources",
+    "assets_bytes": 15810756,
+    "browser_logs": "/tmp/twodo-city-tests",
+    "screenshots": "/workspace/twodo-preview/city-models",
+    "verification": "final_builds_and_visual_check_pending"
   },
-  "next": "review_draft_cleanup_failures_and_obtain_accessible_building_assets"
+  "next": "inspect_corrected_phone_captures_then_run_test_21_24_and_full_browser_suite"
 }

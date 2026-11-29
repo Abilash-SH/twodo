@@ -1,19 +1,17 @@
-/** Original 3D city art. All textures are painted on the phone when Explore opens; nothing is downloaded.
- *  A modern city lit by the real hour (daylight.ts): glass, concrete and charcoal towers whose windows light up after
- *  sunset, a granite plaza, a lakeside boardwalk with benches, streets to the south and east, an elevated
- *  train, the loft and the garage. Signs and neon are night accents only. Coordinates, rooms, seats and obstacles come
- *  from state.ts, so walking, presence and the camera all agree with what is drawn. */
+/** City ground, furniture, railway and sky. Building exteriors come exclusively from the supplied local GLBs.
+ * Coordinates, rooms and obstacles still come from state.ts, preserving movement and presence compatibility. */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { buildBirds } from './birds';
-import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintSign, paintStucco, paintWindowsAtNight, seededNoise } from './city-art';
+import { cityArt, paintBoardwalk, paintPavers, paintSign } from './city-art';
+import { loadBuildings } from './buildings';
 import { mixHex, type Daylight } from './daylight';
 import { buildSky, skyReflections } from './sky';
 import { makeWater } from './water';
 import {
-  BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, RAIL_PIERS, ROOMS, SOUTH_KERB,
-  STREET_LAMPS, TASK_TERMINAL, WATERFRONT, WEST_BUILDINGS, walls, type RoomName, type Solid,
+  BENCH, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, RAIL_PIERS, ROOMS, SOUTH_KERB,
+  STREET_LAMPS, TASK_TERMINAL, WATERFRONT, walls, type RoomName,
 } from './state';
 
 /** What the rest of the frame needs from the hour: exposure, how much glow blooms, and the sky at the top of the
@@ -21,8 +19,6 @@ import {
 export interface Look { exposure: number; bloom: number; sky: T.Color; phase: Phase; /** a soft light near the camera, so you can see each other after dark */ fill: number }
 export type Phase = 'Morning' | 'Afternoon' | 'Evening' | 'Sunrise' | 'Sunset' | 'Dusk' | 'Night';
 
-/** a window tile is 10 windows by 12 floors: 1.4 m windows, 3 m floors */
-const TILE_U = 14, TILE_V = 36;
 /** 0 below a, 1 above b, smooth between (never NaN, even when a and b meet: a NaN would spread through the bloom) */
 const ease = (a: number, b: number, x: number) => { if (!(b > a)) return x >= b ? 1 : 0; const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -49,7 +45,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   const concrete = solid('concrete', { roughness: .9 }), podium = solid('podium', { roughness: .62, metalness: .15 });
   const floor = solid('floor', { roughness: .45, metalness: .1 }), textile = solid('cloth'), cushion = solid('cushion');
   const wood = solid('wood', { roughness: .75 }), paint = solid('paint', { roughness: .8 });
-  // shop windows: dark glass by day, warm rooms behind them after sunset
+  // Train windows: dark glass by day, warm after sunset
   const shopfront = solid('glass', { roughness: .12, metalness: .5, emissive: color('shop'), emissiveIntensity: 0 });
   const glass = solid('glass', { roughness: .1, metalness: .6 });
   const railGlass = material(new T.MeshStandardMaterial({ color: color('glass'), roughness: .05, metalness: .3, transparent: true, opacity: .25, depthWrite: false }));
@@ -150,108 +146,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   for (let z = 14.1; z < 17.5; z += .55) box(0, -.069, z, 2.6, .012, .28, paint);
   for (let x = 12.9; x < 15.3; x += .55) box(x, -.069, -2, .28, .012, 2.6, paint);
 
-  // ---------- towers ----------
-  const facades = [0, 1, 2].map(i => {
-    const day = texture(512, 512, ctx => paintFacadeDay(ctx, i)), night = texture(512, 512, ctx => paintWindowsAtNight(ctx, i));
-    for (const map of [day, night]) map.wrapS = map.wrapT = T.RepeatWrapping;
-    return solid('white', {
-      map: day, emissive: 0xffffff, emissiveMap: night, emissiveIntensity: 0,
-      roughness: i === 0 ? .2 : i === 1 ? .88 : .55, metalness: i === 0 ? .6 : i === 2 ? .25 : 0,
-    });
-  });
-  const random = seededNoise(888);
-  function body(x: number, z: number, w: number, d: number, y0: number, y1: number, kind: number) {
-    const h = y1 - y0, g = new T.BoxGeometry(w, h, d), uv = g.getAttribute('uv') as T.BufferAttribute;
-    // start each face on a window edge and a floor line, somewhere different in the tile
-    const ou = Math.floor(random() * 10) / 10, ov = Math.floor(random() * 12) / 12, sizes = [d, d, 0, 0, w, w];
-    for (let face = 0; face < 6; face++) for (let k = 0; k < 4; k++) {
-      const i = face * 4 + k;
-      if (!sizes[face]) uv.setXY(i, .002, .998); // roofs and floors: the plain wall texel
-      else uv.setXY(i, uv.getX(i) * sizes[face] / TILE_U + ou, uv.getY(i) * h / TILE_V + ov);
-    }
-    g.translate(x, y0 + h / 2, z);
-    shape(g, facades[kind % facades.length]);
-  }
-  function roof(x: number, z: number, w: number, d: number, h: number, index: number) {
-    box(x, h + .25, z, w + .1, .5, d + .1, concrete);
-    box(x, h + .02, z, w - .3, .06, d - .3, frame);
-    box(x - w * .2, h + .55, z + d * .15, w * .22, .7, d * .25, steel);
-    if (index % 2) {
-      const tank = new T.CylinderGeometry(.55, .55, 1.3, 16);
-      tank.translate(x + w * .22, h + .9, z - d * .2);
-      shape(tank, steel);
-    }
-    if (index % 3 === 0) { box(x, h + 1.7, z, .07, 3, .07, steel); box(x, h + 3.25, z, .14, .14, .14, beacon); }
-  }
-  function tower(b: Solid, index: number, kind = index) {
-    const { x, z, w, d, h } = b;
-    box(x, 1.45, z, w + .15, 2.9, d + .13, podium);
-    box(x, 1.25, z, w + .2, 2, d + .18, shopfront);
-    box(x, 2.6, z, w + .5, .14, d + .45, frame); // the awning line over the shops
-    const setback = h > 12 && index % 2 === 0, top = setback ? 2.9 + (h - 2.9) * .72 : h;
-    body(x, z, w, d, 2.9, top, kind);
-    if (setback) {
-      body(x, z, w * .72, d * .72, top, h, kind);
-      box(x, top + .1, z, w + .06, .2, d + .06, concrete);
-      roof(x, z, w * .72, d * .72, h, index);
-    } else roof(x, z, w, d, h, index);
-  }
-  BUILDINGS.forEach((b, i) => tower(b, i));
-  WEST_BUILDINGS.forEach((b, i) => tower(b, i + 5));
-  for (let i = 0; i < 9; i++) tower({ x: -6 + i * 4.4 + random(), z: -24 - 4 * random(), w: 3.2 + 1.2 * random(), d: 4.2, h: 9 + 13 * random() }, i + 3);
-  // The skyline all round but the lake, and another across the water: hazy at noon, silhouettes at sunset.
-  const far = seededNoise(5150);
-  for (let i = 0; i < 46; i++) {
-    const a = i / 46 * Math.PI * 2 + far() * .06, r = 46 + far() * 18, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const w = 4 + far() * 5, d = 4 + far() * 5, h = 10 + far() * 22;
-    if (x - w / 2 < -8) continue; // the blocks by the water are WEST_BUILDINGS
-    body(x, z, w, d, 0, h, i);
-    box(x, h + .2, z, w + .1, .4, d + .1, concrete);
-  }
-  // across the lake, about 300 m away: low and hazy by day, a line of lit windows at night. Low-rise to the
-  // south-west, where the sun goes down over the water through the winter: its disc stays in view as it sets.
-  for (let i = 0; i < 34; i++) {
-    const x = -345 - far() * 70, z = -190 + i * 11.5 + far() * 6, w = 9 + far() * 14, d = 9 + far() * 12, tall = 14 + Math.pow(far(), 2) * 62;
-    body(x, z, w, d, -.5, z > 55 ? 7 + (tall - 14) * .12 : tall, i);
-  }
-  // a row of shops behind the houses, between the plaza and the towers
-  box(1, 1.6, -12.75, 19, 3.2, 2.1, podium);
-  box(1, 3.27, -12.75, 19.3, .14, 2.3, frame);
-  // billboards: printed by day, lit from inside at night
-  const billboards: T.MeshStandardMaterial[] = [];
-  function billboard(title: string, subtitle: string, from: string, to: string, x: number, y: number, z: number, w: number, facing: 'south' | 'west') {
-    const map = texture(512, 256, ctx => paintBillboard(ctx, title, subtitle, from, to));
-    const surface = solid('white', { map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0, roughness: .6 });
-    billboards.push(surface);
-    const board = rect(w, w / 2, x, y, z, surface);
-    if (facing === 'west') { board.rotation.y = -Math.PI / 2; box(x + .08, y, z, .12, w / 2 + .2, w + .2, frame); }
-    else box(x, y, z - .08, w + .2, w / 2 + .2, .12, frame);
-  }
-  billboard('TWODO', 'TWO OF US · ONE CITY', '#e86f8f', '#6a4bd6', .15, 12.4, -14.92, 4.4, 'south');
-  billboard('MOONLINE', 'THE TRAIN OVER THE PLAZA', '#2b8fc7', '#1c3e8a', 16.93, 8.6, 5, 4.2, 'west');
-  sign('MOONLINE', 'ELEVATED TRANSIT', 'cyan', .1, 7.3, -14.96, 3.7);
-  sign('NIGHT MARKET', 'LATE COUNTER', 'amber', -4.6, 4.45, -11.65, 2.7);
-  sign('SIGNAL', 'CITY LINK', 'pink', 4.85, 8.6, -12.35, 2.95);
-
-  // ---------- the night kitchen and shopfronts behind the houses ----------
-  for (const x of [-7.4, -4.3, 0, 4.5, 8.5]) {
-    box(x, 1.55, -11.6, 1.75, 2.04, .12, shopfront);
-    for (const edge of [-.56, 0, .56]) box(x + edge, 1.55, -11.5, .05, 2.05, .06, frame);
-    box(x, 1.27, -11.49, 1.74, .058, .07, frame);
-    box(x, 2.7, -11.43, 1.97, .11, .59, steel);
-  }
-  box(.1, 1.31, -10.93, 3.65, 2.63, 1.36, frame);
-  box(.1, 1.14, -10.235, 3.42, 1.78, .06, shopfront);
-  for (let i = 0; i < 5; i++) {
-    const x = -1.5 + i * .8;
-    box(x, 1.14, -10.197, .035, 1.78, .035, steel);
-    box(x + .28, 1.73, -10.18, .37, .047, .045, neonAmber);
-  }
-  box(.1, .82, -10.146, 3.4, .058, .086, steel);
-  sign('NIGHT KITCHEN', 'LATE COUNTER', 'amber', .1, 2.54, -10.2, 3.01);
-  box(.1, 2.14, -9.99, 3.88, .095, .5, steel);
-  box(.1, 2.087, -9.75, 3.69, .029, .036, neonAmber);
-  ground(5.2, 5.25, .1, -.015, -9.75, warmPool);
+  // Building exteriors, including the distant skyline, are supplied meshes (buildings.ts).
 
   // ---------- the elevated railway: one viaduct north to south over the street beside the plaza ----------
   // 6.2 m clear under its beams; a pier every 18 m in the middle of the street, and a pair at the edges of each
@@ -309,160 +204,17 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
 
   /** the lamps that light people standing near them after dark (people-light.ts), with a light in each room's ceiling */
   const lampSpots: T.Vector3[] = Object.values(ROOMS).map(r => new T.Vector3((r.minX + r.maxX) / 2, 2.6, (r.back + r.front) / 2));
-  // ---------- the loft and the garage: two little houses ----------
-  // Coloured lime plaster (warm sand for the loft, sage for the garage) over a darker base course, white corners,
-  // window frames and cornice under a roof edge, a teal door, canopy and shutters at the loft, a mustard roller door
-  // at the garage, flowers by each door, porch lights and warm windows after dark. Walls, doorways and every coordinate
-  // are state.ts's, unchanged. Nothing added changes where you can walk: walkable() keeps people .34 m from a wall's
-  // centre line, so everything on a wall stays within .14 m of its face (a body passes in front of it), and the
-  // canopies and lanterns over the doors are above head height.
-  const plaster = (role: string, seed: number) => {
-    const map = texture(512, 512, ctx => paintStucco(ctx, ink(role), seed));
-    map.wrapS = map.wrapT = T.RepeatWrapping;
-    return solid('white', { map, roughness: .9 });
-  };
-  const houses = {
-    villa: { wall: plaster('loft', 1), base: solid('loft-base', { roughness: .85 }), roof: solid('roof-loft', { roughness: .65 }), paint: solid('teal', { roughness: .45 }) },
-    garage: { wall: plaster('garage', 2), base: solid('garage-base', { roughness: .85 }), roof: solid('roof-garage', { roughness: .65 }), paint: solid('mustard', { roughness: .5 }) },
-  };
-  const trim = solid('trim', { roughness: .55 }), louvre = solid('teal-shade', { roughness: .6 });
-  // the houses' windows: dark glass by day, a warm room behind it after dark
-  const homeGlass = solid('glass', { roughness: .08, metalness: .5, emissive: color('shop'), emissiveIntensity: 0 });
-  const pot = solid('pot', { roughness: .85 }), soil = solid('soil', { roughness: 1 });
-  const foliage = solid('leaf', { roughness: .9, flatShading: true });
-  const petal = solid('white', { roughness: .6, flatShading: true, vertexColors: true });
-  const petalColours = ['flower1', 'flower2', 'flower3', 'flower4'].map(role => color(role));
-  const porch = glow('lamp', .3, 2.2), brass = solid('brass', { roughness: .35, metalness: .6 });
-  /** a wall with its plaster at true scale (one tile every 1.3 m), so it stays crisp however long the wall is */
-  function plastered(x: number, y: number, z: number, w: number, h: number, d: number, surface: T.Material, parent?: T.Object3D) {
-    const g = new T.BoxGeometry(w, h, d), uv = g.getAttribute('uv') as T.BufferAttribute;
-    const sizes = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], shift = (x * .37 + z * .61) % 1;
-    for (let face = 0; face < 6; face++) for (let k = 0; k < 4; k++) {
-      const i = face * 4 + k;
-      uv.setXY(i, uv.getX(i) * sizes[face][0] / 1.3 + shift, uv.getY(i) * sizes[face][1] / 1.3);
-    }
-    g.translate(x, y, z);
-    shape(g, surface, parent);
-  }
-  const bloom = seededNoise(73);
-  /** a planter or window box (w along x, d along z) with leaves and small flowers in four colours */
-  function flowers(cx: number, cy: number, cz: number, w: number, h: number, d: number) {
-    box(cx, cy, cz, w, h, d, pot);
-    box(cx, cy + h / 2 + .005, cz, w - .04, .02, d - .04, soil);
-    for (let i = 0; i < Math.round(Math.max(w, d) * 26); i++) {
-      const fx = cx + (bloom() - .5) * (w - .08), fz = cz + (bloom() - .5) * (d - .08), fy = cy + h / 2 + .05 + bloom() * .09;
-      const leaf = new T.SphereGeometry(.045 + bloom() * .03, 6, 4);
-      leaf.translate(fx, fy - .02, fz);
-      shape(leaf, foliage);
-      if (bloom() < .75) {
-        const flower = new T.SphereGeometry(.024 + bloom() * .014, 5, 3);
-        flower.translate(fx + (bloom() - .5) * .04, fy + .045, fz + (bloom() - .5) * .04);
-        const tint = petalColours[Math.floor(bloom() * petalColours.length)];
-        const count = flower.getAttribute('position').count, tones = new Float32Array(count * 3);
-        for (let v = 0; v < count; v++) tones.set([tint.r, tint.g, tint.b], v * 3);
-        flower.setAttribute('color', new T.BufferAttribute(tones, 3));
-        shape(flower, petal);
-      }
-    }
-  }
-  const wash = spill('lamp', .3);
-  /** a lantern's warm light on the front of a house after dark: a glow on the wall, cut to the wall (x0…x1) */
-  function wallWash(x0: number, x1: number, y0: number, y1: number, z: number, cx: number, cy: number, radius: number) {
-    const g = new T.PlaneGeometry(x1 - x0, y1 - y0);
-    g.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
-    const uv = g.getAttribute('uv') as T.BufferAttribute, at = g.getAttribute('position') as T.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + (at.getX(i) - cx) / (2 * radius), .5 + (at.getY(i) - cy) / (2 * radius));
-    shape(g, wash);
-  }
-  /** a porch lantern, on a wall bracket or hanging from a canopy, with a warm pool of light below it after dark */
-  function lantern(lx: number, ly: number, lz: number, out: number, hanging: boolean, parent?: T.Object3D) {
-    lampSpots.push(new T.Vector3(lx, ly, lz));
-    if (hanging) box(lx, ly + .2, lz, .02, .2, .02, frame, parent);
-    else box(lx, ly + .13, lz - .03, .04, .04, .1, frame, parent);
-    box(lx, ly, lz, .13, .2, .13, frame, parent);
-    box(lx, ly - .005, lz, .1, .15, .135, porch, parent);
-    box(lx, ly - .005, lz, .135, .15, .1, porch, parent);
-    box(lx, ly + .115, lz, .17, .035, .17, frame, parent);
-    ground(2.6, 2.6, lx, .007, lz + out, warmPool);
-  }
-  type WallPlace = (s: number, y: number, t: number, ws: number, h: number, wt: number, surface: T.Material) => void;
-  /** a window on a wall (s along the wall, t out from its centre line): white frame, glazing bars and sill, warm
-   *  glass after dark; at the loft, teal shutters and a window box of flowers in place of the sill */
-  function windowAt(place: WallPlace, s: number, loft: boolean, paint: T.Material, box3: (s: number, w: number) => void) {
-    const fw = .8, fh = 1.3, cy = 1.33;
-    place(s, cy, .1, fw, fh, .05, trim);
-    place(s, cy, .127, fw - .13, fh - .13, .016, homeGlass);
-    place(s, cy, .14, .035, fh - .12, .02, trim);
-    place(s, cy + .1, .14, fw - .1, .035, .02, trim);
-    if (!loft) { place(s, cy - fh / 2 - .025, .155, fw + .14, .05, .13, trim); return; }
-    for (const side of [-1, 1]) {
-      const at = s + side * (fw / 2 + .16);
-      place(at, cy, .108, .28, fh, .03, paint);
-      for (let k = 0; k < 8; k++) place(at, cy - fh / 2 + .15 + k * .145, .125, .22, .016, .008, louvre);
-    }
-    box3(s, fw + .06);
-  }
-  const roofs = new Map<RoomName, T.Group>();
+  // The supplied GLBs are exterior shells, not furnished interiors. Keep the existing functional rooms,
+  // with a neutral lining visible only inside and doorway openings matched by buildings.ts.
+  const interiors = new Map<RoomName, T.Group>();
   for (const [name, room] of Object.entries(ROOMS) as [RoomName, typeof ROOMS[RoomName]][]) {
-    const { minX, maxX, back, front, doorLeft, doorRight } = room;
-    const x = (minX + maxX) / 2, z = (back + front) / 2, w = maxX - minX, d = front - back;
-    const entry = (doorLeft + doorRight) / 2, opening = doorRight - doorLeft;
-    const loft = name === 'villa', accent = loft ? neonAmber : neonCyan, house = houses[name];
-    const roof = new T.Group();
-    scene.add(roof);
-    roofs.set(name, roof);
-    for (const wall of walls(room)) {
-      plastered(wall.x, wall.h / 2, wall.z, wall.w, wall.h, wall.d, house.wall);
-      box(wall.x, .16, wall.z, wall.w + .03, .32, wall.d + .03, house.base); // the base course
-    }
-    for (const cx of [minX, maxX]) for (const cz of [back, front]) box(cx, 1.42, cz, .25, 2.84, .25, trim); // the corners
-    box(x, -.02, z, w, .048, d, floor);
-    box(entry, .008, front + .43, opening + .19, .043, 1.1, steel);
-    // the door casing: teal at the loft (its two doors stand open, folded back inside), mustard at the garage
-    for (const edge of [doorLeft, doorRight]) box(edge, 1.13, front + .06, .14, 2.25, .24, house.paint);
-    // the roof edge: a white cornice under a darker cap (hidden from inside, like the rest of the roof)
-    box(x, 2.85, z, w + .3, .14, d + .3, trim, roof);
-    box(x, 2.98, z, w + .22, .13, d + .22, house.roof, roof);
-    if (loft) {
-      box(entry, 2.31, front + .06, opening + .28, .14, .24, house.paint); // the head of the door frame
-      plastered(entry, 2.59, front, opening + .02, .42, .18, house.wall, roof); // the wall over the door
-      for (const [hinge, out] of [[doorLeft, -1], [doorRight, 1]] as const) {
-        const leafX = hinge + out * (.09 + opening / 4);
-        box(leafX, 1.1, front - .13, opening / 2 - .04, 2.14, .045, house.paint);
-        for (const py of [.62, 1.55]) box(leafX, py, front - .158, opening / 2 - .22, .62, .012, trim);
-        box(leafX - out * (opening / 4 - .1), 1.05, front - .165, .025, .12, .025, brass);
-      }
-      box(entry, 2.5, front + .38, opening + .6, .08, .76, house.paint, roof); // a teal canopy over the door
-      box(entry, 2.47, front + .765, opening + .62, .12, .03, trim, roof);
-      lantern(entry, 2.15, front + .45, .55, true, roof);
-      for (const [x0, x1] of [[minX + .13, doorLeft - .07], [doorRight + .07, maxX - .13]]) wallWash(x0, x1, .3, 2.76, front + .135, entry, 1.95, 2.1);
-    } else {
-      // the roller door, rolled up: its housing, and the bottom slats still showing at the top of the opening
-      box(entry, 2.48, front + .01, opening + .08, .64, .23, house.paint, roof);
-      for (let i = 0; i < 5; i++) box(entry, 2.24 + i * .11, front + .128, opening + .02, .014, .012, steel, roof);
-      box(entry, 2.13, front + .02, opening - .04, .06, .05, house.paint, roof);
-      for (const lx of [doorLeft - .32, doorRight + .32]) lantern(lx, 2.2, front + .14, 1.1, false);
-      for (const [x0, x1, lx] of [[minX + .13, doorLeft - .07, doorLeft - .32], [doorRight + .07, maxX - .13, doorRight + .32]]) {
-        wallWash(x0, x1, .6, 2.76, front + .135, lx, 2.05, 1.25);
-      }
-    }
-    // the name on the roof edge, in a white frame like the windows
-    sign(loft ? 'AFTER HOURS' : 'MOTOR BAY', loft ? 'JOURNAL LOUNGE' : 'WORKBENCH', loft ? 'amber' : 'cyan', x, 3.38, front + .1, 2.1, roof, 2, trim);
-    // flowers at each side of the door
-    for (const side of [-1, 1]) flowers(side < 0 ? doorLeft - (loft ? .24 : .42) : doorRight + (loft ? .24 : .42), .21, front + .16, loft ? .3 : .5, .42, .14);
-    // windows: either side of the loft's door (the garage's front has no room), and one on every side wall
-    const front3: WallPlace = (s, y, t, ws, h, wt, surface) => box(s, y, front + t, ws, h, wt, surface);
-    const left3: WallPlace = (s, y, t, ws, h, wt, surface) => box(minX - t, y, s, wt, h, ws, surface);
-    const right3: WallPlace = (s, y, t, ws, h, wt, surface) => box(maxX + t, y, s, wt, h, ws, surface);
-    if (loft) for (const s of [(minX + .13 + doorLeft - .09) / 2, (doorRight + .09 + maxX - .13) / 2]) {
-      windowAt(front3, s, loft, house.paint, (at, size) => flowers(at, .58, front + .16, size, .16, .14));
-    }
-    windowAt(left3, z, loft, house.paint, (at, size) => flowers(minX - .16, .58, at, .14, .16, size));
-    windowAt(right3, z, loft, house.paint, (at, size) => flowers(maxX + .16, .58, at, .14, .16, size));
-    box(x, 2.14, back + .11, w - .2, .067, .065, accent);
-    for (let i = 0; i < 5; i++) box(x - 1.6 + .8 * i, .63, back + .108, .49, .65, .06, frame);
-    if (loft) sign('AFTER HOURS', 'JOURNAL LOUNGE', 'amber', x - .68, 1.64, back + .16, 1.86, undefined, 2);
-    else sign('SERVICE', 'WORKBENCH BAY', 'cyan', x - 1.07, 1.63, back + .16, 1.32, undefined, 2);
+    const lining = new T.Group(); lining.visible = false; scene.add(lining); interiors.set(name, lining);
+    for (const wall of walls(room)) box(wall.x, wall.h / 2, wall.z, wall.w, wall.h, wall.d, floor, lining);
+    const x = (room.minX + room.maxX) / 2, z = (room.back + room.front) / 2;
+    box(x, -.02, z, room.maxX - room.minX, .048, room.front - room.back, floor);
+    box((room.doorLeft + room.doorRight) / 2, .008, room.front + .43, room.doorRight - room.doorLeft + .19, .043, 1.1, steel);
+    sign(name === 'villa' ? 'JOURNAL' : 'WORKBENCH', name === 'villa' ? 'OUR LOFT' : 'OUR GARAGE', name === 'villa' ? 'amber' : 'cyan',
+      (room.doorLeft + room.doorRight) / 2, 2.7, room.front + .12, 1.6);
   }
 
   const sofa = FURNITURE.sofa;
@@ -622,9 +374,20 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   const look: Look = { exposure: .82, bloom: .05, fill: 0, sky: new T.Color(.05, .08, .2), phase: 'Afternoon' };
   const photoUrls: (string | null)[] = [null, null];
   const versions = [0, 0];
-  let disposed = false, birdsShown = 0;
+  let disposed = false, birdsShown = 0, currentArea: RoomName | 'garden' = 'garden';
+  let buildings: Awaited<ReturnType<typeof loadBuildings>> | undefined;
   return {
-    area(name: RoomName | 'garden') { roofs.forEach((roof, id) => { roof.visible = name !== id; }); },
+    async loadBuildings(signal: AbortSignal) {
+      const loaded = await loadBuildings(scene, signal, anisotropy);
+      if (disposed || signal.aborted) { loaded.dispose(); return 0; }
+      buildings = loaded; loaded.area(currentArea);
+      if (renderer) renderer.shadowMap.needsUpdate = true;
+      return loaded.count;
+    },
+    area(name: RoomName | 'garden') {
+      currentArea = name; interiors.forEach((lining, id) => { lining.visible = name === id; }); buildings?.area(name);
+      if (renderer) renderer.shadowMap.needsUpdate = true;
+    },
     /** light the city for this moment of the day */
     setDaylight(d: Daylight, reduced: boolean, hour: number) {
       sky.update(d);
@@ -651,10 +414,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       fog.far = 420 + 200 * night + 700 * d.golden;
       for (const [surface, base, day, nightLevel] of glows) surface.color.copy(base).multiplyScalar(day + (nightLevel - day) * evening);
       for (const [surface, opacity] of spills) surface.opacity = opacity * Math.max(night, d.golden * .5);
-      for (const facade of facades) facade.emissiveIntensity = .02 + .45 * d.golden + .9 * night;
-      for (const board of billboards) board.emissiveIntensity = .02 + .8 * night;
       shopfront.emissiveIntensity = .06 + .3 * d.golden + .85 * night;
-      homeGlass.emissiveIntensity = .04 + .35 * d.golden + 1.05 * night;
       lamps.forEach(point => { point.intensity = 14 * night + 3 * d.golden; });
       birdsShown = reduced ? 0 : Math.min(1, Math.max(d.day, d.golden * .8) * 1.2);
       birds.show(birdsShown);
@@ -731,6 +491,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     dispose() {
       disposed = true;
       photoMaterials.forEach(surface => surface.map?.dispose());
+      buildings?.dispose();
       sky.dispose();
       birds.dispose();
       reflections.target?.dispose();

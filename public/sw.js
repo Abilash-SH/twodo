@@ -29,11 +29,13 @@ self.addEventListener('fetch', e => {
     // this version's own files, as downloaded together; anything else (not part of the app shell) from the network
     const hit = await cache.match(e.request, { ignoreSearch: true });
     if (hit) return hit;
-    // The two supplied models are cached only after first use.
+    // Supplied character and building models are cached only after first use.
     if (/\/characters\/meshy\/(?:male|female)(?:\.glb|-outfit\.png)$/.test(url.pathname)
-        || /\/world\/(?:grass|plaster|wood|stone)\.jpg$/.test(url.pathname)) {
+        || /\/world\/(?:grass|plaster|wood|stone)\.jpg$/.test(url.pathname)
+        || /\/city\/buildings\/(?:apartments|villa|townhouse|corner)-(?:near|far)\.glb$/.test(url.pathname)) {
       const r = await fetch(e.request);
-      if (r.ok) await cache.put(e.request, r.clone());
+      // Optional asset caching can fail on a full phone; the fetched model must still render.
+      if (r.ok) try { await cache.put(e.request, r.clone()); } catch { /* quota/storage unavailable */ }
       return r;
     }
     return fetch(e.request);

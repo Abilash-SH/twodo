@@ -5,6 +5,22 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-29 (character resource cleanup).
 
+## Supplied building replacement (in progress)
+
+Branch `feat/imported-city-models` starts at `d5a0360` after the owner merged #72. Four supplied
+building GLBs are available in `/workspace/building-sources`; the source downloads total 514 MB and
+stay outside Git. The eight UV-aware derivatives in `public/city/buildings` total 15,810,756 bytes.
+They replace all procedural exterior buildings. `buildings.ts` shares textures and geometry, fits
+existing collision bounds and provides occupied-room shells/doors. No world coordinates, character
+assets, outfits, profiles, crypto, storage keys or sync fields change.
+
+Asset/lifecycle checks (`tests/buildings.cjs`), courtyard/character, velocity, performance and rules
+checks passed. Pairing/chat passed against a fresh local mock after a workspace restart. Final
+production/test exports and corrected browser captures are being checked; do not treat earlier
+captures from this session as approved. Next: inspect corrected portrait/landscape, run test 21 then
+24 and the remaining e2e files, record failures and show screenshots before opening a PR.
+See `docs/explore-city.md` and `public/city/buildings/SOURCES.md` for preparation and source hashes.
+
 ## Character resource cleanup
 
 Draft PR [#72](https://github.com/Abilash-SH/twodo/pull/72), branch `fix/character-resource-cleanup`, starts at `673913f`, including the idle, faster run
@@ -14,8 +30,8 @@ successful models too. Late outfit completions cannot update destroyed actors. H
 state as soon as an asynchronous model load finishes.
 `tests/character-lifecycle.cjs` covers these failure paths.
 
-The building replacement is pending access to three large supplied GLBs. All three exceed
-the attachment transfer limit. Obtain accessible source assets before replacing map geometry.
+The attachment transfer limit was bypassed using owner-provided Drive downloads; the building work
+is on its own branch above.
 
 ### Verification for resource cleanup
 
