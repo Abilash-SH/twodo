@@ -3,6 +3,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { asset } from '../config';
 import { bake, makeRig, parseMotion, type Motion } from '../mocap';
 import { model, prepare } from '../people3d';
+import { lightPerson } from './people-light';
 import type { PoseMode, WorldGesture } from './state';
 
 const EXPRESSION = { wave: [.42, .16], clap: [.60, .06], cheer: [.76, .68] } as const;
@@ -51,7 +52,7 @@ function contactShadow(holder: T.Group) {
 function ownMaterials(root: T.Object3D): T.Material[] {
   const owned: T.Material[] = [];
   root.traverse(o => { const mesh = o as T.Mesh; if (!mesh.isMesh) return;
-    const copy = (m: T.Material) => { const c = m.clone(); owned.push(c); return c; };
+    const copy = (m: T.Material) => { const c = m.clone(); lightPerson(c); owned.push(c); return c; };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material);
     mesh.castShadow = false; mesh.receiveShadow = true;
   });

@@ -8,6 +8,7 @@ import { loadActor, loadResident, type Actor, type Resident } from './actor';
 import { daylight } from './daylight';
 import { buildEnvironment, type Phase } from './environment';
 import { makeFinish, onScreen } from './post';
+import { LAMPS, peopleLight } from './people-light';
 import {
   angleDelta, areaAt, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, SEATS, SOLIDS, SPAWN,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
@@ -117,6 +118,29 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   // after dark, a soft light that travels with the camera keeps the two of you visible (it reaches a few metres)
   const nightFill = new T.PointLight(0xdfe6ff, 0, 7, 2);
   scene.add(nightFill);
+  // after dark, the people get their own light (people-light.ts): a warm key from the camera's side, a cool rim from
+  // behind and the nearest lamps, so you can see each other's faces while the city stays dark
+  const keyWarm = new T.Color('#ffdcb8'), rimCool = new T.Color('#a9bdff'), lampWarm = new T.Color('#ffcf98');
+  const toCamera = new T.Vector3(), across = new T.Vector3(), skyward = new T.Vector3(0, 1, 0), nearLamps: [number, T.Vector3][] = [];
+  function lightPeople(night: number) {
+    toCamera.copy(eye).sub(target).setY(0).normalize();
+    across.crossVectors(skyward, toCamera);
+    peopleLight.personKeyDir.value.copy(toCamera).addScaledVector(across, .55).addScaledVector(skyward, .65).normalize();
+    peopleLight.personRimDir.value.copy(toCamera).negate().addScaledVector(across, -.35).addScaledVector(skyward, .7).normalize();
+    peopleLight.personKeyColor.value.copy(keyWarm).multiplyScalar(2.1 * night);
+    peopleLight.personRimColor.value.copy(rimCool).multiplyScalar(2.4 * night);
+    nearLamps.length = 0;
+    for (const spot of environment.lamps) {
+      const d = Math.hypot(spot.x - position.x, spot.z - position.z);
+      if (d < 8) nearLamps.push([d, spot]);
+    }
+    nearLamps.sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < LAMPS; i++) {
+      const found = nearLamps[i];
+      if (found) peopleLight.personLampPos.value[i].copy(found[1]); else peopleLight.personLampPos.value[i].set(0, -100, 0);
+      peopleLight.personLampColor.value[i].copy(lampWarm).multiplyScalar(found ? 7 * night * (1 - found[0] / 8) : 0);
+    }
+  }
   const restingSeat = SEATS[o.slot === 0 ? 1 : 0], ownSeat = SEATS[o.slot];
   const peerPosition = new T.Vector3(restingSeat.x, 0, restingSeat.z);
   const fail = () => { if (gone) return; stop(); o.failure(); };
@@ -220,6 +244,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     constrainCamera(eye);
     faceFill.intensity = portrait ? .8 : 0;
     nightFill.intensity = portrait ? 0 : environment.look().fill;
+    lightPeople(Math.min(1, environment.look().fill / 2.6));
     nightFill.position.set(eye.x, eye.y + .5, eye.z);
     if (portrait) {
       faceFill.position.set(eye.x - .65, eye.y + .35, eye.z);
