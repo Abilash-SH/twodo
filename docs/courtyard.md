@@ -62,7 +62,7 @@ world remains usable and says live movement is unavailable. Do not change produc
 `pace: 'run'`, only with `mode: 'walk'`; `cleanPose` keeps it in that case and drops it otherwise (any other value,
 any other mode). Nothing else changes: same channel, envelope, size bound (the body grows by 13 characters), write
 rate, encryption and Firebase rules. An app from before this change rebuilds poses from the fields it knows, so it
-drops `pace` and simply shows the partner walking, never an error. Running is 3 m/s on the same collision substeps
+drops `pace` and simply shows the partner walking, never an error. Running is 4.5 m/s (3 m/s until 2026-11-29) on the same collision substeps
 (0.1 m) as walking.
 
 **Sitting together (2026-11-28, written with the change).** The places to sit move and grow: the plaza bench's two

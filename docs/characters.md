@@ -17,6 +17,8 @@ so the two of you never move in step; its first frame is applied as soon as a fi
 figure nor a profile picture is ever seen in the bind pose. There is still no Sit clip, so sitting and
 character reaction controls stay disabled.
 Playback rate follows actual travel, using stance-foot speeds measured from each supplied clip.
+Running is 4.5 m/s (raised from 3 on 2026-11-29): close to the speed each supplied run clip was recorded at
+(4.8 m/s for him, 3.9 for her), so the run plays at about its own pace instead of looking slowed down.
 Walking, running and standing blend over 0.22 seconds.
 Reduce Motion holds each figure still in its standing pose while movement and collision detection continue.
 On Home the two of you stand in your idle while the picture is on screen (at most 30 frames a second, nothing

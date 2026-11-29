@@ -229,7 +229,7 @@ sun or moon has moved half a degree; the reflections only when the sky's colours
 ## Running (2026-11-28, seventh request)
 
 A **Run** toggle sits just above the stick (beside it in landscape): with it on, the stick, the arrow keys and every
-route (Walk to, Find, the bench) run at 3 m/s instead of walking at 1.45. Pushing the stick past its edge also runs,
+route (Walk to, Find, the bench) run at 4.5 m/s (3 m/s before 2026-11-29) instead of walking at 1.45. Pushing the stick past its edge also runs,
 for as long as the finger stays out there (its ring brightens), and so does holding Shift with the keys. The run is
 real motion capture (Rocketbox, MIT: `m_run_neutral_01`, `f_run_neutral_01`, made with
 `scripts/people/motions_blender.py` into `public/people/motion/<f|m>_run.json`), played at the speed it was
