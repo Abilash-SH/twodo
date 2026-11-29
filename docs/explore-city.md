@@ -42,6 +42,29 @@ Cost (Chromium with swiftshader, same camera, 16:20; only for comparing builds):
 and 45,313 → 55,741 triangles; at the water 58 → 63 draw calls and 34,125 → 44,641 triangles. Both are still below
 the city before the background people were removed.
 
+## Water that moves (2026-11-29)
+
+Problem: the lake was a ripple picture repeated thousands of times and slid sideways, so it read as stripes, and the
+whole lake moved as one sheet.
+
+Now (`lib/courtyard/water.ts`) nothing is tiled. Each pixel works out the water's slope from where it is and the time:
+
+- **The lake** has a slow swell: five wave trains in different directions, 11 m down to 1.4 m long, each moving at
+  the speed real waves of that length move. Each train swells and fades in its own patches, so the crests never line
+  up across the lake. Wind ripples in three sizes drift over it, and the surface is duller where the wind touches it
+  and glassy elsewhere.
+- **The shore**: at the foot of the promenade's wall the swell comes back off the stone, small waves run outwards and
+  there is a thin line of white water.
+- **The inlet** is a current running to the lake, quickest in the middle and slow by the walls, with small boils
+  where it slows and churned white water by the outfall. It is less glossy and greener than the lake, so you see
+  into it when you look down from the bank path. Its pattern travels in two copies that start again every 3 s and
+  cross-fade; otherwise the faster middle would shear it into thin streaks.
+- **No stripes in the distance**: a ripple smaller than two pixels fades out instead of turning into lines.
+- **Reduce Motion**: the water's clock stops, so it is still (it is also still once the city rests).
+- The low sun's glints stay capped at three times white, as before, so they sparkle instead of blooming.
+
+No data, textures or requests were added (the repeated ripple picture is gone).
+
 ## The real moon and stars, and a sun without rings (2026-11-28, fifth request)
 
 Problem: the sun and the moon each had a big blurry outer halo, like a second disc; the moon should match the
