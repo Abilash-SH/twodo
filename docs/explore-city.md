@@ -9,7 +9,7 @@ reactions use their existing controls.
 
 ## The real moon and stars, and a sun without rings (2026-11-28, fifth request)
 
-Asked for: the sun and the moon each had a big blurry outer halo, like a second round; the moon should match the
+Problem: the sun and the moon each had a big blurry outer halo, like a second disc; the moon should match the
 real one.
 
 - **No rings.** The moon was a sprite with a halo painted into it, and the bloom added another ring; the sky near the
@@ -39,8 +39,7 @@ real one.
 
 ## A clear sunset, no trees, and two little houses (2026-11-28, fourth request)
 
-Asked for: a clear sunset (crisp, not hazy), the trees removed for now, and the Loft and the Garage crisp and
-beautiful, with colour.
+Goal: a clear sunset (crisp, not hazy), the trees removed for now, and a crisp, colourful Loft and Garage.
 
 - **A clear sunset** (`sky.ts`, `daylight.ts`, `environment.ts`): the sky itself stays under the bloom's threshold
   (its brightness capped, its colour kept), so only the sun's small, crisp disc blooms, into a soft halo, instead of
@@ -71,7 +70,7 @@ beautiful, with colour.
 
 ## The two of you, lit at night (2026-11-28, sixth request)
 
-Asked for: the characters weren't lit enough at night. After dark the people get their own light
+Problem: the characters weren't lit enough at night. After dark the people get their own light
 (`people-light.ts`), added to their own materials only (a few lines in three.js's standard shader), so faces and
 clothes read while the city stays dark: a soft warm key from the camera's side that wraps a little round the face, a
 cool rim on the edges turned to the night sky behind them, and the warm light of the three lamps nearest to you
@@ -81,7 +80,7 @@ changes: no new data, origins or requests.
 
 ## The light follows the hour (2026-11-28, third request)
 
-Asked for: full screen like other city apps, no white strip at the top, a badge instead of the two names across the
+Goal: a fullscreen Explore with no white strip at the top, a badge instead of the two names across the
 top, realistic rather than flashy lights, a real sky by the time of day with sunsets and birds, and a bigger map.
 
 - **The sun** (`lib/courtyard/daylight.ts`): from the phone's local time and date only, at a fixed latitude of 20°
@@ -103,8 +102,8 @@ top, realistic rather than flashy lights, a real sky by the time of day with sun
   shore about 300 m away with its own skyline (hazy by day, lit windows at night).
 - **Full screen**: the city runs under the status bar and under the bar at the bottom. Home's header gives way to a
   badge with your own profile photos (the ones set in Settings; your initial on your colour if there is none), both
-  first names and whether your partner is here; the place and the time of day sit
-  below it; the way out (×) is top right. The doors (Task patch, Moments, camera, photos) sit above the bar, the
+  first names and whether your partner is here; the way out (×) is top right. No place or clock panel sits on
+  the city (a hidden status tells screen readers where you are). The doors (Task patch, Moments, camera, photos) sit above the bar, the
   stick and actions above them; in landscape the doors stack above the stick so the middle stays clear.
 - **The status bar**: the manifest requests fullscreen. While Explore is in front, both the actual document edge
   and theme colour take the rendered sky tint (exposure, vignette, ACES tone mapping); leaving Explore or covering

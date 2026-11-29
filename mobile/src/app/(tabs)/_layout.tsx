@@ -1,4 +1,4 @@
-/* Twodo · the four tabs, with the floating pill bar from the owner's reference instead of the standard tab bar. */
+/* Twodo · the four tabs, with a floating pill bar instead of the standard tab bar. */
 import { Tabs } from 'expo-router/js-tabs';
 import { PillBar } from '@/ui/PillBar';
 import { useTheme } from '@/ui/theme';

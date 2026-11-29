@@ -1,4 +1,4 @@
-"""Moments (asked for 2026-11-25: "something like Instagram's Instants or Locket, to share images at one tap").
+"""Moments (2026-11-25: share a photo to your partner's Home in one tap).
 The shutter on Home opens the camera; the picture (made small, re-encoded) is shown once with an optional caption and
 sent. It appears on your partner's Home with who, when and the caption, and a line on their island. A newer one replaces
 it; the phone keeps the ones it saw (IndexedDB), not the saved data. Removing your latest takes it off both phones.

@@ -1,5 +1,5 @@
-/* Twodo · the two of you on Home (2026-11-25: "realistic 3D where it turns 360 degree… Don't stand on the card, I want
-   them to have some animations, movements like that"). The realistic 3D people (lib/people.ts) stand free on Home's
+/* Twodo · the two of you on Home (2026-11-25: realistic 3D people who turn all the way round and move, off
+   the card). The realistic 3D people (lib/people.ts) stand free on Home's
    background, both in one WebGL canvas, and move by motion capture (lib/mocap.ts: Microsoft Rocketbox, MIT):
    - they breathe and shift their weight, look around, touch their hair, stretch in the morning, yawn late at night,
      think, walk somewhere else and turn back, turn to each other and wave, and now and then dance;

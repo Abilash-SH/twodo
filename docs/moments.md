@@ -1,7 +1,6 @@
 # Moments
 
-Asked for on 2026-11-25, in place of Home's reactions: "something like Instagram's Instants or Locket, to share images
-at one tap". This is the data decision (roadmap rule 13), written before the code.
+Goal on 2026-11-25, in place of Home's reactions: share a photo to your partner's Home in one tap. This is the data decision (roadmap rule 13), written before the code.
 
 ## What you see
 
@@ -64,7 +63,7 @@ at one tap". This is the data decision (roadmap rule 13), written before the cod
 - On the server it's encrypted like everything else; Firebase sees only that `o:a` changed, when and its size.
 - A picture is only ever shown as `<img src="data:image/jpeg…">`; anything else in `img` is dropped before it can
   reach the screen. The CSP already allows `img-src data:`.
-- Home shows your partner's latest photo to anyone who looks at your Home, as Locket does on a home screen.
+- Home shows your partner's latest photo to anyone who looks at your Home, like a photo on the fridge.
 
 ## Reactions
 

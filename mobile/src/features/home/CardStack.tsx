@@ -1,4 +1,4 @@
-/* Twodo · Home's fanned stack of cards (after the owner's reference): the top card upright, the next ones tilted and
+/* Twodo · Home's fanned stack of cards: the top card upright, the next ones tilted and
    peeking out to the left. Swipe the top card away to bring the next one forward; tap it to open (VoiceOver: double
    tap). The dots below bring any card to the top, and are how VoiceOver moves through them. Only transform and opacity move, on the UI
    thread; with Reduce Motion the cards change places without flying. */

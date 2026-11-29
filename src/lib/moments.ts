@@ -1,4 +1,4 @@
-/* Twodo · Moments (asked for 2026-11-25: "something like Instagram's Instants or Locket, to share images at one tap").
+/* Twodo · Moments (2026-11-25: share a photo to your partner's Home in one tap).
    A photo you take on Home goes to your partner's Home. Data (docs/moments.md):
    - The server keeps only the latest moment of each of you: one `moment` record per person in the same encrypted
      records as everything else (`r/o:a`, `r/o:b`), so a new one replaces the last and the database never fills up.

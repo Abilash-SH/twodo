@@ -45,8 +45,8 @@ and data checks, and a short iPhone checklist.
 - **State:** built. Measured in headless Chrome at 4× CPU slowdown, not on an iPhone: see the PR. Still to confirm on
   a phone: the keyboard with *Add a to-do*, the edge swipe out of the chat next to iOS's own, and the feel of the tilt.
 
-- **Character Home (2026-11-15):** the Pinboard looked too plain, a decorated cork board was not wanted; asked for
-  instead: "a home screen where a character has a role play model to select". Concepts drawn (pick screen, A little
+- **Character Home (2026-11-15):** the Pinboard looked too plain, a decorated cork board was not wanted; the goal
+  became a Home led by a character you pick and give a role. Concepts drawn (pick screen, A little
   room, B your character tells you); **B chosen and built**: `docs/characters.md`. Test 13 rewritten.
 
 ### 3. The visual system — 🔎 Phase 2
@@ -133,7 +133,7 @@ and data checks, and a short iPhone checklist.
 - **Done when:** test 14 passes; checked on an iPhone (the ribbon while scrolling, *Add to …* with the keyboard).
 
 ### 19. Daily routines and the weekly summary — 🔎 this PR
-- **Asked for 2026-11-28:** mockups for to-do lists that don't look like a normal iPhone or Android app: daily routines
+- **Asked for 2026-11-28:** mockups for to-do lists with their own look rather than a stock phone app: daily routines
   (gym, steps, no sugar, walk, home food) marked as done every day, and every week a summary of everything. From five
   mockups the owner picked **punch cards** for every day and **both** weekly summaries (the quilt, then the receipt).
 - **Built:** To-dos → *Routines*. One ticket per routine in its colour, seven holes for the week: tap today's (or an
@@ -146,15 +146,14 @@ and data checks, and a short iPhone checklist.
 
 ### 15. Journal — ✅ #11 (pages) · ✅ thread (#19, #20) · ✅ the app by day (#25) · ✅ web by date (#29) · 🔎 web by day, designed (this PR)
 - **Asked for 2026-11-15**, with the planner: a journal for the two of you (first with a private one each).
-- **Changed the same day:** "a continuous thread with just posting … keep it raw", no private posts.
+- **Changed the same day:** one continuous, unfiltered thread of posts, no private posts.
 - **Built:** To-dos → *Journal* (or the note on the board): a box to write in, *Post*, then the posts, newest first,
   grouped by day. Your own posts: ⋯ → Edit or Delete. No prompts, weather, tabs, counts or private posts.
 - **Data:** posts are `journal` records with their own ids; older day pages show as posts.
   `docs/journal-and-planner.md`, "The journal as a thread".
 - **Done when:** test 15 passes; checked on an iPhone (writing a long post with the keyboard up, posting, the
   partner's phone).
-- **Changed 2026-11-18, in the app:** "I dont need it like a threads … only for the same day i need it to enter and
-  for seeing previous days i need to select days". The app's journal is one page each per day: only today's can be
+- **Changed 2026-11-18, in the app:** entries only for today, earlier days picked by day instead of a feed. The app's journal is one page each per day: only today's can be
   written; a week strip and a calendar open earlier days, read-only. The web app followed: #29 (Codex) by date, then
   the same design as the app (a week strip, a calendar sheet, both characters, the two pages, hearts). Test 15 covers it.
 
@@ -210,24 +209,24 @@ and data checks, and a short iPhone checklist.
 | 2026-11-18 | The web journal by day keeps the thread's post records: your newest post from today is today's page | No new id or migration for posts already written (#29 wrote some today); the move to the app turns each person's newest post of a day into that day's page |
 | 2026-11-15 | A journal page has one record per person: only its writer edits it | Two people never edit the same record at once, so last-write-wins never loses words |
 | 2026-11-15 | No app name on screen; the launch is two hearts in your colours with "Two souls, one space." | Asked for; the name under the Home Screen icon still comes from the page title and can be renamed when adding it |
-| 2026-11-16 | The journal is compact: rows instead of cards, each post on a love thread to the next | "Journal looks huge"; asked for posts that connect with love threads |
-| 2026-11-15 | The journal looks like a modern feed: cards with the writer's character, big short posts, a heart | Asked for "more modern than Twitter, X, Threads"; a heart is its own record so it never collides with an edit |
+| 2026-11-16 | The journal is compact: rows instead of cards, each post on a love thread to the next | The journal felt too big; posts now connect with love threads |
+| 2026-11-15 | The journal looks like a modern feed: cards with the writer's character, big short posts, a heart | A more modern feel than the usual social feeds; a heart is its own record so it never collides with an edit |
 | 2026-11-15 | Home shows the two of you as characters and only Today below; no message card, no extra tiles | The cards and tiles felt scattered and repeated To-dos; a message's text belongs in the chat |
 | 2026-11-15 | Home is led by a character you pick, with a role that sets its voice (concept B) | Chosen over a decorated board and a scene; it keeps every door and the two buttons |
 | 2026-11-15 | What the character says is fixed sentences per role, written from data on the phone | No AI and nothing sent; it can never say anything from a secret list or quote a message |
 | 2026-11-15 | Character and role are two optional fields on each person in the people record | Synced like name and colour; older versions keep unknown fields; no new record or key |
-| 2026-11-15 | The journal is one shared thread of posts, newest first; no prompts, weather or private posts | Asked for "raw": just posting. Newest first keeps the box at the top, clear of the keyboard |
+| 2026-11-15 | The journal is one shared thread of posts, newest first; no prompts, weather or private posts | Unfiltered, just posting. Newest first keeps the box at the top, clear of the keyboard |
 | 2026-11-15 | Posts keep the `journal` record kind with their own ids | No new kind, key or sync change; older versions ignore posts until they update |
 | 2026-11-15 | The writing field grows in CSS (a hidden copy of the text sizes it), never by measuring | Measuring its height inside the tap cost 44 ms at 4× CPU |
 | 2026-11-15 | A screen that opens draws its top inside the tap and the rest just after | Opening the week cost a 200 ms frame at 4× CPU; the slide runs on the compositor while the rest is drawn |
 | 2026-11-17 | Rebuild as a React Native app (Expo) on Supabase, still end-to-end encrypted, with a playful, character-first design | Chosen for a real iPhone app with photos and a Home Screen widget; `docs/architecture.md` keeps today's encryption and secret-list rules |
 | 2026-11-17 | Open decisions accepted as recommended to start phase 1: "Twodo" under the icon, no over-the-air updates, iPhone only | "Go ahead"; each can still change, and none is hard to undo before the move |
 | 2026-11-17 | The app's colours and type come only from `mobile/src/ui/tokens.ts`; the rounded face is the iPhone's own (`ui-rounded`) | One source keeps every screen consistent (a test enforces it); the system face needs nothing bundled |
-| 2026-11-18 | Two original human characters, female and male, in a soft 3D style replace the six blob characters in the app | Asked for, from a 3D avatar reference; drawn in parts so moods still move, and the same API could take rendered images later |
-| 2026-11-18 | The app's Home is a fanned stack of cards (Today, your partner, the journal, the week) under a big hello, with a floating pill tab bar | Asked for from the reference's home screen; one card at a time keeps it uncluttered, and a card shows counts, never a message's text |
+| 2026-11-18 | Two original human characters, female and male, in a soft 3D style replace the six blob characters in the app | Chosen for a soft 3D look; drawn in parts so moods still move, and the same API could take rendered images later |
+| 2026-11-18 | The app's Home is a fanned stack of cards (Today, your partner, the journal, the week) under a big hello, with a floating pill tab bar | Chosen as the new Home; one card at a time keeps it uncluttered, and a card shows counts, never a message's text |
 | 2026-11-18 | The journal is one page each per day: only today's can be written, earlier days are read from a week strip or a calendar | Asked for instead of threads; one record per person per day keeps "only its writer edits it" (`docs/architecture.md`, section 7) |
 | 2026-11-18 | The web app gets the iPhone app's two characters too, stored as `avatar` (look, skin, hair) on each person; `char` is still read, no longer drawn | Asked to have the new Home and journal in the web app as well; both are built around these characters. One optional field, kept by older versions |
-| 2026-11-18 | The web app's Home becomes the iPhone app's: a hello, a fanned stack of cards, the two of you, and a floating bar with Add a to-do beside it; ticking moves to Today | Asked for the reference's Home in the web app too; one card at a time keeps it calm, and Today is one tap away |
+| 2026-11-18 | The web app's Home becomes the iPhone app's: a hello, a fanned stack of cards, the two of you, and a floating bar with Add a to-do beside it; ticking moves to Today | The same Home in the web app too; one card at a time keeps it calm, and Today is one tap away |
 
 ### 18. Roaming 3D Home preview — #43 and #44 merged, facial geometry prototypes in review
 

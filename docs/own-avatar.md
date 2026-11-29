@@ -1,7 +1,7 @@
 # Your own 3D you (from a selfie)
 
-Asked for on 2026-11-25: realistic 3D people "from selfies" ("You two, from selfies"), and that each avatar reaches
-the other's phone by itself ("1)": synced, encrypted). This is the data decision (roadmap rule 13), written before
+Goal on 2026-11-25: realistic 3D people made from selfies, and each avatar reaching the other's phone by itself
+(synced, encrypted). This is the data decision (roadmap rule 13), written before
 the code.
 
 ## What you do

@@ -25,7 +25,7 @@ to test indoor presence. Coordinates remain virtual, and no task, journal or pho
 
 ## Character art
 
-Use the approved realistic reference as the target for faces, anatomy, clothing and lighting. The current
+Use the approved realistic concept art as the target for faces, anatomy, clothing and lighting. The current
 licensed meshes and the existing optional personal GLB import retain their rigs and animation support.
 The close-up frames the avatar's head position and adds a directional fill.
 Photoreal replacement faces require rigged models with documented reuse rights and physical iPhone checks.

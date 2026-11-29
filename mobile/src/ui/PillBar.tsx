@@ -1,4 +1,4 @@
-/* Twodo · the floating tab bar from the reference: a dark pill near the bottom with one round button per tab; the
+/* Twodo · the floating tab bar: a dark pill near the bottom with one round button per tab; the
    chosen tab is a light circle. Each button has a label for VoiceOver; a tap gives a light tick. */
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';

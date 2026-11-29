@@ -9,7 +9,7 @@ export const FX = {
   valid: (fx: unknown): fx is string => typeof fx === 'string' && FX.bubble.concat(FX.screen).some(f => f[0] === fx),
   label: (fx: string): string => (FX.bubble.concat(FX.screen).find(f => f[0] === fx) || [, 'an effect'])[1] as string,
 };
-// iMessage-style automatic effects for certain phrases
+// Automatic effects for certain phrases
 export function autoFx(text: string): string | null {
   const t = String(text || '').toLowerCase();
   if (/happy\s+birthday|happy\s+bday/.test(t)) return 'balloons';

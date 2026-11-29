@@ -1,4 +1,4 @@
-/* Twodo · Home (after the owner's reference, like the iPhone app; design.md, "Home"): your picture and your partner's
+/* Twodo · Home (like the iPhone app; design.md, "Home"): your picture and your partner's
    chip, a big hello, a fanned stack of cards washed in two colours, the two of you, and a floating dark bar.
    Text on a card is dark ink (--on-color): 4.5:1 or more on both ends of every wash. Only transform and opacity move. */
 .home-v2 { gap: 0; isolation: isolate; } /* the cards' and the bar's layers stay inside Home: a screen pushed over it (even with Reduce Motion, when nothing moves) is always on top */
