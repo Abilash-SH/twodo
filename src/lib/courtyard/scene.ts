@@ -13,6 +13,7 @@ import {
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
+import type { OutfitId } from '../characters/outfits';
 
 export type Place = keyof typeof PLACES;
 export interface SceneReport {
@@ -28,11 +29,15 @@ export interface WorldScene {
   visit(place: keyof typeof DESTINATIONS): void; viewAvatar(): void;
   peer(p: WorldPose | null): void; active(on: boolean): void; resize(w: number, h: number): void;
   photos(values: readonly (string | null)[]): void;
+  /** what each of you wears: [yours, your partner's] */
+  outfits(ids: readonly [OutfitId, OutfitId]): void;
   pose(): LocalPose; destroy(): void;
 }
 type AvatarSource = 'male' | 'female';
 interface Options {
   slot: 0 | 1; me: AvatarSource; partner: AvatarSource; report(r: SceneReport): void; failure(): void;
+  /** what each of you wears when you arrive: [yours, your partner's] */
+  outfits?: readonly [OutfitId, OutfitId];
   /** the Moments pillars' names and colours, person a then person b */
   pillars?: { names: readonly [string, string]; colours: readonly [string, string] };
   /** name plates that follow each of you: [yours, your partner's] (either can be missing) */
@@ -258,11 +263,13 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const seen = new IntersectionObserver(es => { inViewport = es[es.length - 1].isIntersecting; if (inViewport) wake(); else stop(); }); seen.observe(canvas);
   const motion = () => { settling = .3; lightAt = -1e9; wake(); }, motionMedia = matchMedia('(prefers-reduced-motion: reduce)'); motionMedia.addEventListener('change', motion);
   resize(w, h);
+  let wearing: readonly OutfitId[] = o.outfits || ['original', 'original'];
   [o.me, o.partner].forEach(async (person, index) => {
     try {
-      const actor = await loadActor(person, abort.signal);
+      const actor = await loadActor(person, abort.signal, wearing[index]);
       if (gone) { actor.destroy(); return; }
       scene.add(actor.holder);
+      void actor.outfit(wearing[index]); // in case it changed while loading
       if (index === 0) { player = actor; actor.holder.position.set(position.x, 0, position.z); }
       else { partner = actor; actor.holder.position.copy(peerPosition); }
       settling = .4; report(); wake();
@@ -291,6 +298,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     active(on) { active = on; if (!on) stop(); else { settling = .4; touched(); wake(); } },
     resize,
     photos(values) { if (!gone) environment.photos(values, () => { settling = .1; wake(); }); },
+    outfits(ids) {
+      if (gone || ids.join() === wearing.join()) return;
+      wearing = ids;
+      void Promise.all([player?.outfit(ids[0]), partner?.outfit(ids[1])]).then(() => { settling = .1; wake(); });
+    },
     pose() {
       return { ...position, yaw, mode, ...(mode === 'walk' && pace ? { pace } : {}) };
     },

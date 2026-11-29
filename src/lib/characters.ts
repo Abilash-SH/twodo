@@ -1,6 +1,7 @@
 /* Conversation role copy is computed from local non-secret app data.
    Appearance records from older clients select the male or female supplied model. */
-import { L, partnerKey, person } from './store';
+import { D, L, commit, partnerKey, person } from './store';
+import { isOutfit, type OutfitId } from './characters/outfits';
 import type { AvatarLook, Look, PersonKey, RoleKind } from './types';
 import { firstWord } from './util';
 
@@ -19,6 +20,13 @@ export const isRole = (v: unknown): v is RoleKind => typeof v === 'string' && RO
 /** Existing profile selection, defaulting to male for person a and female for person b. */
 export const avatarOf = (k: PersonKey): AvatarLook => person(k).avatar || (k === 'a' ? DEFAULT_AVATAR.male : DEFAULT_AVATAR.female);
 export const roleOf = (k: PersonKey): RoleKind => { const r = person(k).role; return isRole(r) ? r : 'cheer'; };
+/** the outfit each of you wears (synced, encrypted, on your profile like your name); the supplied clothes if none */
+export const outfitOf = (k: PersonKey): OutfitId => { const o = person(k).outfit; return isOutfit(o) ? o : 'original'; };
+/** put on an outfit: it syncs to your partner's phone with your profile */
+export function wearOutfit(id: OutfitId): void {
+  if (!isOutfit(id) || !D.people) return;
+  D.people[L.me] = { ...person(L.me), outfit: id }; commit(D.people);
+}
 export const lookName = (l: Look): string => (LOOKS.find(x => x[0] === l) || LOOKS[0])[1];
 export const roleName = (r: RoleKind): string => (ROLES.find(x => x[0] === r) || ROLES[0])[1];
 

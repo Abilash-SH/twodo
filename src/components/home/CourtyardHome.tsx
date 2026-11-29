@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { avatarOf } from '@/lib/characters';
+import { avatarOf, outfitOf } from '@/lib/characters';
 import { L, SMART, liveTasks, partnerKey, person, sortTasks } from '@/lib/store';
 import { Sync } from '@/lib/sync';
 import { Moments } from '@/lib/moments';
@@ -64,6 +64,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const activity = useRef(active); activity.current = active;
   const me = L.me, pk = partnerKey(), paired = L.pair?.status === 'paired', name = firstWord(person(pk).name) || 'Your partner';
   const mine = avatarOf(me), theirs = avatarOf(pk);
+  const outfits = [outfitOf(me), outfitOf(pk)] as const, wearing = useRef(outfits); wearing.current = outfits;
   const canvasKey = `${attempt}:${me}:${mine.look}:${theirs.look}`;
   const key = Sync.key, space = Sync.space, uid = L.auth?.uid, peer = L.pair?.uid;
   const myPhoto = paired ? Moments.of(me)?.img || null : null, theirPhoto = paired ? Moments.of(pk)?.img || null : null;
@@ -104,6 +105,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           slot: me === 'a' ? 0 : 1,
           me: mine.look,
           partner: theirs.look,
+          outfits: wearing.current,
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
           labels: [null, plate.current],
           // the Moments pillars: each of you in your own colour (from the palette) with your first name
@@ -123,6 +125,8 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     return () => { gone = true; clearTimeout(timeout); cancelAnimationFrame(resizeFrame); ro.disconnect(); world.current?.destroy(); world.current = null; delete cv.dataset.ready; };
   }, [canvasKey, mine.look, theirs.look, me]);
   useEffect(() => { world.current?.active(active); }, [active, report.ready]);
+  // an outfit changed (yours, or your partner's from their phone): put it on in place
+  useEffect(() => { world.current?.outfits(outfits); }, [outfits[0], outfits[1], report.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { world.current?.photos([myPhoto, theirPhoto]); }, [myPhoto, theirPhoto, report.ready]);
   useEffect(() => {
     const b = box.current; if (!b) return;

@@ -29,6 +29,31 @@ transform. The male measures approximately 1.75 m and the female 1.65 m. A wrapp
 the negligible original ground offset. Each instance gets its own cloned skeleton and
 animation mixer, while immutable meshes and textures share one asset cache.
 
+## Outfits (2026-11-29, data decision)
+
+Goal: let each of you change your character's clothes, and see what the other is wearing. The owner chose colour
+outfits (the same clothes in other colours) over new garment models, synced to the partner.
+
+- **What you pick**: on the character screen (Settings → your character), eight outfits: *As supplied* and seven
+  colourways (Sage, Navy, Mustard, Coral, All black, Olive, Denim), each a shirt, trousers and shoes colour
+  (`lib/characters/outfits.ts`). Each is a 44 pt button with a three-stripe swatch; the one you wear is ringed in
+  your colour.
+- **How it is drawn**: `scripts/people/outfit_masks.py` works out, once, which texels of each model's colour atlas
+  are the shirt, the trousers and the shoes: it rasterises the mesh into UV space to know where on the body each
+  texel is, then keeps the texels whose colour is closest to that garment's own (measured from the model: the
+  upper arms, the thighs, the soles). The head and the face are left out (lips can be a shirt's colour). The masks
+  are `public/characters/meshy/<male|female>-outfit.png` (1024 px, red shirt, green trousers, blue shoes); the
+  garments' original colours are in `outfit-bases.ts`. On the phone each figure has its own copy of the material,
+  and its shader gives each garment texel the outfit's colour times its own brightness relative to the garment's
+  original colour, so folds, seams and stitching stay. The mask loads the first time someone wears an outfit; if it
+  can't load, the figure keeps the supplied clothes.
+- **Where it shows**: Home (the two of you), the character screen, the Journal's stage, every small portrait, and
+  Explore. A change, yours or your partner's arriving, is put on in place without loading the model again.
+- **Data**: one optional field on your profile, `outfit`, one of the ids above. It travels inside the encrypted
+  `people` record with your name and colour; no new path, key, rule or request. `cleanPerson` keeps only a known id
+  and drops anything else. Older versions keep the field (they copy unknown profile fields as they are) and simply
+  show the supplied clothes. Ids are never reused for a different outfit; names and colours can change.
+
 ## Surfaces and compatibility
 
 Home, Journal, profile character previews and Explore use these models. Loading and rendering

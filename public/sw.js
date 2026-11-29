@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
     const hit = await cache.match(e.request, { ignoreSearch: true });
     if (hit) return hit;
     // The two supplied models are cached only after first use.
-    if (/\/characters\/meshy\/(?:male|female)\.glb$/.test(url.pathname)
+    if (/\/characters\/meshy\/(?:male|female)(?:\.glb|-outfit\.png)$/.test(url.pathname)
         || /\/world\/(?:grass|plaster|wood|stone)\.jpg$/.test(url.pathname)) {
       const r = await fetch(e.request);
       if (r.ok) await cache.put(e.request, r.clone());

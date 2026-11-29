@@ -18,6 +18,8 @@ export interface Person {
   name: string; color: Color; photo?: string; uid?: string | null; username?: string; avatar?: AvatarLook; char?: CharKind; role?: RoleKind;
   /** your own 3D avatar (docs/own-avatar.md): the SHA-256 of the file and how many pieces it was sent in */
   model?: { h: string; n: number };
+  /** the outfit your character wears (lib/characters/outfits.ts; docs/characters.md, "Outfits") */
+  outfit?: import('./characters/outfits').OutfitId;
 }
 export interface PeopleRec { kind: 'people'; id: 'people'; a: Person; b: Person; updatedAt: number; _s?: 1 }
 export interface List {

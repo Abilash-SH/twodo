@@ -1,9 +1,10 @@
 import * as T from 'three';
 import { reducedMotion } from '../util';
 import { loadCharacter, makeRenderer, type CharacterModel } from './model';
+import type { OutfitId } from './outfits';
 
-export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterModel[], signal: AbortSignal, half = false) {
-  const actors = await Promise.all(models.map(sex => loadCharacter(sex, signal)));
+export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterModel[], signal: AbortSignal, half = false, outfits: readonly OutfitId[] = []) {
+  const actors = await Promise.all(models.map((sex, i) => loadCharacter(sex, signal, outfits[i])));
   if (signal.aborted) { actors.forEach(a => a.destroy()); signal.throwIfAborted(); }
   let renderer: T.WebGLRenderer;
   try { renderer = makeRenderer(canvas); }
@@ -45,6 +46,8 @@ export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterM
   document.addEventListener('visibilitychange', wake);
   const motion = matchMedia('(prefers-reduced-motion: reduce)'); motion.addEventListener('change', wake);
   return {
+    /** change what each of you wears, without loading the models again */
+    outfits(ids: readonly OutfitId[]) { void Promise.all(actors.map((a, i) => a.outfit(ids[i] || 'original'))).then(wake); },
     turn(index: number, radians: number) { if (actors[index]) { actors[index].holder.rotation.y += radians; wake(); } },
     active(on: boolean) { covered = !on; wake(); },
     destroy() {
@@ -55,13 +58,14 @@ export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterM
   };
 }
 
-const portraits = new Map<CharacterModel, Promise<string>>();
-/** Render each profile thumbnail once from the actual GLB, then release its WebGL context. */
-export function portraitOf(sex: CharacterModel): Promise<string> {
-  let pending = portraits.get(sex);
+const portraits = new Map<string, Promise<string>>();
+/** Render each profile thumbnail once from the actual GLB (in its outfit), then release its WebGL context. */
+export function portraitOf(sex: CharacterModel, outfit: OutfitId = 'original'): Promise<string> {
+  const key = `${sex}:${outfit}`;
+  let pending = portraits.get(key);
   if (!pending) {
     pending = (async () => {
-      const actor = await loadCharacter(sex, new AbortController().signal);
+      const actor = await loadCharacter(sex, new AbortController().signal, outfit);
       const canvas = document.createElement('canvas'), renderer = makeRenderer(canvas);
       try {
         renderer.setSize(128, 128, false);
@@ -74,8 +78,8 @@ export function portraitOf(sex: CharacterModel): Promise<string> {
         return canvas.toDataURL('image/png');
       } finally { actor.destroy(); renderer.dispose(); renderer.forceContextLoss(); }
     })();
-    portraits.set(sex, pending);
-    void pending.catch(() => portraits.delete(sex));
+    portraits.set(key, pending);
+    void pending.catch(() => portraits.delete(key));
   }
   return pending;
 }
