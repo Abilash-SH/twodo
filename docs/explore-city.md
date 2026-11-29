@@ -185,6 +185,15 @@ the hands placed by IK, the spine and head turned, the smile eased in and out.
 - An older version on your partner's phone shows a plain wave for anything it doesn't know. Nothing is stored or
   sent beyond the existing pose (`docs/courtyard.md`, "Together").
 
+## Two Moments pillars (2026-11-28, tenth request)
+
+The photo kiosk is now two pillars on the east side of the plaza, apart from each other (2 m), one each: in your own
+colour (from Settings), your first name on top and your latest Moment on its face (the same photo as before: only
+the latest of each of you, `o:a`/`o:b`). Walk up to yours and **Take a Moment** opens the camera to take one and send
+it; at your partner's, **See Deiva's Moment** opens Moments. They are obstacles like the lamps (0.6 m round), with a
+place to stand in front of each; every route still passes (`tests/courtyard.cjs`). Names are drawn on the phone,
+from the same checked people records; nothing new is stored or sent.
+
 ## Physical iPhone checklist
 
 1. Open **Home → Explore our place**: the city fills the screen, the status bar shows the sky's colour (not white),

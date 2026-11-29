@@ -37,6 +37,8 @@ export interface WorldScene {
 interface AvatarSource { urls: readonly string[]; gender: 'm' | 'f' }
 interface Options {
   slot: 0 | 1; me: AvatarSource; partner: AvatarSource; report(r: SceneReport): void; failure(): void;
+  /** the Moments pillars' names and colours, person a then person b */
+  pillars?: { names: readonly [string, string]; colours: readonly [string, string] };
   /** name plates that follow each of you: [yours, your partner's] (either can be missing) */
   labels?: readonly (HTMLElement | null)[];
   /** people who live in the city (never the two of you): models to use, in order */
@@ -60,7 +62,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   let invalidate = () => {};
   let environment: ReturnType<typeof buildEnvironment>;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(fov(w, h), w / h, .08, 1400);
-  try { environment = buildEnvironment(scene, getComputedStyle(canvas), renderer); } catch (error) { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); throw error; }
+  try { environment = buildEnvironment(scene, getComputedStyle(canvas), renderer, o.pillars && { slot: o.slot, ...o.pillars }); } catch (error) { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); throw error; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();

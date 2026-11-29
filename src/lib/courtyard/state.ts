@@ -26,9 +26,10 @@ export const BENCH: Point = { x: 4.2, z: 2.6 };
 /** the plaza bench's two places, hip to hip (0.46 m apart) with your backs to the backrest: [slot 0, slot 1] */
 export const SEATS = [{ x: 3.97, z: 2.47 }, { x: 4.43, z: 2.47 }];
 export const FOUNTAIN = { x: .2, z: -.6, rx: 2.05, rz: 1.6 };
-export const MOMENTS_KIOSK = { x: 7.85, z: -2 };
+/** the two Moments pillars facing the plaza, one each: [person a, person b] (slot 0, slot 1) */
+export const MOMENTS_PILLARS: readonly [Point, Point] = [{ x: 6.7, z: -2.3 }, { x: 8.7, z: -2.3 }];
 export const TASK_TERMINAL = { x: -7.5, z: 5.3 };
-export const PLAZA_FIXTURES: Point[] = [{ x: -7.6, z: 1 }, TASK_TERMINAL, MOMENTS_KIOSK, { x: 6.9, z: 5.8 }, { x: -.5, z: -7 }, { x: 8.4, z: -6.8 }];
+export const PLAZA_FIXTURES: Point[] = [{ x: -7.6, z: 1 }, TASK_TERMINAL, { x: 6.9, z: 5.8 }, { x: -.5, z: -7 }, { x: 8.4, z: -6.8 }];
 export interface Solid extends Point { w: number; d: number; h: number }
 export interface Room { minX: number; maxX: number; back: number; front: number; doorLeft: number; doorRight: number }
 export const ROOMS = {
@@ -55,7 +56,7 @@ export function areaAt(x: number, z: number): RoomName | 'garden' {
   return 'garden';
 }
 export const PLACES = {
-  partner: { x: 4.2, z: 3.9 }, tasks: { x: -4.6, z: 3.5 }, moments: { x: 6.65, z: -1.55 },
+  partner: { x: 4.2, z: 3.9 }, tasks: { x: -4.6, z: 3.5 }, pillarA: { x: 6.7, z: -1.3 }, pillarB: { x: 8.7, z: -1.3 },
   journal: { x: -3.7, z: -5.8 }, workbench: { x: 5.55, z: -5.8 },
 };
 export const DESTINATIONS = {
@@ -125,6 +126,7 @@ export function walkable(x: number, z: number): boolean {
     && !SOLIDS.some(b => Math.abs(x - b.x) < b.w / 2 + .25 && Math.abs(z - b.z) < b.d / 2 + .25)
     && ((x - FOUNTAIN.x) / FOUNTAIN.rx) ** 2 + ((z - FOUNTAIN.z) / FOUNTAIN.rz) ** 2 > 1
     && !PLAZA_FIXTURES.some(t => Math.hypot(x - t.x, z - t.z) < .6)
+    && !MOMENTS_PILLARS.some(t => Math.hypot(x - t.x, z - t.z) < .6)
     && !STREET_LAMPS.some(t => Math.hypot(x - t.x, z - t.z) < .4);
 }
 export const angleDelta = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));

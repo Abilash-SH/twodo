@@ -262,6 +262,8 @@ and data checks, and a short iPhone checklist.
 - **Together, and more reactions (this PR, after #59):** give a rose, hug, high five, hold hands, slow dance, look at the
   stars by the lake (with shooting stars), and on your own: blow a kiss, heart hands, laugh, dance, thumbs up, shy; a
   compact picker. The partner's phone joins in. Gesture names documented in `docs/courtyard.md`.
+- **Two Moments pillars (this PR, after #60):** one each, in your colour, your name and your latest Moment; take one at
+  yours, see your partner's at theirs. Moments data unchanged. `docs/explore-city.md`, "Two Moments pillars".
 - **Neon city (draft PR #47):** the user chose a cyber-city setting. A tower skyline, elevated train, fountain, loft and
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.
