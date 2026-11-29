@@ -67,17 +67,17 @@
 .courtyard-on .home-dock { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
 
 /* ---------- calm panels: rounded, a hairline edge, no neon ---------- */
-.courtyard-on :is(.world-find, .world-bench, .world-destination, .world-reactions, .world-interactions button, .world-toolbar button, .world-fallback button, .world-doors button) {
+.courtyard-on :is(.world-find, .world-bench, .world-destination, .world-interactions button, .world-toolbar button, .world-fallback button, .world-doors button) {
   clip-path: none;
   border-radius: 14px;
 }
-.courtyard-on :is(.world-find, .world-bench, .world-destination, .world-interactions button, .world-reactions button, .world-doors button) {
+.courtyard-on :is(.world-find, .world-bench, .world-destination, .world-interactions button, .world-doors button) {
   font: 700 15px/20px var(--round);
   text-transform: none;
   letter-spacing: 0;
   color: var(--world-ink);
 }
-.courtyard-on :is(.world-bench, .world-destination, .world-interactions button, .world-doors button, .world-reactions) {
+.courtyard-on :is(.world-bench, .world-destination, .world-interactions button, .world-doors button) {
   background: var(--world-panel-bg);
   box-shadow: inset 0 0 0 1px var(--world-line);
 }
@@ -121,7 +121,7 @@
 .courtyard-on .world-stick-base { opacity: 1; background: rgba(11, 15, 23, .42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); }
 .courtyard-on .world-stick-knob { background: rgba(255, 255, 255, .92); color: #10141c; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 .courtyard-on .world-interactions { right: calc(12px + var(--safe-right)); bottom: calc(var(--world-dock-h) + var(--world-doors-h) + 6px); }
-.courtyard-on .world-reaction-status { background: var(--world-panel-bg); color: var(--world-ink); }
+
 
 /* your partner's name plate: a quiet tag, not a neon sign */
 .courtyard-on .world-plate b { font: 800 17px/20px var(--round); font-stretch: normal; text-transform: none; letter-spacing: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }

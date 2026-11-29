@@ -8,10 +8,11 @@ east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it o
 **Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
 reactions use their existing controls.
 
-## Stylized characters
+## Supplied characters
 
-Two existing couple presets use stylized heads in Explore. The close-up and gameplay camera
-show the same mesh, with the same poses and expression curves. See [character assets and review](explore-faces.md).
+Explore uses the owner-supplied male and female Meshy GLBs. Walking and Running are the only
+embedded clips. The owner selected the original pose for standing. Sitting, facial actions
+and reactions have been removed from the PWA. See [character assets](characters.md).
 
 ## Waterfront clouds
 

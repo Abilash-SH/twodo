@@ -32,8 +32,6 @@
 .courtyard-on .world-toolbar button,
 .courtyard-on .world-travel > :is(button, select),
 .courtyard-on .world-interactions button,
-.courtyard-on .world-reactions {
-  box-shadow: inset 0 0 0 1px var(--world-border);
-}
+
 .courtyard-on .world-stick-base { opacity: .9; box-shadow: inset 0 0 0 1px var(--world-stick-border); }
 .courtyard-on .world-stick-knob { background: var(--fill); color: var(--world-cyan); }

@@ -1,15 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { avatarOf } from '@/lib/characters';
-import { Avatars } from '@/lib/avatar3d';
-import { exploreModels, personFor } from '@/lib/people';
 import { L, SMART, liveTasks, partnerKey, person, sortTasks } from '@/lib/store';
 import { Sync } from '@/lib/sync';
 import { Moments } from '@/lib/moments';
 import { firstWord } from '@/lib/util';
 import { daylight } from '@/lib/courtyard/daylight';
 import { joinWorld, type Connection } from '@/lib/courtyard/presence';
-import { GESTURES, TOGETHER, type WorldGesture } from '@/lib/courtyard/state';
 import type { SceneReport, WorldScene } from '@/lib/courtyard/scene';
 import { boardAdd, navState, openJournal } from '@/ui/nav';
 import { alertStore } from '@/ui/alert';
@@ -28,16 +25,10 @@ import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
 import { openMoments, pickMoment } from './Moments';
 
-const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, sitting: false, canSit: false, ready: false, partnerReady: false, together: false, stars: false };
+const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, ready: false, partnerReady: false };
 /** where you can walk to, and what the part of the city you're in is called */
 const WALK_TO = { garden: 'Plaza', lake: 'Lakeside', villa: 'Loft', garage: 'Garage' } as const;
 const WHERE = { plaza: 'City Plaza', lake: 'The promenade', street: 'The street to the water', railway: 'Under the railway', inlet: 'Beside the inlet', south: 'South Street', east: 'East Street', villa: 'Loft', garage: 'Garage' } as const;
-/** each reaction's name and its little picture (an emoji: text, nothing downloaded) */
-const REACTIONS: Record<WorldGesture, [string, string]> = {
-  wave: ['Wave', '👋'], clap: ['Clap', '👏'], cheer: ['Cheer', '🙌'], kiss: ['Blow a kiss', '😘'], heart: ['Heart hands', '🫶'],
-  laugh: ['Laugh', '😂'], dance: ['Dance', '💃'], thumbs: ['Thumbs up', '👍'], shy: ['Shy', '🙈'],
-  rose: ['Give a rose', '🌹'], hug: ['Hug', '🤗'], highfive: ['High five', '✋'], hands: ['Hold hands', '🤝'], slowdance: ['Slow dance', '🕺'], stargaze: ['Look at the stars', '✨'],
-};
 const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', journal: 'Open journal', partner: 'Open chat' } as const;
 /** a person's colour as the page draws it (one of the palette's, set in Settings) */
 const hueOf = (k: 'a' | 'b') => getComputedStyle(document.documentElement).getPropertyValue(`--c-${person(k).color}`).trim();
@@ -64,9 +55,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const liveWorld = useRef<ReturnType<typeof joinWorld> | null>(null);
   const [report, setReport] = useState(INITIAL), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState<Connection>('connecting'), [here, setHere] = useState(false);
-  const [reactions, showReactions] = useState(false);
   const [running, setRunning] = useState(false), runningNow = useRef(running); runningNow.current = running;
-  const [reaction, setReaction] = useState<WorldGesture | null>(null);
   const entries = useStore(navState).entries, sheets = useStore(sheetStore), adding = useStore(boardAdd);
   const alerts = useStore(alertStore), viewingPhoto = useStore(photoStore), timer = useStore(focusOpen), gate = useStore(gateStore);
   const [visible, setVisible] = useState(true), [inViewport, setInViewport] = useState(true), [keyboard, setKeyboard] = useState(false);
@@ -75,9 +64,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const activity = useRef(active); activity.current = active;
   const me = L.me, pk = partnerKey(), paired = L.pair?.status === 'paired', name = firstWord(person(pk).name) || 'Your partner';
   const mine = avatarOf(me), theirs = avatarOf(pk);
-  const myPerson = personFor(mine), theirPerson = personFor(theirs);
-  const myUrl = Avatars.url[me], theirUrl = Avatars.url[pk];
-  const canvasKey = `${attempt}:${me}:${myPerson.id}:${theirPerson.id}:${myUrl}:${theirUrl}`;
+  const canvasKey = `${attempt}:${me}:${mine.look}:${theirs.look}`;
   const key = Sync.key, space = Sync.space, uid = L.auth?.uid, peer = L.pair?.uid;
   const myPhoto = paired ? Moments.of(me)?.img || null : null, theirPhoto = paired ? Moments.of(pk)?.img || null : null;
   const tint = report.tint || earlyTint;
@@ -115,8 +102,8 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
         if (gone || failedToLoad) return;
         const handle = m.mountWorld(cv, width, height, {
           slot: me === 'a' ? 0 : 1,
-          me: { urls: exploreModels(myPerson, myUrl), gender: myPerson.look === 'male' ? 'm' : 'f' },
-          partner: { urls: exploreModels(theirPerson, theirUrl), gender: theirPerson.look === 'male' ? 'm' : 'f' },
+          me: mine.look,
+          partner: theirs.look,
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
           labels: [null, plate.current],
           // the Moments pillars: each of you in your own colour (from the palette) with your first name
@@ -134,14 +121,8 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
       if (!resizeFrame) resizeFrame = requestAnimationFrame(resized);
     }); ro.observe(b);
     return () => { gone = true; clearTimeout(timeout); cancelAnimationFrame(resizeFrame); ro.disconnect(); world.current?.destroy(); world.current = null; delete cv.dataset.ready; };
-  }, [canvasKey, myUrl, theirUrl, myPerson, theirPerson, me]);
+  }, [canvasKey, mine.look, theirs.look, me]);
   useEffect(() => { world.current?.active(active); }, [active, report.ready]);
-  useEffect(() => {
-    if (!reaction) return;
-    const timeout = setTimeout(() => setReaction(null), 1500);
-    return () => clearTimeout(timeout);
-  }, [reaction]);
-  useEffect(() => { if (!active) showReactions(false); }, [active]);
   useEffect(() => { world.current?.photos([myPhoto, theirPhoto]); }, [myPhoto, theirPhoto, report.ready]);
   useEffect(() => {
     const b = box.current; if (!b) return;
@@ -215,7 +196,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const status = !paired ? 'Invite your partner' : !active ? 'Paused' : connection === 'unavailable' ? 'Live movement unavailable' : connection === 'offline' ? 'Offline · resting together' : connection === 'connecting' ? 'Connecting…' : here ? `${name} is here` : `${name} is resting`;
   const myName = firstWord(person(me).name) || 'You';
   const myPillar = me === 'a' ? 'pillarA' : 'pillarB';
-  const plateLine = !paired ? 'Not here yet' : here && active ? 'Here now' : 'Resting on the bench';
+  const plateLine = !paired ? 'Not here yet' : here && active ? 'Here now' : 'Resting nearby';
   return (
     <main className="world-home" aria-label="Our city, 3D Explore preview" style={{ ['--world-tint' as string]: tint }}>
       <div className="world-toolbar">
@@ -244,27 +225,16 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
               <option value="" disabled>Walk to</option>
               {Object.entries(WALK_TO).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
-            {reactions ? <div className="world-reactions" role="group" aria-label="Avatar reactions">
-              {(['solo', 'together'] as const).map(kind => <div className="world-reaction-set" key={kind} role="group" aria-label={kind === 'solo' ? 'On your own' : 'Together'}>
-                <small aria-hidden="true">{kind === 'solo' ? 'You' : here ? `With ${name}` : `With ${name} (when ${name} is here, near you)`}</small>
-                {GESTURES.filter(g => TOGETHER.includes(g) === (kind === 'together')).map(gesture => {
-                  const ready = kind === 'solo' || (gesture === 'stargaze' ? report.stars : report.together);
-                  return <button type="button" key={gesture} disabled={!ready} onClick={() => {
-                    world.current?.react(gesture); liveWorld.current?.publish(); setReaction(gesture); showReactions(false);
-                  }}><span aria-hidden="true">{REACTIONS[gesture][1]}</span>{REACTIONS[gesture][0]}</button>;
-                })}
-              </div>)}
-            </div> : null}
+
           </div>
           <button type="button" className="world-stick" ref={stick} aria-label="Walk: drag this control, or focus it and use arrow keys or W A S D. Drag past its edge, or hold Shift, to run."><span className="world-stick-base" aria-hidden="true" /><span className="world-stick-knob" ref={knob} aria-hidden="true"><Icon name="arrowUp" /></span></button>
           <button type="button" className="world-run" aria-pressed={running} onClick={() => { setRunning(on => !on); world.current?.run(!running); }}>Run</button>
           <div className="world-interactions">
             <button type="button" onClick={() => world.current?.viewAvatar()} aria-pressed={report.portrait}>{report.portrait ? 'Back to explore' : 'View avatar'}</button>
-            <button type="button" onClick={() => showReactions(v => !v)} aria-expanded={reactions}>React</button>
-            {report.canSit || report.sitting ? <button type="button" onClick={() => world.current?.sit()}>{report.sitting ? 'Stand up' : 'Sit together'}</button> : null}
+
             {report.near ? <button type="button" onClick={openNear}>{report.near === myPillar ? 'Take a Moment' : report.near === 'pillarA' || report.near === 'pillarB' ? `See ${name}’s Moment` : NEAR_LABELS[report.near]}</button> : null}
           </div>
-          <span className="world-reaction-status" role="status" hidden={!reaction}>{reaction ? REACTIONS[reaction][0] : ''}</span>
+
         </> : null}
       </div>
       <div className="world-doors" aria-label="Open without walking">

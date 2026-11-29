@@ -9,6 +9,13 @@ Rules for every item: follow `AGENTS.md` and `design.md`, one topic per PR, a re
 and a PR text that gives the problem and its cause, the new behaviour, what was tested and what was not, the security
 and data checks, and a short iPhone checklist.
 
+## Current character replacement
+
+The PWA now uses the two supplied Meshy models. Embedded Walking and Running are supported.
+Idle and Sit clips are absent. The original unanimated pose is used for standing and sitting
+controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
+Character customization and reactions are removed. See `docs/characters.md`.
+
 ## Phases
 
 | Phase | What | Status |

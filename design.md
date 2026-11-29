@@ -252,37 +252,11 @@ fewer over the city than over the lake. `docs/explore-city.md`, "The real moon a
 
 ## 6. Characters
 
-**Explore's stylized couple.** Keep adult proportions and the established outfits. Use a cleaner
-face silhouette, expressive eyes and restrained highlights that read in close-up and as you
-approach. Keep the expression curves and rate poses against the actual third-person camera.
-
-
-> **Web app, 2026-11-18:** the characters are now realistic 3D people (Microsoft Rocketbox, MIT), drawn with three.js;
-> see `docs/characters.md`, "The 3D people". The drawings below remain as their stand-in while loading and without WebGL.
-> **2026-11-25:** on Home and the character screen they move (motion capture, also Rocketbox) and turn round under a
-> finger; that replaces "still by default" and "no idle loops" there, for the 3D people only. They stop when Home is
-> covered or hidden, rest two minutes after the last touch, and stand still with Reduce Motion (`docs/characters.md`,
-> "Moving").
-> **2026-11-28, Explore at night:** the people get their own light after dark (a warm key from the camera's side, a
-> cool rim, the nearest lamps), so faces and clothes read while the city stays dark; real diffuse light, never a glow
-> (`docs/explore-city.md`, "The two of you, lit at night").
-
-
-Two original characters, female and male, in a soft 3D style; each of you picks a look, a skin tone and a hair colour,
-and a role (Cheerleader, Calm friend, Cheeky, Poet) for how it talks to you. The hoodie is your colour. The same
-characters as in the iPhone app (section 12). `docs/characters.md`.
-
-- **Original.** Drawn for Twodo. No resemblance to an existing character, mascot, game or brand.
-- **Readable small.** A clear face at 44 px; below that (rows, Settings) use the portrait: head and shoulders in a
-  circle tinted with the person's colour.
-- **Placement.** Home: the two of you side by side, your partner's turned towards you. The character screen and
-  Settings; the journal. Never over a name, a status line or a button.
-- **Words.** Short, kind, specific: what is on today, the next thing with a time, what your partner did. Fixed
-  sentences per role, written from your data; never a quote from a message; never anything from a secret list.
-- **Behaviour.** Still by default. Moments (wave, hop, happy, cheer, love) play once, under 1.5 s; states (thinking,
-  sleepy) last while true. Transform and opacity only. No idle loops, no blinking on a timer. With Reduce Motion, none.
-- **Fallback.** Plain SVG drawn with the page: nothing to load, nothing that can fail.
-- **Privacy.** A character never reacts to anything in a secret list.
+Use only the two owner-supplied Meshy GLBs in the PWA. Preserve the model appearance,
+textures, clothing and proportions. Stationary characters hold the supplied original pose.
+Only the embedded walking and running clips animate. Reduce Motion uses the original pose.
+Character loads report status and have no substitute character drawing. Profile photos and
+conversation role copy continue through the existing profile controls.
 
 ## 7. Motion
 

@@ -113,9 +113,9 @@ async def main():
         await todos(A)
         hub = await q(HUB)
         assert board['today'] == hub['cards']['Today'], (board, hub)
-        assert board['pt'] == 'Deiva' and await q("document.querySelectorAll('.home-people .hp-draw svg.cv').length") == 2, 'both of you stand on Home, above the card'
+        assert board['pt'] == 'Deiva' and await q("document.querySelectorAll('.home-people canvas').length") == 1, 'both supplied characters share a canvas above the card'
         assert await q("!document.querySelector('.home-card svg.cv, .home-card canvas')"), 'the card itself is only Today'
-        assert await q("document.querySelectorAll('.home-people .hp-draw svg.cv')[1].classList.contains('flip')"), "your partner's character turns to you"
+
         await back_home(A)
         print(f"PASS: Home says hello and what today holds; one card (Today, matching the To-dos screen: {board['today']}) and Moments with Deiva")
 
@@ -295,39 +295,12 @@ async def main():
         assert await until(B, "[(document.querySelector('.home-pt .home-n') || {}).textContent, (document.querySelector('.board-tray .tray-n') || {}).textContent]", [shown, shown], 15000) == [shown, shown], "it reaches your partner: their Home says one more is new"
         print('PASS: offline Home says so; the message goes when the connection returns, and your partner sees one more new')
 
-        # ---------- your character and its role: picked on its own screen, shown on Home, seen by your partner
-        await A.click('.boardview .fab-btn[aria-label="Settings"]'); await A.wait_for_timeout(900)
-        await A.click('.sheet.open .me-char'); await A.wait_for_timeout(1300)
+        # ---------- character screen is read-only
+        await A.click('.boardview .fab-btn[aria-label="Settings"]')
+        await A.click('.sheet.open .me-char')
         assert await q(TITLES) == ['Board', 'Your character']
-        before = await q("[document.querySelector('.chv-pick.on').dataset.look, document.querySelector('.chv-face.on').dataset.person]")
-        other = 'Male' if before[0] == 'female' else 'Female'
-        await A.click(f'.chv-pick[data-look="{other.lower()}"]'); await A.wait_for_timeout(300)
-        faces = await q("[...document.querySelectorAll('.chv-face')].map(f => [f.dataset.person, f.getAttribute('aria-label')])")
-        assert len(faces) == 8 and all(f[0][0] == other[0].lower() for f in faces), ('eight people to pick from, of that look', faces)
-        person = faces[-1][0]; skin, hair = faces[-1][1].split(' skin, ')[0], faces[-1][1].split(' skin, ')[1].split(' hair')[0].capitalize()
-        await A.click(f'.chv-face[data-person="{person}"]'); await A.wait_for_timeout(300)
-        await A.click('.chv-role:has-text("Calm friend")'); await A.wait_for_timeout(500)
-        look = other.lower()
-        assert await q("[document.querySelector('.chv-pick.on').textContent, document.querySelector('.chv-face.on').dataset.person, document.querySelector('.chv-role.on b').textContent, document.querySelector('.chv-preview .person-preview').dataset.people]") == [other, person, 'Calm friend', person]
-        assert (await q("document.querySelector('.chv-preview .say').textContent")).startswith(GREET['Calm friend'])
-        assert await q("[...document.querySelectorAll('.chv [role=radiogroup] [role=radio]')].every(b => b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-checked') === 'false') && [...document.querySelectorAll('.chv-face')].every(f => f.getAttribute('aria-label'))"), 'the people are labelled radio buttons'
+        assert await A.locator('.chv-faces,.chv-pick,.chv-own').count() == 0
         await back_home(A)
-        home = await q(BOARD)
-        assert await q("document.querySelector('.home-people').dataset.people.split(' ')[0]") == person and any(w in home['say'] for w in CALM), home
-        mine = await q("JSON.parse(localStorage.getItem('twodo:local')).me")
-        want = f"{look}/{skin.lower()}/{hair.lower()}/calm"
-        assert await until(B, f"(() => {{ const p = JSON.parse(localStorage.getItem('twodo:data')).people, m = p && p.{mine}; return m && m.avatar && [m.avatar.look, m.avatar.skin, m.avatar.hair, m.role].join('/'); }})()", want, 12000) == want, 'it reaches your partner'
-        assert await until(B, "document.querySelector('.home-people').dataset.people.split(' ')[1]", person) == person, "your partner's Home shows your new person next to theirs"
-        await A.click('.boardview .fab-btn[aria-label="Settings"]'); await A.wait_for_timeout(900)
-        assert await q("document.querySelector('.sheet.open .me-char .sub').textContent") == f'{other} · Calm friend'
-        assert await q(f"document.querySelector('.sheet.open .me-char .cv-portrait').dataset.person") == person and await q("!!document.querySelector('.sheet.open .me-char .cv-portrait img.pt-photo')"), 'the row shows a photo of your person'
-        await A.click('.sheet.open .me-char'); await A.wait_for_timeout(1300)
-        assert await q(TITLES) == ['Board', 'Your character'], 'Settings leads to it too'
-        await A.click(f'.chv-pick[data-look="{before[0]}"]'); await A.wait_for_timeout(200)   # tidy up
-        await A.click(f'.chv-face[data-person="{before[1]}"]'); await A.wait_for_timeout(150)
-        await A.click('.chv-role:has-text("Cheerleader")'); await A.wait_for_timeout(300)
-        await back_home(A)
-        print("PASS: picking a look, skin, hair and role (from Settings) changes Home at once and reaches your partner (on their card, turned to them)")
 
         # ---------- contrast: every piece of text on the board, for every colour two people can pick, light and dark
         # Deiva's board gets one of each kind of note first: something new, today, together, a list, a pin, something ticked off

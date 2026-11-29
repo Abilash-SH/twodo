@@ -1,0 +1,26 @@
+{
+  "male": {
+    "file": "public/characters/meshy/male.glb",
+    "bytes": 12890312,
+    "sha256": "4c9101de59ac65a8b0bed03dfde7aae9b140f8896ac8d0b299cc2c70655c5526",
+    "animations": [
+      "Running",
+      "Walking"
+    ],
+    "skins": 1,
+    "external_resources": [],
+    "source": "Owner-supplied Meshy rigged GLB, 2026-11-29"
+  },
+  "female": {
+    "file": "public/characters/meshy/female.glb",
+    "bytes": 13431012,
+    "sha256": "c5344803a38ad5a94234163925edb922bb7ab9d7e514c747f8af884b512fbd26",
+    "animations": [
+      "Running",
+      "Walking"
+    ],
+    "skins": 1,
+    "external_resources": [],
+    "source": "Owner-supplied Meshy rigged GLB, 2026-11-29"
+  }
+}

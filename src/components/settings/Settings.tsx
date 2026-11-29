@@ -1,4 +1,5 @@
 'use client';
+import { clearRetiredCharacterCache } from '@/lib/retired-character-cache';
 /* Twodo · Settings: your profile (only yours), Together (account, pairing, push), appearance, feel, backup */
 import { useRef } from 'react';
 import { signOut } from '@/lib/account';
@@ -7,7 +8,6 @@ import { KeyStore } from '@/lib/crypto';
 import { haptic } from '@/lib/feedback';
 import { Auth } from '@/lib/firebase';
 import { Moments } from '@/lib/moments';
-import { Avatars } from '@/lib/avatar3d';
 import { Pair } from '@/lib/pair';
 import { Push } from '@/lib/push';
 import { renderNow, scheduleRender } from '@/lib/render';
@@ -128,7 +128,7 @@ function DangerZone() {
         if (!(await confirmDialog({ title: 'Erase everything?', message: 'This removes all tasks, secret lists and settings from this phone. Synced data stays in your shared space.', ok: 'Erase', destructive: true }))) return;
         Sync.close(); Inbox.stop(); await KeyStore.clear().catch(() => {});
         ['twodo:chat', 'twodo:data', 'twodo:local', 'twodo:vault'].forEach(k => localStorage.removeItem(k));
-        await Moments.clear(); await Avatars.clear(); location.reload();
+        await Moments.clear(); await clearRetiredCharacterCache(); location.reload();
       }}>Erase everything on this phone</button>
     </div>
   );

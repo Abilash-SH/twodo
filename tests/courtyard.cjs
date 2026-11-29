@@ -184,115 +184,45 @@ async function main() {
   await settle(); assert.equal(statuses.at(-1), 'unavailable'); assert.equal(stream.closed, true); stopDenied.close();
   console.log('PASS: indoor routes and thresholds, walls, gesture bounds, ciphertext, sequencing, heartbeat, coalescing, cleanup.');
 }
-async function faces() {
+async function models() {
   const three = await import('three');
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const skeleton = await import('three/examples/jsm/utils/SkeletonUtils.js');
-  // GLTFLoader can decode the skin and morph geometry in Node. Pixels are checked in the browser.
   globalThis.self = globalThis;
   globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
-  const loadModel = async path => {
-    const bytes = fs.readFileSync(`public/${path}`);
-    return (await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')).scene;
-  };
-  const mocap = load('src/lib/mocap.ts', { three });
-  const canvas = { getContext: () => ({
-    createRadialGradient: () => ({ addColorStop() {} }), fillRect() {},
-  }) };
-  const peopleLight = load('src/lib/courtyard/people-light.ts', { three });
-  const { loadActor } = load('src/lib/courtyard/actor.ts', {
-    three, 'three/examples/jsm/utils/SkeletonUtils.js': skeleton,
-    '../config': { asset: path => path },
-    '../mocap': mocap, '../people3d': { model: loadModel, prepare: root => root }, './people-light': peopleLight, './state': state,
-  }, {
-    document: { createElement: () => canvas },
-    fetch: async path => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(`public/${path}`, 'utf8')) }),
-  });
-  const signal = new AbortController().signal;
-  const looks = [['f07', 'explore'], ['m17', 'explore'], ['f15', 'explore'], ['m18', 'explore'],
-    ['f15', 'stylized'], ['m18', 'stylized']];
-  for (const [id, variant] of looks) {
-    const original = `people/${id}.glb`, refined = `people/${variant}/${id}.glb`;
-    const gender = id[0];
-    const actor = await loadActor(['bad-import.glb', refined, original], gender, signal);
-    const face = actor.holder.getObjectByName('TwodoFace');
-    actor.mode('run', false); actor.update(.2, false); actor.mode('idle', false); // a run cycle plays (and blends back)
-    {
-      // sitting is a recorded sitting pose: the pelvis rests on a seat at the benches' height (0.495 m), the feet on the
-      // ground; on a clap the hands really meet (palms touching)
-      const bone = re => { let found = null; actor.holder.traverse(o => { if (!found && o.isBone && re.test(o.name)) found = o; }); return found; };
-      const hips = bone(/Pelvis$/), feet = [bone(/L_?Foot$/), bone(/R_?Foot$/)], hands = [bone(/L_?Hand$/), bone(/R_?Hand$/)];
-      const at = o => { actor.holder.updateMatrixWorld(true); return o.getWorldPosition(new three.Vector3()); };
-      actor.mode('sit', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
-      const pelvis = at(hips).y, soles = Math.min(...feet.map(f => at(f).y));
-      assert(pelvis > .55 && pelvis < .62, `${id} sits on the seat: pelvis at ${pelvis}`);
-      assert(soles < .14, `${id} has their feet on the ground: ${soles}`);
-      actor.mode('idle', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
-      actor.mode('wave', false, 'clap');
-      let closest = 9;
-      for (let t = 0; t < 2.4; t += .025) { actor.update(.025, false); closest = Math.min(closest, at(hands[0]).distanceTo(at(hands[1]))); }
-      assert(closest < .09, `${id}'s hands meet on a clap: ${closest}`);
-      actor.mode('idle', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
-      // the drawn reactions run on the body (here with itself as the partner); looking at the stars lies you down
-      actor.together('lead', actor);
-      for (const g of ['kiss', 'heart', 'thumbs', 'shy', 'rose', 'hug', 'highfive', 'hands', 'slowdance']) {
-        actor.mode('wave', false, g); for (let i = 0; i < 12; i++) actor.update(.1, false);
-        actor.mode('idle', false); actor.update(.5, false);
-      }
-      actor.mode('wave', false, 'stargaze'); for (let i = 0; i < 10; i++) actor.update(.1, false);
-      assert(at(actor.head).y < .45, `${id} lies back to look at the stars: head at ${at(actor.head).y}`);
-      actor.mode('idle', false); actor.update(.1, false);
-      assert(at(actor.head).y > 1.3, `${id} stands up again`);
-    }
-    assert(face?.isSkinnedMesh, 'the new face uses the humanoid skin');
-    assert(face.skeleton.bones.includes(actor.head), 'both the face and camera use the same head bone');
-    for (const attr of Object.values(face.geometry.attributes)) {
-      assert.equal(attr.count, face.geometry.attributes.position.count, 'vertex attributes match the subdivided mesh');
-    }
-    const weights = face.geometry.getAttribute('skinWeight');
-    for (let i = 0; i < weights.count; i++) {
-      assert(Math.abs(weights.getX(i) + weights.getY(i) + weights.getZ(i) + weights.getW(i) - 1) < .001);
-    }
-    const peaks = [];
-    for (const gesture of state.GESTURES) {
-      // gestures play at the recording's own speed: the smile peaks a fifth of the way in, after the fade-in
-      actor.mode('wave', false, gesture);
-      for (let i = 0; i < 4; i++) actor.update(.05 + .22 * state.GESTURE_SECONDS[gesture] / 4, false);
-      peaks.push([...face.morphTargetInfluences]);
-      actor.mode('idle', false);
-      actor.update(.5, false);
-      assert(face.morphTargetInfluences.every(weight => Math.abs(weight) < .001), 'reaction settles to neutral');
-    }
-    assert(peaks[0][0] > .3 && peaks[1][0] > peaks[0][0] && peaks[2][1] > .5, 'wave, clap and cheer use distinct faces');
-    actor.mode('walk', false);
-    actor.update(.4, false);
-    actor.mode('wave', false, 'cheer');
-    actor.update(.34, false);
-    actor.mode('wave', true, 'cheer');
-    actor.update(.34, true);
-    assert(face.morphTargetInfluences.every(weight => Math.abs(weight) < .001), 'Reduce Motion keeps the neutral face');
-    // after dark the people get their own light, on their own materials only
-    let lit = 0;
-    actor.holder.traverse(o => { if (o.isMesh) for (const m of [o.material].flat()) { if (m.isMeshStandardMaterial) { assert.equal(m.customProgramCacheKey(), 'twodo-person-light'); lit++; } } });
-    assert(lit > 0, 'a person is lit at night');
-    if (id === 'f15' || id === 'm18') {
-      // the couple looks' accessories ride on a bone, so they move with the body and never need skinning
-      const worn = id === 'f15' ? ['TwodoWatchL', 'TwodoChain', 'TwodoHoopL', 'TwodoHoopR'] : ['TwodoWatchL', 'TwodoChain'];
-      for (const name of worn) {
-        const piece = actor.holder.getObjectByName(name);
-        let meshes = 0;
-        piece?.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) meshes++; });
-        assert(meshes > 0 && piece.parent?.isBone, `${id} wears ${name} on a bone`);
-      }
-    }
-    actor.destroy();
-    const imported = await loadActor([original, refined], gender, signal);
-    assert(!imported.holder.getObjectByName('TwodoFace'), 'a working imported rig has priority');
-    imported.destroy();
-    const fallback = await loadActor(['missing-prototype.glb', original], gender, signal);
-    assert(!fallback.holder.getObjectByName('TwodoFace'), 'an unavailable prototype falls back to the selected rig');
-    fallback.destroy();
+  const fixtures = {};
+  for (const sex of ['male', 'female']) {
+    const bytes = fs.readFileSync('public/characters/meshy/' + sex + '.glb');
+    fixtures[sex] = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
+    assert.deepEqual(fixtures[sex].animations.map(a => a.name).sort(), ['Running', 'Walking']);
   }
-console.log('PASS: facial skin weights, all six faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
+  const { loadCharacter } = load('src/lib/characters/model.ts', {
+    three, 'three/examples/jsm/utils/SkeletonUtils.js': skeleton,
+    'three/examples/jsm/loaders/GLTFLoader.js': { GLTFLoader: class {
+      loadAsync(url) { return Promise.resolve(fixtures[url.includes('female') ? 'female' : 'male']); }
+    } },
+    '../config': { asset: path => path },
+  });
+  for (const sex of ['male','female']) {
+    const a = await loadCharacter(sex, new AbortController().signal);
+    const b = await loadCharacter(sex, new AbortController().signal);
+    assert.notEqual(a.head, b.head, 'instances have independent skeletons');
+    const head = () => { a.holder.updateMatrixWorld(true); return a.head.getWorldPosition(new three.Vector3()); };
+    const resting = head();
+    assert(a.height > 1.6 && a.height < 1.8);
+    const floor = new three.Box3().setFromObject(a.holder,true).min.y;
+    assert(Math.abs(floor) < .0001, 'original model stands at ground level');
+    const untouched = b.head.quaternion.clone();
+    a.mode('walk',false); a.update(.3,false);
+    assert.deepEqual(b.head.quaternion.toArray(), untouched.toArray(), 'one mixer never animates the other');
+    a.mode('run',false); a.update(.4,false);
+    assert(head().distanceTo(resting) > .005, 'supplied clip animates');
+    a.mode('idle',false); a.update(.3,false);
+    assert(head().distanceTo(resting) < .0001, 'idle returns to original unanimated pose');
+    a.mode('run',true); a.update(.2,true);
+    assert(head().distanceTo(resting) < .0001, 'Reduce Motion keeps original pose');
+    a.destroy(); b.destroy();
+  }
+  console.log('PASS: both supplied models, original ground alignment, independent rigs, walk/run and stationary original pose.');
 }
-main().then(faces).catch(error => { console.error(error); process.exitCode = 1; });
+main().then(models).catch(error => { console.error(error); process.exitCode = 1; });

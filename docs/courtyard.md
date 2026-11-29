@@ -5,6 +5,15 @@ turning, sitting, and a camera controlled by touch. Both people move together wh
 when someone leaves or loses their connection, their avatar rests. The generated concept art sets the
 direction, not a claim about the fidelity or frame rate of the running iPhone app.
 
+## Supplied-character runtime
+
+The two supplied GLBs support Walking and Running. A stationary figure holds its original
+unanimated pose and stays beside the bench when its partner is unavailable. Seating is
+disabled because the files contain no sitting clip. Old validated seat and gesture packets
+remain readable for compatibility and never start an action in this renderer. New outbound
+poses retain version 1 and the existing idle/walk and optional run-pace fields.
+See `docs/characters.md`.
+
 ## First build
 
 An explicit **Explore our place · preview** button on the existing Home opens the courtyard in place. Leave preview
