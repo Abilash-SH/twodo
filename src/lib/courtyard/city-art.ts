@@ -141,18 +141,6 @@ export function paintBoardwalk(context: CanvasRenderingContext2D) {
 }
 
 /** Small waves for the lake, as a normal map (the slopes of a few crossing swells), tiling seamlessly. */
-export function paintRipples(context: CanvasRenderingContext2D) {
-  const size = context.canvas.width, image = context.createImageData(size, size), data = image.data, k = Math.PI * 2 / size;
-  const waves = [[3, 1, .9], [-2, 3, .7], [5, -2, .45], [1, 6, .35], [-7, -3, .25]]; // whole cycles across the tile, so it repeats
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let dx = 0, dy = 0;
-    for (const [u, v, a] of waves) { const c = Math.cos((u * x + v * y) * k) * a; dx += c * u; dy += c * v; }
-    const nx = -dx * .06, ny = -dy * .06, inv = 1 / Math.hypot(nx, ny, 1), i = (y * size + x) * 4;
-    data[i] = (nx * inv * .5 + .5) * 255; data[i + 1] = (ny * inv * .5 + .5) * 255; data[i + 2] = (inv * .5 + .5) * 255; data[i + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-}
-
 type Look = { wall: string; glass: string; frame: string; kind: 'glass' | 'concrete' | 'ribbon' };
 const LOOKS: Look[] = [
   { kind: 'glass', wall: '#5d7489', glass: '#6f8aa3', frame: '#2c3640' },

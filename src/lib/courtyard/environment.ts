@@ -7,9 +7,10 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { buildBirds } from './birds';
-import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintRipples, paintSign, paintStucco, paintWindowsAtNight, seededNoise } from './city-art';
+import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, paintSign, paintStucco, paintWindowsAtNight, seededNoise } from './city-art';
 import { mixHex, type Daylight } from './daylight';
 import { buildSky, skyReflections } from './sky';
+import { makeWater } from './water';
 import {
   BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, RAIL_PIERS, ROOMS, SOUTH_KERB,
   STREET_LAMPS, TASK_TERMINAL, WATERFRONT, WEST_BUILDINGS, walls, type RoomName, type Solid,
@@ -52,17 +53,10 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   const shopfront = solid('glass', { roughness: .12, metalness: .5, emissive: color('shop'), emissiveIntensity: 0 });
   const glass = solid('glass', { roughness: .1, metalness: .6 });
   const railGlass = material(new T.MeshStandardMaterial({ color: color('glass'), roughness: .05, metalness: .3, transparent: true, opacity: .25, depthWrite: false }));
-  const ripples = texture(256, 256, paintRipples);
-  ripples.colorSpace = T.NoColorSpace; // slopes, not colours
-  ripples.wrapS = ripples.wrapT = T.RepeatWrapping;
-  ripples.repeat.set(240, 280); // one swell every five metres or so
-  const water = solid('water', { roughness: .055, metalness: .85, normalMap: ripples, normalScale: new T.Vector2(.6, .6) });
-  // The low sun's glints on the ripples are its glitter path on the lake. They are thousands of times brighter than
-  // the sky and would bloom into a white haze: each keeps its colour but is no brighter than 3, so they stay sparkles.
-  water.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
-      '#include <opaque_fragment>\n  float glint = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);\n  if (glint > 3.0) gl_FragColor.rgb *= 3.0 / glint;');
-  };
+  // the lake and the inlet move in their own ways (water.ts), on one clock that stops with Reduce Motion
+  const waterTime = { value: 0 }, waterShape = { edge: LAKE_EDGE, inlet: WATERFRONT.inlet };
+  const water = makeWater(solid('water', { roughness: .055, metalness: .85 }), 'lake', waterShape, waterTime);
+  const runningWater = makeWater(solid('water', { roughness: .07, metalness: .15, color: color('water').lerp(new T.Color('#3f6a62'), .45) }), 'inlet', waterShape, waterTime);
   const pond = solid('water', { roughness: .08, metalness: .85 });
   const asphalt = solid('asphalt', { roughness: .85 }), sidewalk = solid('sidewalk', { roughness: .85 }), shore = solid('shore', { roughness: .95 });
   const floorMap = texture(256, 256, paintPavers);
@@ -582,9 +576,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(inlet.start + .2, (inletFloorY + .3) / 2, (inlet.north + inlet.south) / 2, .4, -inletFloorY + .3, inlet.south - inlet.north + .4, stone);
   box(inlet.start, -.55, (inlet.north + inlet.south) / 2, .06, .7, 2.6, frame); // the outfall's dark mouth
   for (let i = 0; i < 3; i++) box(inlet.start - .5 - i * .7, -1.05 + i * -.07, (inlet.north + inlet.south) / 2, .7, .4 - i * .1, inlet.south - inlet.north - .4, stone);
-  const channel = new T.PlaneGeometry(length, inlet.south - inlet.north), cuv = channel.getAttribute('uv') as T.BufferAttribute;
-  for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cuv.getX(i) * length / 240, cuv.getY(i) * (inlet.south - inlet.north) / 1400);
-  mesh(channel, water, (LAKE_EDGE + inlet.start) / 2, -.52, (inlet.north + inlet.south) / 2).rotation.x = -Math.PI / 2;
+  mesh(new T.PlaneGeometry(length + .4, inlet.south - inlet.north), runningWater, (LAKE_EDGE + inlet.start) / 2 - .2, -.52, (inlet.north + inlet.south) / 2).rotation.x = -Math.PI / 2;
   // the south side of the inlet: a pavement and a low wall
   pave(W.pavement, inlet.start, inlet.south, inlet.south + 2.5);
   box((W.pavement + inlet.start) / 2, .4, inlet.south + .05, inlet.start - W.pavement, .8, .3, stone);
@@ -675,7 +667,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       train.position.z += seconds * 3.4;
       if (train.position.z > 160) train.position.z -= 320;
       sky.drift(seconds);
-      ripples.offset.x += seconds * .004; ripples.offset.y += seconds * .0025; // the lake moves a little
+      waterTime.value += seconds; // the lake, its shore and the inlet move
       if (birdsShown) birds.fly(seconds);
     },
     photos(values: readonly (string | null)[], changed: () => void) {

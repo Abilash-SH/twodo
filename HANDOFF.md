@@ -22,6 +22,9 @@ Last updated: 2026-11-29 (phase A: the city).
   approved plan, at the plaza's scale. All coordinates are in `state.ts` (`WATERFRONT`, `REGIONS`, `RAIL_PIERS`,
   `WEST_BUILDINGS`); `environment.ts` builds it. Next in this stretch: water (lake, shore, inlet each moving
   differently; no stripes), then the train on the viaduct, then clouds.
+- `feat/explore-water` (on top of `feat/explore-waterfront`): `water.ts` makes the lake, its shore and the inlet move
+  in their own ways from world position and time (no tiled picture, no stripes). Recordings are made by stepping
+  Playwright's clock 33 ms a frame (`clock.pause_at` takes seconds in Python, not milliseconds).
 - How to measure drawing cost: open Explore at 16:20 local, read `data-draw-calls` and `data-triangles` on the
   canvas at the plaza and at the lake, then turn the camera for 5 s and count `data-frames`. Swiftshader numbers
   only compare before and after on the same machine; they say nothing about an iPhone.
