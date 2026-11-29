@@ -8,6 +8,15 @@ east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it o
 **Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
 reactions use their existing controls.
 
+## Waterfront clouds
+
+Two horizontal cloud layers appear at different apparent scales above the city. A thicker
+lower bank has a shaded underside and sun-facing edges. Softer, thinner clouds pass behind it.
+The cloud field is generated once from seeded noise and sampled in one draw. The layers drift
+independently while Explore is awake, hold still with Reduce Motion and fade through twilight.
+Compare the open water at noon and sunset. The shoreline and distant buildings should still
+read clearly underneath the clouds.
+
 ## The waterfront (2026-11-29)
 
 Goal: a walk from our front door to the water that feels worth taking, laid out from an original overhead plan.

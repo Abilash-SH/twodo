@@ -263,6 +263,9 @@ and data checks, and a short iPhone checklist.
   compact picker. The partner's phone joins in. Gesture names documented in `docs/courtyard.md`.
 - **Two Moments pillars (this PR, after #60):** one each, in your colour, your name and your latest Moment; take one at
   yours, see your partner's at theirs. Moments data unchanged. `docs/explore-city.md`, "Two Moments pillars".
+- **Explore clouds:** lower cloud banks and higher wisps, with separate drift and lighting from the current sun.
+  Review noon and sunset at the waterfront in portrait and landscape. Next: review the two avatar art directions
+  and use one solo and one paired action to establish the motion quality.
 - **Phase A, the city (2026-11-29):** no background people; the walkable waterfront from the approved plan (the street
   to the water under a continuous railway, the promenade, a running inlet, the bank path back); then water, the
   train and clouds in that stretch. `docs/explore-city.md`, "The waterfront".

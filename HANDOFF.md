@@ -3,7 +3,15 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-29 (phase A: the city).
+Last updated: 2026-11-29 (Explore clouds).
+
+## Explore clouds
+
+The branch `feat/explore-clouds` starts at `40c0e5e`, after the waterfront, water and train merged.
+`src/lib/courtyard/clouds.ts` replaces repeated flat pictures with two projected layers using an
+original density texture. Next, after the owner reviews the clouds and merges the PR, compare
+the human and stylized character directions before replacing character art. Contextual controls
+can proceed independently when their turn comes.
 
 ## Current session: originality cleanup (2026-11-29, Claude)
 
