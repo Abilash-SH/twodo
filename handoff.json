@@ -10,7 +10,9 @@
     "pairing",
     "noon_sunset_portrait_landscape",
     "screenshots_shown",
-    "draft_pr_67"
+    "draft_pr_67",
+    "verified_partner_movement_and_running",
+    "logged_react_hit_target_failure"
   ],
   "state": {
     "base": "40c0e5e",
@@ -18,8 +20,9 @@
     "worktree": "/workspace/twodo-clouds",
     "preview": "/workspace/twodo-preview/clouds",
     "test_logs": "/tmp/twodo-cloud-tests",
-    "paired_e2e": "retry_needed_without_shared_capture",
-    "pr": "https://github.com/Abilash-SH/twodo/pull/67"
+    "paired_e2e": "view_avatar_intercepts_react_after_find",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/67",
+    "physical_iphone": "pending"
   },
-  "next": "finish_paired_verification_then_owner_reviews"
+  "next": "owner_reviews_clouds_then_compare_avatar_directions"
 }

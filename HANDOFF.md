@@ -11,7 +11,9 @@ Draft PR #67. The branch `feat/explore-clouds` starts at `40c0e5e`, after the wa
 `src/lib/courtyard/clouds.ts` replaces repeated flat pictures with two projected layers using an
 original density texture. Next, after the owner reviews the clouds and merges the PR, compare
 the human and stylized character directions before replacing character art. Contextual controls
-can proceed independently when their turn comes.
+can proceed independently when their turn comes. Test 21 verified paired movement and
+running, then stopped because View avatar intercepted React after Find partner. Carry
+that reproduction into the contextual-controls work. Physical iPhone verification is pending.
 
 ## Current session: originality cleanup (2026-11-29, Claude)
 
