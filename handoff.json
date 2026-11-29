@@ -1,6 +1,24 @@
 {
   "goal": "explore_stylized_avatars",
-  "done": ["style_approved", "branched_latest_main", "built_two_rigged_prototypes", "typecheck_and_courtyard_unit_passed"],
-  "state": {"base": "ecc5bb7", "branch": "feat/explore-stylized-avatars", "worktree": "/workspace/twodo-stylized", "previews": "/workspace/twodo-preview/stylized"},
-  "next": "capture_iphone_preview_and_verify"
+  "done": [
+    "style_approved",
+    "branched_latest_main",
+    "built_two_rigged_prototypes",
+    "typecheck_and_courtyard_unit_passed",
+    "production_build",
+    "paired_chat",
+    "portrait_and_landscape",
+    "offline_asset_cache",
+    "draft_pr_68"
+  ],
+  "state": {
+    "base": "ecc5bb7",
+    "branch": "feat/explore-stylized-avatars",
+    "worktree": "/workspace/twodo-stylized",
+    "previews": "/workspace/twodo-preview/stylized",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/68",
+    "paired_e2e": "interrupted_after_hug_and_loft",
+    "physical_iphone": "pending"
+  },
+  "next": "owner_reviews_prototype_then_polish_clap_and_rose"
 }
