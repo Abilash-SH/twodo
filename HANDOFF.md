@@ -7,7 +7,7 @@ Last updated: 2026-11-29 (Explore clouds).
 
 ## Explore clouds
 
-The branch `feat/explore-clouds` starts at `40c0e5e`, after the waterfront, water and train merged.
+Draft PR #67. The branch `feat/explore-clouds` starts at `40c0e5e`, after the waterfront, water and train merged.
 `src/lib/courtyard/clouds.ts` replaces repeated flat pictures with two projected layers using an
 original density texture. Next, after the owner reviews the clouds and merges the PR, compare
 the human and stylized character directions before replacing character art. Contextual controls

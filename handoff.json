@@ -9,7 +9,8 @@
     "courtyard_velocity_performance_rules",
     "pairing",
     "noon_sunset_portrait_landscape",
-    "screenshots_shown"
+    "screenshots_shown",
+    "draft_pr_67"
   ],
   "state": {
     "base": "40c0e5e",
@@ -17,7 +18,8 @@
     "worktree": "/workspace/twodo-clouds",
     "preview": "/workspace/twodo-preview/clouds",
     "test_logs": "/tmp/twodo-cloud-tests",
-    "paired_e2e": "retry_needed_without_shared_capture"
+    "paired_e2e": "retry_needed_without_shared_capture",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/67"
   },
-  "next": "open_draft_then_complete_paired_verification"
+  "next": "finish_paired_verification_then_owner_reviews"
 }
