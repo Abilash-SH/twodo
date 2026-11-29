@@ -69,6 +69,18 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
   sun's glints on water) turns into a haze, so those stay capped. A NaN anywhere in the frame spreads through the
   bloom and blanks it (seen once during this work): `ease()` in `environment.ts` never returns NaN.
 
+## Current session: together, and more reactions (2026-11-28, Claude)
+
+- Step 5 of the plan, on `feat/explore-together`, stacked on #59. `state.ts`: `GESTURES` (15), `TOGETHER`,
+  `GESTURE_SECONDS`, `TOGETHER_PLACE`. `actor.ts`: `DRAWN` reactions in `drawn()` (IK hands, spine, head, smile, the
+  `tilt` group lies the body back), `together(role, other)` and `points()`. `scene.ts`: `together` state, `join()` on
+  the partner's phone, roles each frame, the rose (`rose.ts`) changing hands at 2.4 s and kept a minute, the camera
+  looking up while stargazing, `together`/`stars` in the report. `sky.ts`: shooting stars. Picker:
+  `CourtyardHome.tsx` + `55-explore-reactions.css`. Test 21 checks a hug joined on the partner's phone.
+- Known limits: the high five and the hands meeting are placed by IK on the recorded idle, so they read best facing
+  each other at the set distance; switching straight from lying down to a slow dance starts before the partner has
+  stood up. Next: step 6 (two Moments pillars), then step 7 (Explore as the main screen).
+
 ## Current session: sitting together and natural reactions (2026-11-28, Claude)
 
 - Step 4 of the plan, on `feat/explore-sit-together`, stacked on #56, #57 and #58 (merged into it): `actor.ts` plays

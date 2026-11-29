@@ -7,10 +7,11 @@ import { reducedMotion } from '../util';
 import { loadActor, loadResident, type Actor, type Resident } from './actor';
 import { daylight } from './daylight';
 import { buildEnvironment, type Phase } from './environment';
+import { buildRose } from './rose';
 import { makeFinish, onScreen } from './post';
 import { LAMPS, peopleLight } from './people-light';
 import {
-  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
+  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, TOGETHER, TOGETHER_PLACE, walkable, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
@@ -18,6 +19,8 @@ import type { LocalPose } from './presence';
 export type Place = keyof typeof PLACES;
 export interface SceneReport {
   near: Place | null; area: RoomName | 'garden'; portrait: boolean; sitting: boolean; canSit: boolean; ready: boolean; partnerReady: boolean;
+  /** your partner is live and close enough to do something together; it is night by the lake (to look at the stars) */
+  together: boolean; stars: boolean;
   /** the part of the city you're in, the colour of the sky at the top of the screen, and the time of day */
   where?: Outdoor | RoomName; tint?: string; phase?: Phase;
 }
@@ -151,7 +154,21 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const fail = () => { if (gone) return; stop(); o.failure(); };
   let touchedAt = performance.now(), ambientTimer = 0;
   const touched = () => { touchedAt = performance.now(); };
-  function cancelReaction() { reactionLeft = 0; waveUntil = 0; }
+  function cancelReaction() { reactionLeft = 0; waveUntil = 0; if (together) together = null; }
+  /** a together action (who started it, which one, when), and the rose: who holds it, until when */
+  let together: { name: WorldGesture; role: 'lead' | 'follow'; since: number } | null = null;
+  const rose = buildRose();
+  scene.add(rose.group);
+  let roseWith: 'me' | 'them' | null = null, roseUntil = 0;
+  const handAt = new T.Vector3();
+  function togetherNear(reach = 2.5) { return !!livePeer && livePeer.mode !== 'sit' && !sitting && Math.hypot(position.x - livePeer.x, position.z - livePeer.z) < reach; }
+  /** join the partner's together action: stand where it puts you, facing the right way */
+  function join(p: WorldPose, name: WorldGesture) {
+    const [ahead, facing] = TOGETHER_PLACE[name] || [0, true], fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    const spot = ahead >= 0 ? { x: p.x + fx * ahead, z: p.z + fz * ahead } : { x: p.x + fz * ahead, z: p.z - fx * ahead };
+    if (walkable(spot.x, spot.z)) { position = spot; placementBlend = .5; }
+    yaw = facing ? Math.atan2(p.x - position.x, p.z - position.z) : p.yaw;
+  }
   function stop() { cancelAnimationFrame(frame); frame = 0; clearTimeout(ambientTimer); ambientTimer = 0; last = 0; movement = { x: 0, y: 0 }; path = []; cancelReaction(); peerReactionLeft = 0; }
   function nearest(): Place | null {
     let result: Place | null = null, distance = 2;
@@ -163,7 +180,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   function report() {
     const value: SceneReport = {
-      near: nearest(), area: room, portrait, sitting, canSit: !!benchNear(position),
+      near: nearest(), area: room, portrait, sitting, canSit: !!benchNear(position), together: togetherNear(), stars: togetherNear(4) && outdoorAt(position.x, position.z) === 'lake' && environment.look().phase === 'Night',
       ready: !!player, partnerReady: !!partner, where: room === 'garden' ? outdoorAt(position.x, position.z) : room, tint, phase,
     }, key = JSON.stringify(value);
     if (key !== lastReport) { lastReport = key; o.report(value); }
@@ -233,6 +250,17 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       player.lean(besides ? Math.sign(left) : 0);
       partner.lean(besides ? -Math.sign(left) : 0);
     }
+    // together: you play your part (lead or follow), your partner's figure the other; the rose changes hands
+    if (player && partner) {
+      const leading = together?.role !== 'follow';
+      player.together(leading ? 'lead' : 'follow', partner);
+      partner.together(leading ? 'follow' : 'lead', player);
+    }
+    if (together && reactionLeft <= 0) {
+      if (together.name === 'rose') { roseWith = together.role === 'lead' ? 'them' : 'me'; roseUntil = performance.now() + 60000; }
+      together = null;
+    }
+    if (together?.name === 'rose' && performance.now() - together.since > 2400) roseWith = together.role === 'lead' ? 'them' : 'me';
     if (player) {
       nearPoint.set(position.x, 0, position.z); player.holder.position.lerp(nearPoint, !reduced && placementBlend > 0 ? 1 - Math.exp(-dt * 18) : 1); player.holder.rotation.y = yaw;
       player.mode(pace ? 'run' : mode, reduced, gesture); player.update(elapsed, reduced);
@@ -245,6 +273,15 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       partner.holder.rotation.y += angleDelta(partner.holder.rotation.y, peerAt.yaw) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
       partner.mode(peerReacting ? 'wave' : peerAt.mode === 'sit' ? 'sit' : peerBusy ? (livePeer?.pace === 'run' ? 'run' : 'walk') : 'idle', reduced, peerGesture);
       partner.update(elapsed, reduced);
+    }
+    // the rose: in the hand of whoever holds it (the one who gave it, then the one who took it, for a minute)
+    if (roseWith && !together && performance.now() > roseUntil) roseWith = null;
+    const holding = roseWith === 'me' ? player : roseWith === 'them' ? partner : null;
+    rose.group.visible = !!holding;
+    if (holding) {
+      handAt.copy(holding.points().rightHand);
+      rose.group.position.set(handAt.x, handAt.y - .16, handAt.z);
+      rose.group.rotation.set(0, holding.holder.rotation.y, .25);
     }
     const nextRoom = areaAt(position.x, position.z);
     if (room !== nextRoom) { room = nextRoom; environment.area(room); }
@@ -260,6 +297,9 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     offset.set(Math.sin(bearing) * Math.cos(incline), Math.sin(incline), Math.cos(bearing) * Math.cos(incline))
       .multiplyScalar(portrait ? 1.25 : room === 'garden' ? 4.8 : 2.25);
     nextEye.copy(target).add(offset); constrainCamera(nextEye);
+    // looking at the stars: the camera lies back with you, looking up over the lake
+    const gazing = together?.name === 'stargaze' || (mode === 'wave' && gesture === 'stargaze');
+    if (gazing && !portrait) nextEye.set(position.x + .9, 1.05, position.z + (together?.role === 'follow' ? .3 : -.3));
     nextEye.y = Math.max(1.1, nextEye.y); eye.lerp(nextEye, reduced || directLook ? 1 : 1 - Math.exp(-dt * 12));
     constrainCamera(eye);
     faceFill.intensity = portrait ? .8 : 0;
@@ -274,6 +314,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     skylineLift = reduced ? lift : T.MathUtils.lerp(skylineLift, lift, 1 - Math.exp(-dt * 9));
     aim.copy(target);
     aim.y += skylineLift;
+    if (gazing && !portrait) aim.set(eye.x - 2.2, eye.y + 3.2, eye.z);
     directLook = false; placementBlend = Math.max(0, placementBlend - dt); camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
     environment.follow(eye);
     if (!reduced) { environment.advance(elapsed); for (const resident of residents) resident.update(elapsed); }
@@ -353,9 +394,17 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     viewAvatar() { if (!player) return; portrait = !portrait; updatePortraitTarget = portrait; portraitYaw = yaw; path = []; settling = .35; touched(); report(); wake(); },
     react(next) {
       if (!player) return;
+      if (together?.name === next && next === 'stargaze') { cancelReaction(); settling = .4; touched(); wake(); return; } // stop looking at the stars
+      if (TOGETHER.includes(next) && !(next === 'stargaze' ? togetherNear(4) : togetherNear())) return;
       stand();
       path = []; movement = { x: 0, y: 0 };
       gesture = next;
+      if (TOGETHER.includes(next) && livePeer) {
+        together = { name: next, role: 'lead', since: performance.now() };
+        // face your partner (or, to look at the stars, the lake), then they line up with you
+        yaw = next === 'stargaze' ? -Math.PI / 2 : TOGETHER_PLACE[next]?.[1] ? Math.atan2(livePeer.x - position.x, livePeer.z - position.z) : yaw;
+        if (next === 'rose') { roseWith = 'me'; roseUntil = 0; }
+      }
       // the whole recorded movement, at its own speed; the last moment eases back to standing
       waveUntil = performance.now() + GESTURE_SECONDS[next] * 1000;
       reactionLeft = reducedMotion.matches ? .1 : GESTURE_SECONDS[next] - .35;
@@ -373,6 +422,18 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     peer(p) {
       const newGesture = p?.mode === 'wave' && (livePeer?.mode !== 'wave' || p.gesture !== livePeer.gesture || p.session !== livePeer.session);
       if (newGesture) { peerGesture = p.gesture || 'wave'; peerReactionLeft = reducedMotion.matches ? .1 : GESTURE_SECONDS[peerGesture] - .35; }
+      // your partner starts something together near you: join in (unless it is your own, coming back)
+      if (newGesture && p && player && TOGETHER.includes(peerGesture) && !sitting && Math.hypot(position.x - p.x, position.z - p.z) < 4.5
+        && !(together?.role === 'lead' && together.name === peerGesture && performance.now() - together.since < 4000)) {
+        path = []; movement = { x: 0, y: 0 };
+        join(p, peerGesture);
+        together = { name: peerGesture, role: 'follow', since: performance.now() };
+        gesture = peerGesture;
+        waveUntil = performance.now() + GESTURE_SECONDS[peerGesture] * 1000;
+        reactionLeft = reducedMotion.matches ? .1 : GESTURE_SECONDS[peerGesture] - .35;
+        if (peerGesture === 'rose') { roseWith = 'them'; roseUntil = 0; }
+        touched();
+      }
       else if (!p || p.mode === 'walk' || p.mode === 'sit') peerReactionLeft = 0;
       const changed = !!p !== !!livePeer || (p && livePeer && (p.x !== livePeer.x || p.z !== livePeer.z || p.yaw !== livePeer.yaw || p.mode !== livePeer.mode));
       livePeer = p;
@@ -386,6 +447,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       const current = sitting ? 'sit' : performance.now() < waveUntil ? 'wave' : mode === 'wave' ? 'idle' : mode;
       return { ...position, yaw, mode: current, ...(current === 'wave' ? { gesture } : {}), ...(current === 'walk' && pace ? { pace } : {}) };
     },
-    destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); residents.forEach(r => r.destroy()); finish.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
+    destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); residents.forEach(r => r.destroy()); finish.dispose(); rose.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
   };
 }

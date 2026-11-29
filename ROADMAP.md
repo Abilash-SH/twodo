@@ -259,6 +259,9 @@ and data checks, and a short iPhone checklist.
   benches, a recorded sitting pose with the feet on the ground, heads turned and leaning in; waves, claps and cheers at
   their recorded speed with the legs still, hands meeting on claps and heads turning to each other. Seat places in the
   presence data documented in `docs/courtyard.md`. `docs/explore-city.md`, "Sitting together".
+- **Together, and more reactions (this PR, after #59):** give a rose, hug, high five, hold hands, slow dance, look at the
+  stars by the lake (with shooting stars), and on your own: blow a kiss, heart hands, laugh, dance, thumbs up, shy; a
+  compact picker. The partner's phone joins in. Gesture names documented in `docs/courtyard.md`.
 - **Neon city (draft PR #47):** the user chose a cyber-city setting. A tower skyline, elevated train, fountain, loft and
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.

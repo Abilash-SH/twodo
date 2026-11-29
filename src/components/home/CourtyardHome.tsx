@@ -9,7 +9,7 @@ import { Moments } from '@/lib/moments';
 import { firstWord } from '@/lib/util';
 import { daylight } from '@/lib/courtyard/daylight';
 import { joinWorld, type Connection } from '@/lib/courtyard/presence';
-import { GESTURES, type WorldGesture } from '@/lib/courtyard/state';
+import { GESTURES, TOGETHER, type WorldGesture } from '@/lib/courtyard/state';
 import type { SceneReport, WorldScene } from '@/lib/courtyard/scene';
 import { boardAdd, navState, openJournal } from '@/ui/nav';
 import { alertStore } from '@/ui/alert';
@@ -28,11 +28,16 @@ import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
 import { openMoments, pickMoment } from './Moments';
 
-const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, sitting: false, canSit: false, ready: false, partnerReady: false };
+const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, sitting: false, canSit: false, ready: false, partnerReady: false, together: false, stars: false };
 /** where you can walk to, and what the part of the city you're in is called */
 const WALK_TO = { garden: 'Plaza', lake: 'Lakeside', villa: 'Loft', garage: 'Garage' } as const;
 const WHERE = { plaza: 'City Plaza', lake: 'Lakeside', south: 'South Street', east: 'East Street', villa: 'Loft', garage: 'Garage' } as const;
-const REACTIONS = { wave: 'Wave', clap: 'Clap', cheer: 'Cheer' } as const;
+/** each reaction's name and its little picture (an emoji: text, nothing downloaded) */
+const REACTIONS: Record<WorldGesture, [string, string]> = {
+  wave: ['Wave', '👋'], clap: ['Clap', '👏'], cheer: ['Cheer', '🙌'], kiss: ['Blow a kiss', '😘'], heart: ['Heart hands', '🫶'],
+  laugh: ['Laugh', '😂'], dance: ['Dance', '💃'], thumbs: ['Thumbs up', '👍'], shy: ['Shy', '🙈'],
+  rose: ['Give a rose', '🌹'], hug: ['Hug', '🤗'], highfive: ['High five', '✋'], hands: ['Hold hands', '🤝'], slowdance: ['Slow dance', '🕺'], stargaze: ['Look at the stars', '✨'],
+};
 const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', moments: 'Open Moments', journal: 'Open journal', partner: 'Open chat' } as const;
 /** Who lives in the city: people the two of you didn't pick, in this order (a dancer, a photographer, a fan). */
 const RESIDENTS = ['f13', 'm12', 'f11', 'm04', 'f05', 'm08']; // never m06 or f03: the couple looks are made from them
@@ -239,9 +244,15 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
               {Object.entries(WALK_TO).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
             {reactions ? <div className="world-reactions" role="group" aria-label="Avatar reactions">
-              {GESTURES.map(gesture => <button type="button" key={gesture} onClick={() => {
-                world.current?.react(gesture); liveWorld.current?.publish(); setReaction(gesture); showReactions(false);
-              }}>{REACTIONS[gesture]}</button>)}
+              {(['solo', 'together'] as const).map(kind => <div className="world-reaction-set" key={kind} role="group" aria-label={kind === 'solo' ? 'On your own' : 'Together'}>
+                <small aria-hidden="true">{kind === 'solo' ? 'You' : here ? `With ${name}` : `With ${name} (when ${name} is here, near you)`}</small>
+                {GESTURES.filter(g => TOGETHER.includes(g) === (kind === 'together')).map(gesture => {
+                  const ready = kind === 'solo' || (gesture === 'stargaze' ? report.stars : report.together);
+                  return <button type="button" key={gesture} disabled={!ready} onClick={() => {
+                    world.current?.react(gesture); liveWorld.current?.publish(); setReaction(gesture); showReactions(false);
+                  }}><span aria-hidden="true">{REACTIONS[gesture][1]}</span>{REACTIONS[gesture][0]}</button>;
+                })}
+              </div>)}
             </div> : null}
           </div>
           <button type="button" className="world-stick" ref={stick} aria-label="Walk: drag this control, or focus it and use arrow keys or W A S D. Drag past its edge, or hold Shift, to run."><span className="world-stick-base" aria-hidden="true" /><span className="world-stick-knob" ref={knob} aria-hidden="true"><Icon name="arrowUp" /></span></button>
@@ -252,7 +263,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
             {report.canSit || report.sitting ? <button type="button" onClick={() => world.current?.sit()}>{report.sitting ? 'Stand up' : 'Sit together'}</button> : null}
             {report.near ? <button type="button" onClick={openNear}>{NEAR_LABELS[report.near]}</button> : null}
           </div>
-          <span className="world-reaction-status" role="status" hidden={!reaction}>{reaction ? REACTIONS[reaction] : ''}</span>
+          <span className="world-reaction-status" role="status" hidden={!reaction}>{reaction ? REACTIONS[reaction][0] : ''}</span>
         </> : null}
       </div>
       <div className="world-doors" aria-label="Open without walking">

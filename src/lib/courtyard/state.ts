@@ -1,10 +1,21 @@
 /** Virtual metres only. This module has no React, storage or network dependencies. */
 export interface Point { x: number; z: number }
 export type PoseMode = 'idle' | 'walk' | 'sit' | 'wave';
-export const GESTURES = ['wave', 'clap', 'cheer'] as const;
+/** reactions: on your own, and together (your partner, live and near you, joins in; docs/courtyard.md, "Together") */
+export const GESTURES = ['wave', 'clap', 'cheer', 'kiss', 'heart', 'laugh', 'dance', 'thumbs', 'shy', 'rose', 'hug', 'highfive', 'hands', 'slowdance', 'stargaze'] as const;
 export type WorldGesture = typeof GESTURES[number];
-/** how long each reaction lasts, played at the recording's own speed (both phones use the same) */
-export const GESTURE_SECONDS: Record<WorldGesture, number> = { wave: 2.7, clap: 2.8, cheer: 3.2 };
+export const TOGETHER: readonly WorldGesture[] = ['rose', 'hug', 'highfive', 'hands', 'slowdance', 'stargaze'];
+/** how long each reaction lasts, played at the recording's own speed (both phones use the same); stargazing lasts
+ *  until one of you moves (at most two minutes) */
+export const GESTURE_SECONDS: Record<WorldGesture, number> = {
+  wave: 2.7, clap: 2.8, cheer: 3.2, kiss: 2.4, heart: 2.8, laugh: 3.4, dance: 6, thumbs: 2.2, shy: 2.8,
+  rose: 4.4, hug: 4, highfive: 2.2, hands: 5, slowdance: 12, stargaze: 120,
+};
+/** where your partner stands for a together action, from the one who started it: ahead (metres; negative: beside,
+ *  to their right) and which way they face (true: facing back, false: the same way) */
+export const TOGETHER_PLACE: Record<string, [number, boolean]> = {
+  rose: [.78, true], hug: [.34, true], highfive: [.82, true], hands: [-.52, false], slowdance: [.32, true], stargaze: [-.62, false],
+};
 export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture; pace?: 'run' }
 /** metres a second: walking, and running (docs/courtyard.md, "Running") */
 export const WALK_SPEED = 1.45, RUN_SPEED = 3;

@@ -282,6 +282,18 @@ export function buildSky(scene: T.Scene) {
     cloudParts.push({ day: pair[0].material, dusk: pair[1].material, sprite: pair[0].sprite });
   }
 
+  // A shooting star now and then on a clear night (not with Reduce Motion: drift() does not run then): a short bright
+  // streak that crosses part of the sky in under a second, its tail fading.
+  const streakGeometry = keep(new T.BufferGeometry());
+  const streakPoints = new Float32Array(6), streakColours = new Float32Array([1.6, 1.6, 1.7, 0, 0, 0]);
+  streakGeometry.setAttribute('position', new T.BufferAttribute(streakPoints, 3));
+  streakGeometry.setAttribute('color', new T.BufferAttribute(streakColours, 3));
+  const streakMaterial = keep(new T.LineBasicMaterial({ vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  const streak = new T.Line(streakGeometry, streakMaterial);
+  streak.frustumCulled = false; streak.renderOrder = -9.4; streak.visible = false;
+  sky.add(streak);
+  const meteorRandom = seededNoise(613), from = new T.Vector3(), along = new T.Vector3();
+  let nightSky = 0, meteorIn = 6, meteorAge = -1;
   const sunDir = new T.Vector3(), at = new T.Vector3(), white = new T.Color(1, 1, 1), shade = new T.Color(), warm = new T.Color(), pink = new T.Color(), lit = new T.Color();
   return {
     reflectionScene,
@@ -322,6 +334,7 @@ export function buildSky(scene: T.Scene) {
 
       // the stars, turned to this moment; fewer low down and over the bright city to the east than over the lake
       starUniforms.visible.value = Math.pow(d.night, 1.5);
+      nightSky = d.night;
       STARS.forEach(([ra, dec], i) => {
         const { elevation, azimuth } = starAt(ra, dec, d.sidereal, d.latitude), v = skyVector(elevation, azimuth);
         starPositions.set([v[0] * 120, v[1] * 120, v[2] * 120], i * 3);
@@ -349,7 +362,28 @@ export function buildSky(scene: T.Scene) {
     /** the sky is far away: it stays centred on the camera, so the sun is seen where its light comes from */
     centre(eye: T.Vector3) { sky.position.copy(eye); },
     /** clouds drift slowly while the city is awake */
-    drift(seconds: number) { clouds.rotation.y += seconds * .0025; starUniforms.time.value = (starUniforms.time.value + seconds) % 1000; },
+    drift(seconds: number) {
+      clouds.rotation.y += seconds * .0025; starUniforms.time.value = (starUniforms.time.value + seconds) % 1000;
+      if (nightSky < .8) { streak.visible = false; return; }
+      if (meteorAge < 0 && (meteorIn -= seconds) <= 0) {
+        // somewhere 25–60° up, crossing 12–20° of sky
+        const a = meteorRandom() * Math.PI * 2, el = (25 + meteorRandom() * 35) * Math.PI / 180;
+        from.set(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)).multiplyScalar(118);
+        along.set(-Math.sin(a), -.35 - meteorRandom() * .3, Math.cos(a)).normalize().multiplyScalar(26 + meteorRandom() * 16);
+        meteorAge = 0; meteorIn = 7 + meteorRandom() * 14;
+      }
+      if (meteorAge >= 0) {
+        meteorAge += seconds;
+        const k = meteorAge / .8;
+        if (k >= 1) { meteorAge = -1; streak.visible = false; return; }
+        const head = from.clone().addScaledVector(along, k), tail = from.clone().addScaledVector(along, Math.max(0, k - .25));
+        streakPoints.set([head.x, head.y, head.z, tail.x, tail.y, tail.z]);
+        streakGeometry.attributes.position.needsUpdate = true;
+        streakColours.set([1.6 * (1 - k * .6), 1.6 * (1 - k * .6), 1.7 * (1 - k * .6)], 0);
+        streakGeometry.attributes.color.needsUpdate = true;
+        streak.visible = true;
+      }
+    },
     dispose() { disposables.forEach(item => item.dispose()); sky.removeFromParent(); },
   };
 }
