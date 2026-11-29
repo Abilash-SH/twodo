@@ -52,23 +52,9 @@ async def main():
         cb, B = await phone('/tmp/twodo-B.json')
         await A.locator('[data-presence="live"]').wait_for(timeout=12000)
         await B.locator('[data-presence="live"]').wait_for(timeout=12000)
-        await B.locator('.world-canvas').evaluate("""canvas => {
-            const seen = window.seenWorldReactions = new Set();
-            new MutationObserver(() => {
-                if (canvas.dataset.peerGesture) seen.add(canvas.dataset.peerGesture);
-            }).observe(canvas, { attributes: true, attributeFilter: ['data-peer-gesture'] });
-        }""")
-        await A.get_by_role('button', name='React', exact=True).click()
-        # A cold shader can delay the next draw past the reaction's send window.
-        await A.get_by_role('button', name='Cheer', exact=True).evaluate("""button => {
-            const nextFrame = window.requestAnimationFrame;
-            window.requestAnimationFrame = callback => setTimeout(() => callback(performance.now()), 2000);
-            button.click();
-            setTimeout(() => { window.requestAnimationFrame = nextFrame; }, 1900);
-        }""")
-        await B.wait_for_function("window.seenWorldReactions.has('cheer')", timeout=18000)
+        assert await A.get_by_role('button', name='React', exact=True).count() == 0
+        assert await A.get_by_role('button', name='Sit together', exact=True).count() == 0
         assert await A.locator('.world-destination option').all_text_contents() == ['Walk to', 'Plaza', 'Lakeside', 'Loft', 'Garage']
-        await A.locator('.world-reaction-status').wait_for(state='hidden')
         await A.screenshot(path=SHOTS / 'twodo-city-plaza.png')
         # Full screen: the city fills the phone, Home's header gives way to the badge, the status bar takes the sky.
         stage = await A.locator('.world-stage').bounding_box()
@@ -93,9 +79,10 @@ async def main():
         faces = await A.evaluate("""() => [...document.querySelectorAll('.world-couple-faces > *')].map(el => ({
             cls: el.className, img: (el.querySelector('img') || { getAttribute: () => '' }).getAttribute('src') || '', text: el.textContent.trim() }))""")
         photos = await A.evaluate("""() => { const d = JSON.parse(localStorage.getItem('twodo:data')), me = JSON.parse(localStorage.getItem('twodo:local')).me;
-            return [me, me === 'a' ? 'b' : 'a'].map(k => !!(d.people && d.people[k] && d.people[k].photo)); }""")
+            return [me, me === 'a' ? 'b' : 'a'].map(k => (d.people && d.people[k] && d.people[k].photo) || ''); }""")
         assert len(faces) == 2 and all(f['cls'].split()[0] == 'av' for f in faces), faces
-        assert [f['img'].startswith('data:image/jpeg') for f in faces] == photos and all(f['img'] or len(f['text']) == 1 for f in faces), (faces, photos)
+        # each face is exactly that person's profile photo (any format an earlier test set), or their initial
+        assert all((f['img'] == photo) if photo else (not f['img'] and len(f['text']) == 1) for f, photo in zip(faces, photos)), (faces, photos)
         # Simulate the reported iOS 62px short viewport. Only foreground Explore grows;
         # the bottom dock stays within the original visible viewport. Restore the browser before other checks.
         await A.evaluate("""() => {
@@ -159,18 +146,6 @@ async def main():
         assert await run.get_attribute('aria-pressed') == 'false'
         await A.wait_for_function("() => document.querySelector('.world-canvas').dataset.pace === ''", timeout=5000)
         print('PASS: running, seen by the partner', flush=True)
-        await A.get_by_role('button', name='React', exact=True).click()
-        await A.get_by_role('button', name='Clap', exact=True).click()
-        await B.wait_for_function("window.seenWorldReactions.has('clap')", timeout=18000)
-        # together: walk to your partner, a hug, and they join in on their phone
-        await A.wait_for_timeout(3200)
-        await A.locator('.world-find').click()
-        await A.wait_for_function("() => { const c = document.querySelector('.world-canvas'); return Math.hypot(+c.dataset.x - +c.dataset.peerX, +c.dataset.z - +c.dataset.peerZ) < 2 && c.dataset.mode === 'idle'; }", timeout=30000)
-        await A.get_by_role('button', name='React', exact=True).click()
-        await A.locator('.world-reactions button:has-text("Hug"):not([disabled])').wait_for(timeout=15000)
-        await A.get_by_role('button', name='Hug', exact=True).click()
-        await B.wait_for_function("() => document.querySelector('.world-canvas').dataset.gesture === 'hug'", timeout=12000)
-        print('PASS: a hug, joined on the partner\'s phone', flush=True)
         await A.locator('.world-destination').select_option('villa')
         await A.locator('.world-canvas[data-area="villa"]').wait_for(timeout=75000)
         journal = A.get_by_role('button', name='Open journal', exact=True)
@@ -196,7 +171,7 @@ async def main():
         await A.screenshot(path=SHOTS / 'twodo-city-lake.png')
         await A.locator('.world-destination').select_option('garden')
         await A.locator('.world-canvas[data-area="garden"]').wait_for(timeout=75000)
-        print('PASS: live cheer and clap, indoor presence, villa and garage doors, journal desk, workbench, avatar close-up', flush=True)
+        print('PASS: indoor presence, villa and garage doors, journal desk, workbench, avatar close-up', flush=True)
         # The city stays alive for half a minute after the last touch, then rests rather than spinning the GPU.
         # Meanwhile the train runs along its one track (always on the railway's line, x = -15.5).
         train0 = await canvas.get_attribute('data-train')
@@ -211,12 +186,7 @@ async def main():
         # Find has a collision-safe route; use keyboard controls while focused, never global shortcuts.
         await A.locator('.world-find').click()
         await A.locator('.world-bench').click()
-        await A.locator('button:has-text("Sit together")').wait_for(timeout=45000)
-        await A.locator('button:has-text("Sit together")').click()
-        await A.wait_for_timeout(700)
-        assert await canvas.get_attribute('data-mode') == 'sit'
-        await A.locator('button:has-text("Stand up")').click()
-        await A.wait_for_timeout(600)
+        assert await A.locator('button:has-text("Sit together")').count() == 0
         assert await canvas.get_attribute('data-mode') != 'sit'
         # Opening a sheet pauses 3D and stops advertising foreground presence.
         await A.locator('.world-doors button:has-text("Moments")').click()
@@ -248,7 +218,7 @@ async def main():
         await file_chooser.set_files('/tmp/mo/sunset.jpg')
         await A.locator('.mo-send-btn').click()
         await A.locator('.mo-send').wait_for(state='hidden')
-        print('PASS: sit/stand, foreground lease, task completion and Moments camera/send', flush=True)
+        print('PASS: standing, foreground lease, task completion and Moments camera/send', flush=True)
         # The existing chat and keyboard rules survive the new Home mode.
         await A.locator('.board-tray .tray-btn.chat').click()
         await A.locator('.chatview:not(.offright)').wait_for()
@@ -307,7 +277,7 @@ async def main():
         await page.locator('.world-toolbar button').click();assert await page.locator('.home-card').is_visible()
         await fallback.close()
         assert not errors,errors
-        print('PASS: sit/stand, foreground lease, renderer pause, keyboard, doors, landscape, Reduce Motion and WebGL fallback.',flush=True)
+        print('PASS: standing, foreground lease, renderer pause, keyboard, doors, landscape, Reduce Motion and WebGL fallback.',flush=True)
         print('ERRORS: NONE',flush=True)
 
 asyncio.run(main())

@@ -1,5 +1,4 @@
-/* Twodo · the screen where you pick your character and its role (docs/characters.md). The characters themselves are
-   drawn by src/components/home/Character.tsx and moved by 41-avatars.css. */
+/* The read-only character preview and its Settings entry. */
 
 /* ---------- Your character (the screen) ---------- */
 .chv { --soft: color-mix(in srgb, var(--label) 64%, var(--bg2)); padding: 0 16px 40px; }
@@ -7,24 +6,6 @@
 .chv .large-title { padding-left: 0; padding-right: 0; }
 .chv-preview { display: flex; align-items: flex-end; gap: 8px; margin: 4px 0 18px; }
 .chv-preview .say { flex: 1 1 0; margin-bottom: 30px; }
-.chv-h { margin: 18px 0 10px; font: 700 20px/25px var(--round); }
-.chv-sub { margin: -4px 0 12px; font-size: 15px; line-height: 20px; color: var(--soft); }
-.chv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.chv-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 120px; padding: 12px 4px 10px; border: 0; border-radius: 22px; background: var(--bg2);
-  color: var(--label); font: inherit; font-size: 15px; line-height: 20px; font-weight: 600; box-shadow: 0 1px 2px rgba(27,23,48,.06); transition: transform var(--dur-quick) var(--ease-out); }
-.chv-pick:active { transform: scale(.96); }
-.chv-pick.on { box-shadow: 0 0 0 3px var(--c), 0 10px 22px -14px rgba(27,23,48,.5); }
-.chv-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.chv-role { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 12px 14px; border: 0; border-radius: 18px; background: var(--bg2); color: var(--label);
-  font: inherit; text-align: left; transition: transform var(--dur-quick) var(--ease-out); }
-.chv-role:active { transform: scale(.97); }
-.chv-role b { font-size: 16px; line-height: 21px; }
-.chv-role span { font-size: 13px; line-height: 18px; color: var(--soft); }
-.chv-role.on { background: var(--c); }
-.chv-role.on b, .chv-role.on span { color: var(--on-color); }
-.chv-pt { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 12px 14px; border-radius: 18px; background: var(--bg2); }
-.chv-pt p { margin: 0; font-size: 15px; line-height: 20px; }
-
 /* ---------- Settings: the row that leads there ---------- */
 .me-char { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 14px 16px 0; border-radius: 14px; background: var(--cell, var(--bg2)); }
 .me-char-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c) 18%, var(--bg2)); }

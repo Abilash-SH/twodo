@@ -6,7 +6,7 @@
 /* ---------- top: you (Settings) and your partner (the chat) ---------- */
 .home-v2 .home-top { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; }
 .boardview .home-me.fab-btn { width: 50px; height: 50px; flex: none; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.home-me .cv-portrait { box-shadow: 0 0 0 2px var(--bg2), 0 6px 16px -8px rgba(27,23,48,.5); }
+.home-me .meshy-portrait { box-shadow: 0 0 0 2px var(--bg2), 0 6px 16px -8px rgba(27,23,48,.5); }
 .home-me .fab-dot { top: 1px; right: 1px; }
 .home-me-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .home-me-txt b { font: 700 17px/22px var(--round); color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

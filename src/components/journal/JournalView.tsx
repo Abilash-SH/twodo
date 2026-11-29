@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react';
 import { avatarOf } from '@/lib/characters';
 import { haptic } from '@/lib/feedback';
 import { POST_MAX, entriesOn, journalOpen, todayPage, writeToday, writtenDays } from '@/lib/journal';
-import { calm } from '@/lib/motion';
 import { L, partnerKey, person } from '@/lib/store';
 import type { JournalEntry } from '@/lib/types';
 import { addDays, firstWord, fromYmd, todayStr, ymd } from '@/lib/util';
@@ -158,14 +157,10 @@ export function JournalView() {
   const date = picked && picked < today ? picked : today, isToday = date === today;
   const [monday, setMonday] = useState(() => weekOf(date));
   useEffect(() => setMonday(weekOf(date)), [date]);
-  const [wave, setWave] = useState<{ me: string; pt: string }>({ me: '', pt: '' });
+
   const [said, setSaid] = useState(false);
   const me = L.me, pk = partnerKey(), pt = firstWord(person(pk).name);
   const mine = entriesOn(date, me), theirs = entriesOn(date, pk), page = isToday ? todayPage() : undefined;
-  const play = (who: 'me' | 'pt', mood: string) => {
-    if (calm()) return;
-    setWave(w => ({ ...w, [who]: '' })); requestAnimationFrame(() => setWave(w => ({ ...w, [who]: mood })));
-  };
   return (
     <div className="jd">
       <div className="jd-top">
@@ -176,12 +171,12 @@ export function JournalView() {
       <section className="jd-stage" aria-label="The two of you" style={cssVars({ '--a': `var(--c-${person(me).color})`, '--b': `var(--c-${person(pk).color})` })}>
         <span className="jd-badge">{isToday ? null : <Icon name="lock" cls="xs" />}{isToday ? 'Today' : 'Read only'}</span>
         <span className="jd-floor">
-          <button type="button" className="jd-char" style={colorVar(person(me).color)} aria-label="You. Waves" onClick={() => play('me', 'wave')}>
-            <Character look={avatarOf(me)} who={me} size={150} state={isToday && !mine.length ? 'think' : 'idle'} cls={wave.me} />
-          </button>
-          <button type="button" className="jd-char" style={colorVar(person(pk).color)} aria-label={`${pt}. Waves`} onClick={() => play('pt', 'wave')}>
-            <Character look={avatarOf(pk)} who={pk} size={138} flip cls={wave.pt} />
-          </button>
+          <div className="jd-char" style={colorVar(person(me).color)} aria-label="You">
+            <Character look={avatarOf(me)} who={me} size={150} />
+          </div>
+          <div className="jd-char" style={colorVar(person(pk).color)} aria-label={pt}>
+            <Character look={avatarOf(pk)} who={pk} size={138} />
+          </div>
         </span>
       </section>
       <section className="jd-sheet" aria-label={fmt(date, 'full', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}>
@@ -189,7 +184,7 @@ export function JournalView() {
         <h2 className="jd-date">{fmt(date, 'dm', { day: 'numeric', month: 'long' })}</h2>
         <div className="jd-block" style={colorVar(person(me).color)}>
           <div className="jd-who"><Portrait look={avatarOf(me)} who={me} size={32} /><b>Your page</b>{said ? <span className="jd-saved" role="status">Posted</span> : null}</div>
-          {isToday ? <TodayPage today={today} earlier={mine.filter(e => e.id !== page?.id)} onSaved={() => { setSaid(true); play('me', 'happy'); setTimeout(() => setSaid(false), 1800); }} />
+          {isToday ? <TodayPage today={today} earlier={mine.filter(e => e.id !== page?.id)} onSaved={() => { setSaid(true); setTimeout(() => setSaid(false), 1800); }} />
             : (<>
               {mine.length ? mine.map(e => <p key={e.id} className="jd-text">{e.text}</p>) : <p className="jd-none">You didn’t write this day.</p>}
               <p className="jd-lock"><Icon name="lock" cls="xs" />Only today’s page can be written.</p>
