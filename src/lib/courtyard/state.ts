@@ -90,8 +90,6 @@ export const STREET_LAMPS: Point[] = [
   { x: -14.4, z: -6.2 }, { x: -14.4, z: -.6 }, { x: -14.4, z: 5 }, { x: -14.4, z: 10.6 },
   { x: -10.4, z: 12.9 }, { x: -2.5, z: 12.9 }, { x: 4.5, z: 12.9 }, { x: 11.9, z: 12.9 }, { x: 11.9, z: -1.8 },
 ];
-/** a resident who stands at the railing taking photos of the lake */
-export const PHOTOGRAPHER: Point = { x: -18.85, z: 2.9 };
 /** buildings around the walks: only the camera uses them (it never ends up inside one) */
 export const BUILDINGS: Solid[] = [
   { x: -16, z: -12.4, w: 5.3, d: 5, h: 8.7 }, { x: -9.7, z: -14.6, w: 4.9, d: 4.7, h: 12.9 }, { x: -4.6, z: -13.9, w: 3.7, d: 4.4, h: 8.5 },
@@ -118,7 +116,6 @@ export const SOLIDS: Solid[] = [
   ...Object.values(FURNITURE),
   { ...BENCH, w: 2.7, d: .85, h: 1.1 },
   ...LAKE_BENCHES.map(b => ({ ...b, w: .7, d: 1.9, h: .9 })),
-  { ...PHOTOGRAPHER, w: .55, d: .55, h: 1.7 },
 ];
 export function walkable(x: number, z: number): boolean {
   return Number.isFinite(x) && Number.isFinite(z)

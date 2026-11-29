@@ -3,7 +3,7 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-29 (originality cleanup).
+Last updated: 2026-11-29 (phase A: the city).
 
 ## Current session: originality cleanup (2026-11-29, Claude)
 
@@ -13,8 +13,14 @@ Last updated: 2026-11-29 (originality cleanup).
 - Explore no longer shows the place-and-clock panel at the top left; a hidden status still tells screen readers where
   you are. Test 21 checks arrival at the lake by position instead of by that panel.
 - Kept: asset licences and attribution, security rules, and the technical decisions behind each feature.
-- Next: a new waterfront plan (an original overhead layout and three street-level views) for review before any city
-  work starts.
+- The owner approved the waterfront plan, so phase A (the city) has started, one PR per topic: no background people,
+  then water, clouds, the railway and train, then the walkable waterfront stretch from the plan.
+- `feat/explore-no-residents` (on top of `chore/originality-cleanup`): the three city residents are gone (loader,
+  spots, the photographer's obstacle). Only the two of you are in the city. The `photo` motion stays because Home
+  uses it.
+- How to measure drawing cost: open Explore at 16:20 local, read `data-draw-calls` and `data-triangles` on the
+  canvas at the plaza and at the lake, then turn the camera for 5 s and count `data-frames`. Swiftshader numbers
+  only compare before and after on the same machine; they say nothing about an iPhone.
 
 ## Current session: the real moon and stars (2026-11-28, Claude)
 

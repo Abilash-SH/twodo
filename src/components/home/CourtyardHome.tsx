@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { avatarOf } from '@/lib/characters';
 import { Avatars } from '@/lib/avatar3d';
-import { PEOPLE, exploreModels, modelUrl, personFor } from '@/lib/people';
+import { exploreModels, personFor } from '@/lib/people';
 import { L, SMART, liveTasks, partnerKey, person, sortTasks } from '@/lib/store';
 import { Sync } from '@/lib/sync';
 import { Moments } from '@/lib/moments';
@@ -39,8 +39,6 @@ const REACTIONS: Record<WorldGesture, [string, string]> = {
   rose: ['Give a rose', '🌹'], hug: ['Hug', '🤗'], highfive: ['High five', '✋'], hands: ['Hold hands', '🤝'], slowdance: ['Slow dance', '🕺'], stargaze: ['Look at the stars', '✨'],
 };
 const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', journal: 'Open journal', partner: 'Open chat' } as const;
-/** Who lives in the city: people the two of you didn't pick, in this order (a dancer, a photographer, a fan). */
-const RESIDENTS = ['f13', 'm12', 'f11', 'm04', 'f05', 'm08']; // never m06 or f03: the couple looks are made from them
 /** a person's colour as the page draws it (one of the palette's, set in Settings) */
 const hueOf = (k: 'a' | 'b') => getComputedStyle(document.documentElement).getPropertyValue(`--c-${person(k).color}`).trim();
 
@@ -82,9 +80,6 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const canvasKey = `${attempt}:${me}:${myPerson.id}:${theirPerson.id}:${myUrl}:${theirUrl}`;
   const key = Sync.key, space = Sync.space, uid = L.auth?.uid, peer = L.pair?.uid;
   const myPhoto = paired ? Moments.of(me)?.img || null : null, theirPhoto = paired ? Moments.of(pk)?.img || null : null;
-  const residents = useMemo(() => RESIDENTS.map(id => PEOPLE.find(p => p.id === id)!)
-    .filter(p => p && p.id !== myPerson.id && p.id !== theirPerson.id).slice(0, 3)
-    .map(p => ({ url: modelUrl(p), gender: p.look === 'male' ? 'm' as const : 'f' as const })), [myPerson.id, theirPerson.id]);
   const tint = report.tint || earlyTint;
   // Request true edge-to-edge via the manifest. On iOS builds that reserve/blur the status bar, paint the actual
   // document edge as well as the theme meta. Do not let a parked city tint chat, sheets or the keyboard.
@@ -123,7 +118,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           me: { urls: exploreModels(myPerson, myUrl), gender: myPerson.look === 'male' ? 'm' : 'f' },
           partner: { urls: exploreModels(theirPerson, theirUrl), gender: theirPerson.look === 'male' ? 'm' : 'f' },
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
-          labels: [null, plate.current], residents,
+          labels: [null, plate.current],
           // the Moments pillars: each of you in your own colour (from the palette) with your first name
           pillars: {
             names: [firstWord(person('a').name) || 'A', firstWord(person('b').name) || 'B'],
@@ -139,7 +134,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
       if (!resizeFrame) resizeFrame = requestAnimationFrame(resized);
     }); ro.observe(b);
     return () => { gone = true; clearTimeout(timeout); cancelAnimationFrame(resizeFrame); ro.disconnect(); world.current?.destroy(); world.current = null; delete cv.dataset.ready; };
-  }, [canvasKey, myUrl, theirUrl, myPerson, theirPerson, me, residents]);
+  }, [canvasKey, myUrl, theirUrl, myPerson, theirPerson, me]);
   useEffect(() => { world.current?.active(active); }, [active, report.ready]);
   useEffect(() => {
     if (!reaction) return;

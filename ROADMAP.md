@@ -267,7 +267,8 @@ and data checks, and a short iPhone checklist.
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.
 - **Sharper neon city (PR #48, merged):** bloom and multisampling, a violet sky with a planet, glass towers with glowing
-  windows and neon edges, holograms, reflections, a name plate over your partner and three city residents, and a
+  windows and neon edges, holograms, reflections, a name plate over your partner, three city residents (removed
+  2026-11-29), and a
   game-style display. Same footprint, presence and controls. `docs/explore-city.md`, "Earlier versions".
 - **Explore badge photos (PR #55, merged):** the couple badge shows your own profile photos (or initials), and test 21 checks
   the element iOS paints its status bar from.

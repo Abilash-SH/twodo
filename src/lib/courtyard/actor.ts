@@ -81,32 +81,6 @@ function ownMaterials(root: T.Object3D): T.Material[] {
   return owned;
 }
 
-export interface Resident { holder: T.Group; update(dt: number): void; destroy(): void }
-/** Someone who lives in the city: one looping movement (taking a photo, dancing, clapping) on a fixed spot. */
-export async function loadResident(url: string, gender: 'm' | 'f', clip: string, height: number, signal: AbortSignal): Promise<Resident> {
-  const { root, rig } = await loadRig([url], signal);
-  const owned = ownMaterials(root);
-  try {
-    signal.throwIfAborted(); prepare(root);
-    const response = await fetch(asset(`people/motion/${gender}_${clip}.json`), { signal });
-    if (!response.ok) throw new Error('A movement could not load');
-    const motion = parseMotion(await response.json()); if (!motion) throw new Error('A movement was invalid');
-    signal.throwIfAborted();
-    root.rotation.y = -new T.Euler().setFromQuaternion(rig.face, 'YXZ').y;
-    root.position.y = -(rig.hipsW.y - rig.hipsH);
-    const holder = new T.Group(); holder.scale.setScalar(height / rig.height); holder.add(root);
-    const unshadow = contactShadow(holder);
-    const mixer = new T.AnimationMixer(root), action = mixer.clipAction(bake(motion, rig));
-    action.setLoop(T.LoopRepeat, Infinity).play();
-    mixer.update(Math.random() * action.getClip().duration);
-    return {
-      holder,
-      update(dt) { mixer.update(dt); },
-      destroy() { mixer.stopAllAction(); mixer.uncacheRoot(root); owned.forEach(m => m.dispose()); unshadow(); holder.removeFromParent(); },
-    };
-  } catch (error) { owned.forEach(m => m.dispose()); throw error; }
-}
-
 /** Materials are owned by this scene; shared cached model geometry and textures are never disposed here. */
 export async function loadActor(urls: readonly string[], gender: 'm' | 'f', signal: AbortSignal): Promise<Actor> {
   const { root, rig } = await loadRig(urls, signal);
