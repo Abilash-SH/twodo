@@ -6,7 +6,7 @@ export const GESTURES = ['wave', 'clap', 'cheer', 'kiss', 'heart', 'laugh', 'dan
 export type WorldGesture = typeof GESTURES[number];
 export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture; pace?: 'run' }
 /** metres a second: walking, and running (docs/courtyard.md, "Running") */
-export const WALK_SPEED = 1.45, RUN_SPEED = 3;
+export const WALK_SPEED = 1.45, RUN_SPEED = 4.5;
 export interface WorldEnvelope { u: number; d: string }
 export const LEASE_MS = 12000;
 export const SPAWN: Point = { x: 0, z: 5.4 };
