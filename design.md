@@ -218,6 +218,9 @@ stays awake for 30 seconds after the last touch, then rests; with Reduce Motion 
 birds. `docs/explore-city.md`, "The light follows the hour".
 A **Run** toggle (a calm pill, white when on) sits just above the stick; pushing the stick past its edge also runs
 (its ring brightens). `docs/explore-city.md`, "Running".
+Sitting together is hip to hip on the bench, heads turned to each other and leaning in a little; reactions play at
+their recorded speed, the hands meet on a clap and the head turns to your partner. `docs/explore-city.md`,
+"Sitting together".
 
 **Clear sunset and two coloured houses, 2026-11-28 (fourth request).** Sunsets are clear, never hazy: a small crisp
 sun with a soft halo (only the sun blooms; the sky stays under the bloom's threshold), gold at the horizon, peach and

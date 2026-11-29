@@ -151,6 +151,21 @@ recorded for, so the feet don't slide; walking and running blend into each other
 steps). Your partner sees you run: the pose carries an optional `pace: 'run'` (`docs/courtyard.md`, "Running"); a
 phone on an older version simply shows you walking. Offline without the run file, running plays the walk, faster.
 
+## Sitting together, and reactions as they were recorded (2026-11-28, eighth request)
+
+- **Sitting together**: the two places on the plaza bench are now hip to hip (0.46 m apart), with your backs to the
+  backrest, and you can sit on the two benches by the lake too (walk up to one, then **Sit together**). Sitting is a
+  recorded sitting movement (Rocketbox, MIT: `m_sit_chair_breathe_01`, `f_sit_chair_breathe_01`, breathing, hands
+  resting on the thighs), feet on the ground; a body whose recording sat on a higher chair is lowered onto the seat,
+  so there is no gap under you. The benches' seats are at the height people sit at (0.495 m, the plaza bench was
+  lowered to match the lake ones). Sitting side by side you turn your heads to each other and lean in a little.
+  Your partner sits beside you the same way, live or resting.
+- **Wave, clap and cheer** now play at the speed they were recorded (they were squeezed into 1.3 s, two to five
+  times too fast): a wave lasts 2.7 s, a clap 2.8 s, a cheer 3.2 s, the part of each recording where it happens. Only
+  the body above the hips moves; the legs keep standing, so the feet stay where they are. They blend in and out
+  (0.45 s), the hands really meet on each clap (the hands are brought together when the recording brings them close,
+  palms touching), you turn your head to your partner if they are near, and the smile comes with it.
+
 ## Physical iPhone checklist
 
 1. Open **Home → Explore our place**: the city fills the screen, the status bar shows the sky's colour (not white),

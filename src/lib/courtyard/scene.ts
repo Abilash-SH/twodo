@@ -10,7 +10,7 @@ import { buildEnvironment, type Phase } from './environment';
 import { makeFinish, onScreen } from './post';
 import { LAMPS, peopleLight } from './people-light';
 import {
-  angleDelta, areaAt, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
+  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
@@ -145,7 +145,8 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       peopleLight.personLampColor.value[i].copy(lampWarm).multiplyScalar(found ? 7 * night * (1 - found[0] / 8) : 0);
     }
   }
-  const restingSeat = SEATS[o.slot === 0 ? 1 : 0], ownSeat = SEATS[o.slot];
+  const restingSeat = SEATS[o.slot === 0 ? 1 : 0];
+  const myHead = new T.Vector3(), theirHead = new T.Vector3();
   const peerPosition = new T.Vector3(restingSeat.x, 0, restingSeat.z);
   const fail = () => { if (gone) return; stop(); o.failure(); };
   let touchedAt = performance.now(), ambientTimer = 0;
@@ -162,7 +163,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   function report() {
     const value: SceneReport = {
-      near: nearest(), area: room, portrait, sitting, canSit: Math.hypot(position.x - PLACES.partner.x, position.z - PLACES.partner.z) < 2,
+      near: nearest(), area: room, portrait, sitting, canSit: !!benchNear(position),
       ready: !!player, partnerReady: !!partner, where: room === 'garden' ? outdoorAt(position.x, position.z) : room, tint, phase,
     }, key = JSON.stringify(value);
     if (key !== lastReport) { lastReport = key; o.report(value); }
@@ -218,12 +219,24 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     mode = sitting ? 'sit' : walking ? 'walk' : reactionLeft > 0 ? 'wave' : 'idle';
     pace = mode === 'walk' && fast ? 'run' : undefined;
+    const peerAt = livePeer || { ...restingSeat, yaw: 0, mode: 'sit' as const };
+    const peerReacting = !!livePeer && peerAt.mode !== 'walk' && peerAt.mode !== 'sit' && peerReactionLeft > 0;
+    // you turn to each other: when one of you waves, claps or cheers near the other, and when you sit side by side
+    // (then you both lean in a little, towards each other)
+    const apart = Math.hypot(position.x - peerAt.x, position.z - peerAt.z);
+    const besides = sitting && peerAt.mode === 'sit' && apart < .8;
+    if (player && partner) {
+      player.head.getWorldPosition(myHead); partner.head.getWorldPosition(theirHead);
+      player.lookAt(besides || (mode === 'wave' && apart < 6) ? theirHead : null);
+      partner.lookAt(besides || (peerReacting && apart < 6) ? myHead : null);
+      const left = (peerAt.x - position.x) * Math.cos(yaw) - (peerAt.z - position.z) * Math.sin(yaw);
+      player.lean(besides ? Math.sign(left) : 0);
+      partner.lean(besides ? -Math.sign(left) : 0);
+    }
     if (player) {
       nearPoint.set(position.x, 0, position.z); player.holder.position.lerp(nearPoint, !reduced && placementBlend > 0 ? 1 - Math.exp(-dt * 18) : 1); player.holder.rotation.y = yaw;
       player.mode(pace ? 'run' : mode, reduced, gesture); player.update(elapsed, reduced);
     }
-    const peerAt = livePeer || { ...restingSeat, yaw: 0, mode: 'sit' as const };
-    const peerReacting = !!livePeer && peerAt.mode !== 'walk' && peerAt.mode !== 'sit' && peerReactionLeft > 0;
     peerPosition.set(peerAt.x, 0, peerAt.z);
     let peerBusy = false;
     if (partner) {
@@ -343,15 +356,23 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       stand();
       path = []; movement = { x: 0, y: 0 };
       gesture = next;
-      waveUntil = performance.now() + 1300;
-      reactionLeft = reducedMotion.matches ? .1 : 1.3;
+      // the whole recorded movement, at its own speed; the last moment eases back to standing
+      waveUntil = performance.now() + GESTURE_SECONDS[next] * 1000;
+      reactionLeft = reducedMotion.matches ? .1 : GESTURE_SECONDS[next] - .35;
       touched();
       wake();
     },
-    sit() { if (!player) return; cancelReaction(); if (sitting) stand(); else if (Math.hypot(position.x - PLACES.partner.x, position.z - PLACES.partner.z) < 2) { standAt = { ...position }; position = { ...ownSeat }; yaw = 0; sitting = true; path = []; placementBlend = .35; updatePortraitTarget = true; } settling = .5; touched(); report(); wake(); },
+    sit() {
+      if (!player) return;
+      cancelReaction();
+      const bench = sitting ? null : benchNear(position);
+      if (sitting) stand();
+      else if (bench) { standAt = { ...position }; position = { ...bench.seats[o.slot] }; yaw = bench.yaw; sitting = true; path = []; placementBlend = .35; updatePortraitTarget = true; }
+      settling = .5; touched(); report(); wake();
+    },
     peer(p) {
       const newGesture = p?.mode === 'wave' && (livePeer?.mode !== 'wave' || p.gesture !== livePeer.gesture || p.session !== livePeer.session);
-      if (newGesture) { peerGesture = p.gesture || 'wave'; peerReactionLeft = reducedMotion.matches ? .1 : 1.3; }
+      if (newGesture) { peerGesture = p.gesture || 'wave'; peerReactionLeft = reducedMotion.matches ? .1 : GESTURE_SECONDS[peerGesture] - .35; }
       else if (!p || p.mode === 'walk' || p.mode === 'sit') peerReactionLeft = 0;
       const changed = !!p !== !!livePeer || (p && livePeer && (p.x !== livePeer.x || p.z !== livePeer.z || p.yaw !== livePeer.yaw || p.mode !== livePeer.mode));
       livePeer = p;

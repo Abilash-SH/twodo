@@ -182,7 +182,7 @@ async function faces() {
   const { loadActor } = load('src/lib/courtyard/actor.ts', {
     three, 'three/examples/jsm/utils/SkeletonUtils.js': skeleton,
     '../config': { asset: path => path },
-    '../mocap': mocap, '../people3d': { model: loadModel, prepare: root => root }, './people-light': peopleLight,
+    '../mocap': mocap, '../people3d': { model: loadModel, prepare: root => root }, './people-light': peopleLight, './state': state,
   }, {
     document: { createElement: () => canvas },
     fetch: async path => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(`public/${path}`, 'utf8')) }),
@@ -194,6 +194,23 @@ async function faces() {
     const actor = await loadActor(['bad-import.glb', refined, original], gender, signal);
     const face = actor.holder.getObjectByName('TwodoFace');
     actor.mode('run', false); actor.update(.2, false); actor.mode('idle', false); // a run cycle plays (and blends back)
+    {
+      // sitting is a recorded sitting pose: the pelvis rests on a seat at the benches' height (0.495 m), the feet on the
+      // ground; on a clap the hands really meet (palms touching)
+      const bone = re => { let found = null; actor.holder.traverse(o => { if (!found && o.isBone && re.test(o.name)) found = o; }); return found; };
+      const hips = bone(/Pelvis$/), feet = [bone(/L_?Foot$/), bone(/R_?Foot$/)], hands = [bone(/L_?Hand$/), bone(/R_?Hand$/)];
+      const at = o => { actor.holder.updateMatrixWorld(true); return o.getWorldPosition(new three.Vector3()); };
+      actor.mode('sit', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
+      const pelvis = at(hips).y, soles = Math.min(...feet.map(f => at(f).y));
+      assert(pelvis > .55 && pelvis < .62, `${id} sits on the seat: pelvis at ${pelvis}`);
+      assert(soles < .14, `${id} has their feet on the ground: ${soles}`);
+      actor.mode('idle', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
+      actor.mode('wave', false, 'clap');
+      let closest = 9;
+      for (let t = 0; t < 2.4; t += .025) { actor.update(.025, false); closest = Math.min(closest, at(hands[0]).distanceTo(at(hands[1]))); }
+      assert(closest < .09, `${id}'s hands meet on a clap: ${closest}`);
+      actor.mode('idle', false); for (let i = 0; i < 20; i++) actor.update(.05, false);
+    }
     assert(face?.isSkinnedMesh, 'the new face uses the humanoid skin');
     assert(face.skeleton.bones.includes(actor.head), 'both the face and camera use the same head bone');
     for (const attr of Object.values(face.geometry.attributes)) {
@@ -205,11 +222,12 @@ async function faces() {
     }
     const peaks = [];
     for (const gesture of state.GESTURES) {
+      // gestures play at the recording's own speed: the smile peaks a fifth of the way in, after the fade-in
       actor.mode('wave', false, gesture);
-      actor.update(.34, false);
+      for (let i = 0; i < 4; i++) actor.update(.05 + .22 * state.GESTURE_SECONDS[gesture] / 4, false);
       peaks.push([...face.morphTargetInfluences]);
       actor.mode('idle', false);
-      actor.update(.3, false);
+      actor.update(.5, false);
       assert(face.morphTargetInfluences.every(weight => Math.abs(weight) < .001), 'reaction settles to neutral');
     }
     assert(peaks[0][0] > .3 && peaks[1][0] > peaks[0][0] && peaks[2][1] > .5, 'wave, clap and cheer use distinct faces');
@@ -242,6 +260,6 @@ async function faces() {
     assert(!fallback.holder.getObjectByName('TwodoFace'), 'an unavailable prototype falls back to the selected rig');
     fallback.destroy();
   }
-  console.log('PASS: facial skin weights, all four faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
+console.log('PASS: facial skin weights, all four faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
 }
 main().then(faces).catch(error => { console.error(error); process.exitCode = 1; });

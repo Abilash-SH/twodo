@@ -3,6 +3,8 @@ export interface Point { x: number; z: number }
 export type PoseMode = 'idle' | 'walk' | 'sit' | 'wave';
 export const GESTURES = ['wave', 'clap', 'cheer'] as const;
 export type WorldGesture = typeof GESTURES[number];
+/** how long each reaction lasts, played at the recording's own speed (both phones use the same) */
+export const GESTURE_SECONDS: Record<WorldGesture, number> = { wave: 2.7, clap: 2.8, cheer: 3.2 };
 export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture; pace?: 'run' }
 /** metres a second: walking, and running (docs/courtyard.md, "Running") */
 export const WALK_SPEED = 1.45, RUN_SPEED = 3;
@@ -10,7 +12,8 @@ export interface WorldEnvelope { u: number; d: string }
 export const LEASE_MS = 12000;
 export const SPAWN: Point = { x: 0, z: 5.4 };
 export const BENCH: Point = { x: 4.2, z: 2.6 };
-export const SEATS = [{ x: 3.65, z: 2.6 }, { x: 4.75, z: 2.6 }];
+/** the plaza bench's two places, hip to hip (0.46 m apart) with your backs to the backrest: [slot 0, slot 1] */
+export const SEATS = [{ x: 3.97, z: 2.47 }, { x: 4.43, z: 2.47 }];
 export const FOUNTAIN = { x: .2, z: -.6, rx: 2.05, rz: 1.6 };
 export const MOMENTS_KIOSK = { x: 7.85, z: -2 };
 export const TASK_TERMINAL = { x: -7.5, z: 5.3 };
@@ -59,6 +62,18 @@ export const REGIONS = [
 export const LAKE_EDGE = -19.65, SOUTH_KERB = 13.55, EAST_KERB = 12.45;
 /** benches looking over the lake; lamp posts are thin and kept apart like plaza fixtures (no trees for now) */
 export const LAKE_BENCHES: Point[] = [{ x: -18.75, z: -1.4 }, { x: -18.75, z: 7 }];
+/** every bench you can sit on, its two places (as SEATS) and which way you face when sitting: the plaza bench faces
+ *  the plaza (+z), the lake benches face the water (−x) */
+export const BENCH_SEATS: { at: Point; seats: readonly [Point, Point]; yaw: number }[] = [
+  { at: BENCH, seats: [SEATS[0], SEATS[1]], yaw: 0 },
+  ...LAKE_BENCHES.map(b => ({ at: b, seats: [{ x: b.x + .1, z: b.z - .23 }, { x: b.x + .1, z: b.z + .23 }] as const, yaw: -Math.PI / 2 })),
+];
+/** the bench you can sit on from here (within 2.2 m of its middle), if any */
+export function benchNear(p: Point): typeof BENCH_SEATS[number] | null {
+  let best: typeof BENCH_SEATS[number] | null = null, distance = 2.2;
+  for (const bench of BENCH_SEATS) { const d = Math.hypot(p.x - bench.at.x, p.z - bench.at.z); if (d < distance) { best = bench; distance = d; } }
+  return best;
+}
 export const STREET_LAMPS: Point[] = [
   { x: -14.4, z: -6.2 }, { x: -14.4, z: -.6 }, { x: -14.4, z: 5 }, { x: -14.4, z: 10.6 },
   { x: -10.4, z: 12.9 }, { x: -2.5, z: 12.9 }, { x: 4.5, z: 12.9 }, { x: 11.9, z: 12.9 }, { x: 11.9, z: -1.8 },
@@ -179,7 +194,7 @@ export function cleanPose(raw: unknown): WorldPose | null {
     || ![q.x, q.z, q.yaw, q.t].every(n => typeof n === 'number' && Number.isFinite(n))) return null;
   const { x, z, yaw, t } = q as unknown as WorldPose;
   if (Math.abs(yaw) > Math.PI || t < 1 || t > 8.64e15) return null;
-  if (q.mode === 'sit' ? !SEATS.some(p => Math.hypot(p.x - x, p.z - z) < .08) : !walkable(x, z)) return null;
+  if (q.mode === 'sit' ? !BENCH_SEATS.some(b => b.seats.some(p => Math.hypot(p.x - x, p.z - z) < .08)) : !walkable(x, z)) return null;
   const gesture = q.mode === 'wave' && GESTURES.find(value => value === q.gesture);
   const running = q.mode === 'walk' && q.pace === 'run';
   return { v: 1, session: q.session, seq: q.seq as number, t, x, z, yaw, mode: q.mode as PoseMode, ...(gesture ? { gesture } : {}), ...(running ? { pace: 'run' as const } : {}) };

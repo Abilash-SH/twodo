@@ -478,9 +478,10 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   ground(7.1, 8.1, FOUNTAIN.x, .001, FOUNTAIN.z + 1.5, coolPool);
 
   // ---------- plaza furniture, lamps and kiosks (positions unchanged) ----------
-  for (const x of [BENCH.x - 1.03, BENCH.x + 1.03]) box(x, .23, BENCH.z, .12, .45, .62, steel);
-  box(BENCH.x, .5, BENCH.z, 2.63, .12, .66, wood);
-  box(BENCH.x, .8, BENCH.z - .3, 2.62, .46, .085, wood);
+  // the seat at the height people sit at (as the lake benches): their feet rest on the ground, the backrest behind them
+  for (const x of [BENCH.x - 1.03, BENCH.x + 1.03]) box(x, .2, BENCH.z, .12, .4, .62, steel);
+  box(BENCH.x, .435, BENCH.z - .02, 2.63, .12, .56, wood);
+  box(BENCH.x, .74, BENCH.z - .3, 2.62, .46, .085, wood);
   for (const { x, z } of PLAZA_FIXTURES) {
     lampSpots.push(new T.Vector3(x, 2.29, z));
     box(x, .34, z, .53, .68, .55, frame);

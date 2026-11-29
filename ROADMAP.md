@@ -255,6 +255,10 @@ and data checks, and a short iPhone checklist.
 - **Running in Explore (this PR):** a Run toggle above the stick (and past the stick's edge, or Shift) runs at 3 m/s
   with a real run cycle; your partner sees the run (an optional `pace` in the encrypted pose, documented in
   `docs/courtyard.md`; older phones show a walk). `docs/explore-city.md`, "Running".
+- **Sitting together and natural reactions (this PR, after #56–#58):** hip to hip on the plaza bench and on the lake
+  benches, a recorded sitting pose with the feet on the ground, heads turned and leaning in; waves, claps and cheers at
+  their recorded speed with the legs still, hands meeting on claps and heads turning to each other. Seat places in the
+  presence data documented in `docs/courtyard.md`. `docs/explore-city.md`, "Sitting together".
 - **Neon city (draft PR #47):** the user chose a cyber-city setting. A tower skyline, elevated train, fountain, loft and
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.
