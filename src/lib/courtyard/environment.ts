@@ -11,8 +11,8 @@ import { cityArt, paintBillboard, paintBoardwalk, paintFacadeDay, paintPavers, p
 import { mixHex, type Daylight } from './daylight';
 import { buildSky, skyReflections } from './sky';
 import {
-  BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, ROOMS, SOUTH_KERB,
-  STREET_LAMPS, TASK_TERMINAL, walls, type RoomName, type Solid,
+  BENCH, BUILDINGS, EAST_KERB, FOUNTAIN, FURNITURE, LAKE_BENCHES, LAKE_EDGE, MOMENTS_PILLARS, PLAZA_FIXTURES, RAIL_PIERS, ROOMS, SOUTH_KERB,
+  STREET_LAMPS, TASK_TERMINAL, WATERFRONT, WEST_BUILDINGS, walls, type RoomName, type Solid,
 } from './state';
 
 /** What the rest of the frame needs from the hour: exposure, how much glow blooms, and the sky at the top of the
@@ -89,7 +89,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   const lamps: T.PointLight[] = [];
   for (const [role, x, y, z, reach] of [
     ['lamp', FOUNTAIN.x, 2.4, FOUNTAIN.z + 1.6, 9], ['amber', .1, 2.3, -9.2, 8], ['lamp', 7.7, 2.4, -1.2, 7],
-    ['lamp', -14.4, 3.6, 2.2, 10],
+    ['lamp', -82, 3.6, 0, 10],
   ] as const) {
     const point = new T.PointLight(color(role), 0, reach, 2);
     point.position.set(x, y, z);
@@ -105,11 +105,13 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     rect(w, d, x, y, z, surface).rotation.x = -Math.PI / 2;
   }
   /** a lit sign; `sharp` paints it at twice the resolution, `backing` is the board's frame */
-  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D, sharp = 1, backing = frame, hue = ink(role)) {
+  function sign(title: string, subtitle: string, role: string, x: number, y: number, z: number, w: number, parent?: T.Object3D, sharp = 1, backing = frame, hue = ink(role), facing: 1 | -1 = 1) {
     const surface = glow(role, .8, 1.1, new T.Color(1, 1, 1));
     surface.map = texture(512 * sharp, 152 * sharp, ctx => { ctx.scale(sharp, sharp); paintSign(ctx, title, subtitle, hue); });
-    box(x, y, z - .065, w + .08, w * .297 + .08, .11, backing, parent);
-    return rect(w, w * .297, x, y, z, surface, parent);
+    box(x, y, z - .065 * facing, w + .08, w * .297 + .08, .11, backing, parent);
+    const board = rect(w, w * .297, x, y, z, surface, parent);
+    if (facing < 0) board.rotation.y = Math.PI;
+    return board;
   }
 
   // ---------- the ground: plaza, boardwalk, walks, streets and the lake ----------
@@ -125,20 +127,24 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     return surface;
   }
   const warmPool = spill('lamp', .4), coolPool = spill('cyan', .16);
-  ground(220, 400, LAKE_EDGE + 110, -.08, 0, asphalt);
+  // the streets' asphalt everywhere on land, open where the inlet runs
+  const { inlet } = WATERFRONT;
+  const landW = 140 - LAKE_EDGE;
+  ground(landW, 210 + inlet.north, LAKE_EDGE + landW / 2, -.08, (inlet.north - 210) / 2, asphalt);
+  ground(landW, 210 - inlet.south, LAKE_EDGE + landW / 2, -.08, (inlet.south + 210) / 2, asphalt);
+  ground(140 - inlet.start, inlet.south - inlet.north, (140 + inlet.start) / 2, -.08, (inlet.north + inlet.south) / 2, asphalt);
   ground(240, 1400, LAKE_EDGE - 120.2, -.55, 0, water);
-  ground(860, 1400, -690, -.3, 0, shore); // the far shore, from 260 m out, under the skyline across the water
-  box(LAKE_EDGE - .1, -.32, 10, .3, .52, 120, concrete);
+  ground(860, 1400, -760, -.3, 0, shore); // the far shore, from 330 m out, under the skyline across the water
+  box(LAKE_EDGE - .1, -.32, (inlet.north - 200) / 2, .3, .52, 200 + inlet.north, concrete);
+  box(LAKE_EDGE - .1, -.32, (inlet.south + 200) / 2, .3, .52, 200 - inlet.south, concrete);
   ground(19.1, 17.1, 0, -.02, -.16, pavement);
-  const deckW = -9.45 - LAKE_EDGE;
-  ground(deckW, 22.4, LAKE_EDGE + deckW / 2, -.03, 2.6, boardwalk);
   ground(EAST_KERB + 9.45, SOUTH_KERB - 8.39, (EAST_KERB - 9.45) / 2, -.028, (SOUTH_KERB + 8.39) / 2, sidewalk);
   ground(EAST_KERB - 9.45, 17, (EAST_KERB + 9.45) / 2, -.028, -.1, sidewalk);
-  box((LAKE_EDGE + EAST_KERB) / 2 + .2, .02, SOUTH_KERB + .12, EAST_KERB - LAKE_EDGE + .5, .16, .26, concrete);
+  box((WATERFRONT.railway[2] + EAST_KERB) / 2 + .2, .02, SOUTH_KERB + .12, EAST_KERB - WATERFRONT.railway[2] + .5, .16, .26, concrete);
   box(EAST_KERB + .12, .02, 2.6, .26, .16, 22.6, concrete);
   // the far pavements, across each street
-  ground(62, 1.6, 12, -.03, 18.6, sidewalk);
-  box(12, .02, 17.75, 62, .16, .2, concrete);
+  ground(54.5, 1.6, 15.75, -.03, 18.6, sidewalk);
+  box(15.75, .02, 17.75, 54.5, .16, .2, concrete);
   ground(1.2, 46, 16.1, -.03, -4, sidewalk);
   box(15.45, .02, -4, .2, .16, 46, concrete);
   for (const x of [-9.45, 9.45]) box(x, .005, 0, .24, .05, 16.8, concrete); // flush edging where the plaza meets the walks
@@ -146,7 +152,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   for (const x of [-7, 7]) box(x, .16, -8.35, 4.4, .36, .32, concrete);
   // road markings: dashed centre lines, and a zebra crossing on each street
   for (let z = -24; z < 13; z += 3) if (Math.abs(z + 2) > 2.4) box(14.6 - .05, -.07, z, .14, .01, 1.6, paint);
-  for (let x = -18; x < 12.5; x += 3) if (Math.abs(x) > 2.4) box(x, -.07, 15.7, 1.6, .01, .14, paint);
+  for (let x = -9; x < 12.5; x += 3) if (Math.abs(x) > 2.4) box(x, -.07, 15.7, 1.6, .01, .14, paint);
   for (let z = 14.1; z < 17.5; z += .55) box(0, -.069, z, 2.6, .012, .28, paint);
   for (let x = 12.9; x < 15.3; x += .55) box(x, -.069, -2, .28, .012, 2.6, paint);
 
@@ -197,25 +203,26 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     } else roof(x, z, w, d, h, index);
   }
   BUILDINGS.forEach((b, i) => tower(b, i));
-  for (let i = 0; i < 11; i++) tower({ x: -17 + i * 4.4 + random(), z: -24 - 4 * random(), w: 3.2 + 1.2 * random(), d: 4.2, h: 9 + 13 * random() }, i + 3);
+  WEST_BUILDINGS.forEach((b, i) => tower(b, i + 5));
+  for (let i = 0; i < 9; i++) tower({ x: -6 + i * 4.4 + random(), z: -24 - 4 * random(), w: 3.2 + 1.2 * random(), d: 4.2, h: 9 + 13 * random() }, i + 3);
   // The skyline all round but the lake, and another across the water: hazy at noon, silhouettes at sunset.
   const far = seededNoise(5150);
   for (let i = 0; i < 46; i++) {
     const a = i / 46 * Math.PI * 2 + far() * .06, r = 46 + far() * 18, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const w = 4 + far() * 5, d = 4 + far() * 5, h = 10 + far() * 22;
-    if (x - w / 2 < LAKE_EDGE + 3) continue;
+    if (x - w / 2 < -8) continue; // the blocks by the water are WEST_BUILDINGS
     body(x, z, w, d, 0, h, i);
     box(x, h + .2, z, w + .1, .4, d + .1, concrete);
   }
   // across the lake, about 300 m away: low and hazy by day, a line of lit windows at night. Low-rise to the
   // south-west, where the sun goes down over the water through the winter: its disc stays in view as it sets.
   for (let i = 0; i < 34; i++) {
-    const x = -275 - far() * 70, z = -190 + i * 11.5 + far() * 6, w = 9 + far() * 14, d = 9 + far() * 12, tall = 14 + Math.pow(far(), 2) * 62;
+    const x = -345 - far() * 70, z = -190 + i * 11.5 + far() * 6, w = 9 + far() * 14, d = 9 + far() * 12, tall = 14 + Math.pow(far(), 2) * 62;
     body(x, z, w, d, -.5, z > 55 ? 7 + (tall - 14) * .12 : tall, i);
   }
-  // a row of shops under the train, between the plaza and the towers
-  box(0, 1.6, -12.75, 21, 3.2, 2.1, podium);
-  box(0, 3.27, -12.75, 21.3, .14, 2.3, frame);
+  // a row of shops behind the houses, between the plaza and the towers
+  box(1, 1.6, -12.75, 19, 3.2, 2.1, podium);
+  box(1, 3.27, -12.75, 19.3, .14, 2.3, frame);
   // billboards: printed by day, lit from inside at night
   const billboards: T.MeshStandardMaterial[] = [];
   function billboard(title: string, subtitle: string, from: string, to: string, x: number, y: number, z: number, w: number, facing: 'south' | 'west') {
@@ -232,8 +239,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   sign('NIGHT MARKET', 'LATE COUNTER', 'amber', -4.6, 4.45, -11.65, 2.7);
   sign('SIGNAL', 'CITY LINK', 'pink', 4.85, 8.6, -12.35, 2.95);
 
-  // ---------- the night kitchen and shopfronts under the train ----------
-  for (const x of [-8, -4.3, 0, 4.5, 8.5]) {
+  // ---------- the night kitchen and shopfronts behind the houses ----------
+  for (const x of [-7.4, -4.3, 0, 4.5, 8.5]) {
     box(x, 1.55, -11.6, 1.75, 2.04, .12, shopfront);
     for (const edge of [-.56, 0, .56]) box(x + edge, 1.55, -11.5, .05, 2.05, .06, frame);
     box(x, 1.27, -11.49, 1.74, .058, .07, frame);
@@ -252,29 +259,35 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   box(.1, 2.087, -9.75, 3.69, .029, .036, neonAmber);
   ground(5.2, 5.25, .1, -.015, -9.75, warmPool);
 
-  // ---------- the elevated train ----------
-  const railZ = -9.35;
-  box(0, 4.34, railZ, 65, .44, 1.92, concrete);
-  box(0, 4.61, railZ, 65, .16, .95, frame);
-  box(0, 4.48, railZ + .98, 65, .066, .045, neonCyan);
-  for (const x of [-24, -16, -8, 3.1, 10.8, 18.6, 26]) {
-    box(x, 2, railZ, .55, 4.1, .65, concrete);
-    box(x, 3.92, railZ, 1.25, .42, 1.47, concrete);
+  // ---------- the elevated railway: one viaduct north to south over the street beside the plaza ----------
+  // 6.2 m clear under its beams; a pier every 18 m in the middle of the street, and a pair at the edges of each
+  // street that passes under it. It carries on out of sight both ways, so the train always has somewhere to go.
+  const railX = WATERFRONT.rail, deckY = 6.2, railLength = 640;
+  box(railX, deckY + .45, 0, 4.6, .9, railLength, concrete);
+  box(railX, deckY + .96, 0, 2.6, .12, railLength, frame);
+  for (const side of [-1, 1]) {
+    box(railX + side * 2.22, deckY + 1.35, 0, .16, .9, railLength, concrete); // parapets
+    box(railX + side * 2.31, deckY + .56, 0, .045, .066, railLength, neonCyan);
+    for (const rail of [-.72, .72]) box(railX + side * .9 + rail * .1, deckY + 1.08, 0, .07, .12, railLength, steel);
   }
-  for (let x = -29; x < 30; x += 1.5) box(x, 4.66, railZ + .9, .035, .29, .037, steel);
+  for (const { z } of RAIL_PIERS) {
+    box(railX, deckY / 2, z, 1.2, deckY, 1.2, concrete);
+    box(railX, deckY - .25, z, 4.4, .5, 1.6, concrete);
+  }
   const train = new T.Group();
-  train.position.set(-1.55, 5.11, railZ);
+  train.position.set(railX + .9, deckY + 1.55, -40);
   scene.add(train);
   const carShell = solid('train', { metalness: .55, roughness: .32 }), stripe = solid('stripe', { roughness: .5 });
-  for (const x of [-2.14, 2.14]) {
-    mesh(new RoundedBoxGeometry(4.15, .8, 1.12, 2, .22), carShell, x, 0, 0, train);
-    box(x, -.24, .562, 3.84, .06, .028, stripe, train);
-    for (let i = 0; i < 5; i++) box(x + (i - 2) * .65, .07, .566, .56, .26, .034, i === 2 ? screen : trainWindow, train);
-    box(x, 0, .588, .035, .51, .04, frame, train);
+  for (const z of [-4.3, 0, 4.3]) {
+    const car = new T.Group(); car.position.z = z; car.rotation.y = Math.PI / 2; train.add(car);
+    mesh(new RoundedBoxGeometry(4.15, .8, 1.12, 2, .22), carShell, 0, 0, 0, car);
+    for (const side of [-1, 1]) {
+      box(0, -.24, side * .562, 3.84, .06, .028, stripe, car);
+      for (let i = 0; i < 5; i++) box((i - 2) * .65, .07, side * .566, .56, .26, .034, i === 2 ? screen : trainWindow, car);
+    }
   }
-  box(0, -.25, 0, .23, .24, .66, frame, train);
-  box(-4.01, -.13, .46, .15, .09, .135, beacon, train);
-  box(4.01, -.13, .46, .15, .09, .135, screen, train);
+  box(0, -.13, -6.46, .15, .09, .135, beacon, train);
+  box(0, -.13, 6.46, .15, .09, .135, screen, train);
 
   /** the lamps that light people standing near them after dark (people-light.ts), with a light in each room's ceiling */
   const lampSpots: T.Vector3[] = Object.values(ROOMS).map(r => new T.Vector3((r.minX + r.maxX) / 2, 2.6, (r.back + r.front) / 2));
@@ -498,34 +511,88 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
   const photoMaterials = [0, 1].map(() => solid('glass', { emissive: color('glass'), emissiveIntensity: .3 }));
   const PERSON_HUE = /^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$/i;
   MOMENTS_PILLARS.forEach((p, i) => {
+    const s: 1 | -1 = p.z < 0 ? 1 : -1; // each faces the other, across the gate
     const raw = pillars?.colours[i] || '', hue = PERSON_HUE.test(raw) ? raw : ink(i ? 'cyan' : 'pink');
     const name = (pillars?.names[i] || (i ? 'B' : 'A')).slice(0, 18).toUpperCase();
     const body = solid('white', { color: new T.Color(hue), roughness: .42, metalness: .08 });
     const strip = glow('white', .35, 1.1, new T.Color(hue));
     box(p.x, .06, p.z, .8, .12, .52, steel); // its foot
     box(p.x, 1.21, p.z, .64, 2.3, .28, body); // the pillar, in your colour
-    box(p.x, 1.42, p.z + .145, .56, .74, .02, frame); // the photo's frame
-    box(p.x, 1.42, p.z + .158, .5, .66, .012, photoMaterials[pillars && i === pillars.slot ? 0 : pillars ? 1 : i]);
-    box(p.x, .74, p.z + .148, .5, .028, .02, strip); // a light in your colour under the photo
-    sign(name, 'MOMENTS', 'white', p.x, 2.13, p.z + .2, .6, undefined, 2, frame, hue);
-    ground(2.2, 2.4, p.x, .006, p.z + .7, warmPool);
+    box(p.x, 1.42, p.z + s * .145, .56, .74, .02, frame); // the photo's frame
+    box(p.x, 1.42, p.z + s * .158, .5, .66, .012, photoMaterials[pillars && i === pillars.slot ? 0 : pillars ? 1 : i]);
+    box(p.x, .74, p.z + s * .148, .5, .028, .02, strip); // a light in your colour under the photo
+    sign(name, 'MOMENTS', 'white', p.x, 2.13, p.z + s * .2, .6, undefined, 2, frame, hue, s);
+    ground(2.2, 2.4, p.x, .006, p.z + s * .7, warmPool);
   });
   box(TASK_TERMINAL.x, .91, TASK_TERMINAL.z, .67, .54, .51, frame);
   sign('TODAY', 'TASK PATCH', 'cyan', TASK_TERMINAL.x, 1.07, TASK_TERMINAL.z + .27, .61);
 
-  // ---------- the lakeside: railing, benches and street lamps (no trees for now) ----------
-  for (let z = -8.4; z <= 13.6; z += 1.6) box(LAKE_EDGE + .05, .55, z, .07, 1.1, .07, steel);
-  box(LAKE_EDGE + .05, 1.12, 2.6, .12, .07, 22.1, wood);
-  box(LAKE_EDGE + .05, .55, 2.6, .025, .95, 22, railGlass);
+  // ---------- the waterfront: promenade, shore road, the street to the water, the railway street, the inlet ----------
+  const W = WATERFRONT, grass = solid('leaf', { roughness: 1 }), stone = solid('concrete', { roughness: .95 });
+  const deck = (x0: number, x1: number, z0: number, z1: number, surface = boardwalk, y = -.03) => {
+    const g = new T.PlaneGeometry(x1 - x0, z1 - z0), uv = g.getAttribute('uv') as T.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / 3.4, uv.getY(i) * (z1 - z0) / 2.8);
+    mesh(g, surface, (x0 + x1) / 2, y, (z0 + z1) / 2).rotation.x = -Math.PI / 2;
+  };
+  const pave = (x0: number, x1: number, z0: number, z1: number) => ground(x1 - x0, z1 - z0, (x0 + x1) / 2, -.03, (z0 + z1) / 2, sidewalk);
+  const kerbX = (x: number, z0: number, z1: number) => box(x, .02, (z0 + z1) / 2, .22, .16, z1 - z0, concrete);
+  const kerbZ = (z: number, x0: number, x1: number) => box((x0 + x1) / 2, .02, z, x1 - x0, .16, .22, concrete);
+  const reach = 200;
+  // the promenade: a boardwalk on the water's edge (a footbridge over the inlet's mouth), the railing all along
+  deck(LAKE_EDGE, W.promenade, -reach, inlet.north);
+  deck(LAKE_EDGE, W.promenade, inlet.north, inlet.south, boardwalk, .02);
+  deck(LAKE_EDGE, W.promenade, inlet.south, reach);
+  for (let z = -reach; z <= reach; z += 1.6) box(LAKE_EDGE + .05, .55, z, .07, 1.1, .07, steel);
+  box(LAKE_EDGE + .05, 1.12, 0, .12, .07, reach * 2, wood);
+  box(LAKE_EDGE + .05, .55, 0, .025, .95, reach * 2, railGlass);
   for (const { x, z } of LAKE_BENCHES) {
     for (const end of [-.7, .7]) box(x, .22, z + end, .5, .44, .08, steel);
     box(x, .46, z, .55, .07, 1.8, wood);
-    box(x + .26, .72, z, .07, .45, 1.8, wood); // the back is to the plaza: you sit looking over the lake
+    box(x + .26, .72, z, .07, .45, 1.8, wood); // the back is to the city: you sit looking over the lake
   }
-  for (const { x, z } of STREET_LAMPS) {
+  // a planted strip between the promenade and the shore road, open where the street and the bank path cross it
+  for (const [z0, z1] of [[-reach, -4.5], [4.5, W.bank[0]], [inlet.south, reach]]) {
+    ground(W.road[0] - W.promenade, z1 - z0, (W.promenade + W.road[0]) / 2, .1, (z0 + z1) / 2, grass);
+    kerbX(W.promenade + .1, z0, z1); kerbX(W.road[0] - .1, z0, z1);
+  }
+  pave(W.promenade, W.road[0], -4.5, 4.5); pave(W.promenade, W.road[0], W.bank[0], inlet.north);
+  // the pavement on the city side of the shore road, and the kerb between them
+  for (const [z0, z1] of [[-reach, -W.street], [W.street, inlet.north], [inlet.south, reach]]) { pave(W.road[1], W.pavement, z0, z1); kerbX(W.road[1] + .1, z0, z1); }
+  // the road over the inlet: one bridge deck from the promenade to the pavement
+  ground(W.pavement - W.promenade, inlet.south - inlet.north, (W.promenade + W.pavement) / 2, .02, (inlet.north + inlet.south) / 2, asphalt);
+  for (const z of [inlet.north, inlet.south]) box((W.promenade + W.pavement) / 2, -.35, z, W.pavement - W.promenade, .7, .3, concrete);
+  // the shore road: a dashed centre line, and zebra crossings at the street and at the bank path
+  const roadMid = (W.road[0] + W.road[1]) / 2;
+  for (let z = -reach; z < reach; z += 3) if (Math.abs(z) > 5 && Math.abs(z - 32.4) > 3) box(roadMid, -.07, z, .14, .01, 1.6, paint);
+  for (const zc of [0, 32.4]) for (let x = W.road[0] + .3; x < W.road[1] - .2; x += .55) box(x, -.069, zc, .28, .012, 2.6, paint);
+  // the street to the water: pavements both sides, from the shore road to the railway street
+  for (const side of [-1, 1]) { pave(W.pavement, W.railway[0], side * W.street, side * 4.5); kerbZ(side * W.street, W.pavement, W.railway[0]); }
+  // the railway street: pavements both sides (open where the street to the water and the south street meet it)
+  for (const [z0, z1] of [[-reach, -4.5], [4.5, reach]]) { pave(W.railway[0], W.railway[1], z0, z1); kerbX(W.railway[1] - .1, z0, z1); }
+  for (const [z0, z1] of [[-reach, -W.street], [W.street, SOUTH_KERB], [17.75, reach]]) { pave(W.railway[2], -9.45, z0, z1); kerbX(W.railway[2] + .1, z0, z1); }
+  // the bank path beside the inlet, with a railing on the water side
+  pave(W.road[1], W.railway[0], W.bank[0], inlet.north);
+  for (let x = W.road[1]; x <= inlet.start; x += 1.6) box(x, .55, inlet.north - .05, .07, 1.1, .07, steel);
+  box((W.road[1] + inlet.start) / 2, 1.12, inlet.north - .05, inlet.start - W.road[1], .07, .12, wood);
+  box((W.road[1] + inlet.start) / 2, .55, inlet.north - .05, inlet.start - W.road[1], .95, .025, railGlass);
+  // the inlet: stone walls, a floor, running water from an outfall in the city, into the lake under the two bridges
+  const inletFloorY = -1.3, length = inlet.start - LAKE_EDGE;
+  for (const z of [inlet.north, inlet.south]) box((LAKE_EDGE + inlet.start) / 2, (inletFloorY - .05) / 2, z, length, -inletFloorY + .05, .4, stone);
+  box((LAKE_EDGE + inlet.start) / 2, inletFloorY, (inlet.north + inlet.south) / 2, length, .1, inlet.south - inlet.north, stone);
+  box(inlet.start + .2, (inletFloorY + .3) / 2, (inlet.north + inlet.south) / 2, .4, -inletFloorY + .3, inlet.south - inlet.north + .4, stone);
+  box(inlet.start, -.55, (inlet.north + inlet.south) / 2, .06, .7, 2.6, frame); // the outfall's dark mouth
+  for (let i = 0; i < 3; i++) box(inlet.start - .5 - i * .7, -1.05 + i * -.07, (inlet.north + inlet.south) / 2, .7, .4 - i * .1, inlet.south - inlet.north - .4, stone);
+  const channel = new T.PlaneGeometry(length, inlet.south - inlet.north), cuv = channel.getAttribute('uv') as T.BufferAttribute;
+  for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cuv.getX(i) * length / 240, cuv.getY(i) * (inlet.south - inlet.north) / 1400);
+  mesh(channel, water, (LAKE_EDGE + inlet.start) / 2, -.52, (inlet.north + inlet.south) / 2).rotation.x = -Math.PI / 2;
+  // the south side of the inlet: a pavement and a low wall
+  pave(W.pavement, inlet.start, inlet.south, inlet.south + 2.5);
+  box((W.pavement + inlet.start) / 2, .4, inlet.south + .05, inlet.start - W.pavement, .8, .3, stone);
+  const LEANS: Record<string, [number, number][]> = { 'x-': [[-.38, 0]], 'x+': [[.38, 0]], 'z-': [[0, -.38]], 'z+': [[0, .38]], x: [[-.38, 0], [.38, 0]] };
+  for (const { x, z, lean } of STREET_LAMPS) {
     box(x, 2, z, .1, 4, .1, frame);
-    // the heads lean out over the walk: both ways in the middle of the promenade, inwards along the streets
-    const heads: [number, number][] = z > 12 ? [[0, -.38]] : x > 11 ? [[-.38, 0]] : [[-.38, 0], [.38, 0]];
+    // the heads lean out over the walk
+    const heads = LEANS[lean];
     for (const [dx, dz] of heads) {
       box(x + dx / 2, 4, z + dz / 2, dx ? .8 : .1, .07, dz ? .8 : .1, frame);
       box(x + dx, 3.94, z + dz, .32, .05, .22, lamp);
@@ -594,9 +661,19 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     lamps: lampSpots as readonly T.Vector3[],
     /** keep the sky centred on the camera */
     follow(eye: T.Vector3) { sky.centre(eye); },
+    /** keep the sun's shadows around you: their map covers 54 m, so it moves (and is drawn again) when you have walked
+     *  15 m from its middle, in 8 m steps */
+    focus(x: number, z: number) {
+      const t = key.target.position;
+      if (Math.hypot(x - t.x, z - t.z) < 15) return;
+      t.set(Math.round(x / 8) * 8, 0, Math.round(z / 8) * 8);
+      key.position.copy(t).addScaledVector(keyDir.lengthSq() ? keyDir : key.position.clone().sub(t).normalize(), 70);
+      key.target.updateMatrixWorld();
+      if (renderer) renderer.shadowMap.needsUpdate = true;
+    },
     advance(seconds: number) {
-      train.position.x += seconds * 3.4;
-      if (train.position.x > 34) train.position.x -= 68;
+      train.position.z += seconds * 3.4;
+      if (train.position.z > 160) train.position.z -= 320;
       sky.drift(seconds);
       ripples.offset.x += seconds * .004; ripples.offset.y += seconds * .0025; // the lake moves a little
       if (birdsShown) birds.fly(seconds);

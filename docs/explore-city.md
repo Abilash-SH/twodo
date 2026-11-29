@@ -1,11 +1,46 @@
 # The city in Explore
 
 Explore is a modern city by a lake, lit by the phone's own clock. You arrive on a granite plaza with a fountain, a
-bench, the night kitchen under an elevated train, a photo kiosk and towers of glass, concrete and charcoal. West of
-the plaza a wooden promenade runs along the lake, with benches and street lamps; walks follow the streets to
-the south and east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it opens the task patch).
+bench, the night kitchen behind the houses, a photo kiosk and towers of glass, concrete and charcoal. From the
+plaza's west gate, between the two Moments pillars, a street runs to the water: under the elevated railway, across
+the shore road, onto a wooden promenade with benches and street lamps. Walks follow the streets to the south and
+east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it opens the task patch).
 **Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
 reactions use their existing controls.
+
+## The waterfront (2026-11-29)
+
+Goal: a walk from our front door to the water that feels worth taking, laid out from an original overhead plan.
+
+- **The way there.** Out of the Loft, across the plaza and through the gate between the two Moments pillars (they
+  now face each other across it). The street to the water passes under the railway, runs 45 m between buildings
+  with shops at street level, crosses the shore road on a zebra crossing and opens onto the promenade. About 75 m
+  from the gate, under a minute on foot.
+- **The water.** The promenade is a 10 m boardwalk along the lake with a railing, four benches facing the water and
+  lamps on its inland edge. A planted strip separates it from the shore road. To the south a running inlet comes in
+  from the city: it starts at an outfall with three stone steps, runs between stone walls and reaches the lake under
+  the road bridge and the promenade's footbridge.
+- **The way back.** Either the same street, or a loop: along the promenade, over the shore road at the second
+  crossing, along the bank path beside the inlet (railing on the water side), then north up the street under the
+  railway and back through the gate.
+- **The railway.** One continuous viaduct over the street beside the plaza, running north to south out of sight
+  both ways, 6.2 m clear under its beams. A pier stands every 18 m in the middle of the street, and a pair at the
+  edges of each street that passes under it; nothing stands on a crossing. The train runs along it.
+- **The camera on a route.** On Walk to, Find or the bench, the camera comes round behind you as you walk, so you
+  look where you're going; once you turn it yourself it leaves it alone for a moment. Routes are straightened into a
+  few lines instead of following the edge of a walk.
+- **Fewer, bigger blocks.** The buildings between the shore road and the railway street (`WEST_BUILDINGS` in
+  `state.ts`) are fixed, so both phones build the same city. Tests check that none stands on a walk.
+- **Shadows follow you.** The sun's shadow map covers 54 m around a point that moves (in 8 m steps) once you are
+  15 m from it, and only then is it drawn again.
+
+Data: none added. A pose on the new walks is a new position in the same encrypted pose; a phone still on an older
+version treats it as out of bounds and shows its partner resting until both phones have updated. The old lakeside
+benches are gone, so an older phone sitting on one of them is shown resting too.
+
+Cost (Chromium with swiftshader, same camera, 16:20; only for comparing builds): at the plaza 97 → 105 draw calls
+and 45,313 → 55,741 triangles; at the water 58 → 63 draw calls and 34,125 → 44,641 triangles. Both are still below
+the city before the background people were removed.
 
 ## The real moon and stars, and a sun without rings (2026-11-28, fifth request)
 
@@ -122,10 +157,10 @@ or off screen, nothing draws at all, as before.
 
 ### The bigger map and what it means for data
 
-`state.ts` documents the walkable regions: the plaza as before, the promenade (x −19.3 to −8.9), the south walk
-(z 7.9 to 13.3) and the east walk (x 8.9 to 12.2), each overlapping the plaza a little so their seams are never a
-gap; benches and lamp posts are obstacles. A walk from any landmark to any other still
-finishes within 20 seconds (`tests/courtyard.cjs`).
+`state.ts` documents the walkable regions (since 2026-11-29, "The waterfront" above): the plaza, the street to the
+water, the promenade, the bank path, the railway street, and the south and east walks, each overlapping the next
+a little so their seams are never a gap; benches, lamp posts and the railway's piers are obstacles. A walk from any
+landmark to any other finishes within 90 seconds at walking pace (`tests/courtyard.cjs`).
 
 Presence is unchanged: the same encrypted pose, the same fields and bounds checks (`cleanPose` uses `walkable()`).
 A pose on the promenade is simply a new position. A phone still on the previous version rejects such a pose as out of

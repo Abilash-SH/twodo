@@ -18,7 +18,7 @@ for (const from of points) for (const to of points) {
     const a = route[i - 1], b = route[i]; assert(state.walkable(a.x + (b.x - a.x) * t / 10, a.z + (b.z - a.z) * t / 10), 'no diagonal corner clipping');
   }
   let position = from;
-  for (let elapsed = 0; route.length && elapsed < 20; elapsed += .25) {
+  for (let elapsed = 0; route.length && elapsed < 90; elapsed += .25) {
     position = state.followRoute(position, route, 1.45 * .25);
   }
   assert.equal(route.length, 0, 'route reaches its destination at four render frames per second');
@@ -39,10 +39,23 @@ assert(Math.hypot(state.MOMENTS_PILLARS[0].x - state.MOMENTS_PILLARS[1].x, state
 for (const [p, place] of [[state.MOMENTS_PILLARS[0], state.PLACES.pillarA], [state.MOMENTS_PILLARS[1], state.PLACES.pillarB]]) {
   assert(!state.walkable(p.x, p.z) && state.walkable(place.x, place.z) && Math.hypot(place.x - p.x, place.z - p.z) < 1.2);
 }
-// The bigger map: the promenade, the south and east walks are walkable; the lake and the streets are not.
-for (const [x, z] of [[-15, 2], [-18.9, -7], [-12, 12.9], [5, 11], [11.8, -6], [11.8, 12.5]]) assert(state.walkable(x, z), `walkable at ${x},${z}`);
-for (const [x, z] of [[-19.8, 2], [-25, 0], [0, 14.2], [13, 0], [0, -8.6], [-9.5, -8.2]]) assert(!state.walkable(x, z), `not walkable at ${x},${z}`);
-assert.deepEqual(['lake', 'south', 'east', 'plaza'].map(n => n), [state.outdoorAt(-15, 2), state.outdoorAt(0, 11), state.outdoorAt(11, 0), state.outdoorAt(0, 0)]);
+// The waterfront: the street to the water (under the railway, across the shore road), the promenade with its
+// footbridge over the inlet, the bank path and the railway street are walkable, as are the south and east walks.
+// The lake, the inlet, the blocks, the railway's piers and the streets elsewhere are not.
+for (const [x, z] of [[-15, 2], [-40, 0], [-73.5, 0], [-85, 0], [-85, 37], [-85, 55], [-50, 32.4], [-20.5, 20], [-12, 12.9], [-18.9, -7], [5, 11], [11.8, -6], [11.8, 12.5]]) assert(state.walkable(x, z), `walkable at ${x},${z}`);
+for (const [x, z] of [[-90.2, 2], [-50, 37], [-40, 15], [-73.5, 20], [state.WATERFRONT.rail, -5.5], [0, 14.2], [13, 0], [0, -8.6], [-9.5, -8.2], [-30, -8]]) assert(!state.walkable(x, z), `not walkable at ${x},${z}`);
+assert.deepEqual(['lake', 'street', 'railway', 'inlet', 'south', 'east', 'plaza'],
+  [state.outdoorAt(-85, 2), state.outdoorAt(-40, 0), state.outdoorAt(-15, 20), state.outdoorAt(-50, 32.4), state.outdoorAt(0, 11), state.outdoorAt(11, 0), state.outdoorAt(0, 0)]);
+// The railway is continuous and clear: piers every 18 m at most, none on a crossing street, none on a walk's edge
+const piers = state.RAIL_PIERS.map(p => p.z).sort((a, b) => a - b);
+for (let i = 1; i < piers.length; i++) assert(piers[i] - piers[i - 1] <= 18.01 && piers[i] - piers[i - 1] > 4, 'piers spaced along the whole railway');
+assert(piers[0] < -300 && piers[piers.length - 1] > 300);
+for (const z of piers) assert(Math.abs(z) > 4.5 && !(z > 13.55 && z < 17.75), 'no pier on a street that crosses under the railway');
+// Nothing built stands on a walk
+for (const b of [...state.BUILDINGS, ...state.WEST_BUILDINGS]) for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+  const x = b.x - b.w / 2 + b.w * i / 8, z = b.z - b.d / 2 + b.d * j / 8;
+  assert(!state.REGIONS.some(r => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ), `a building on a walk at ${x.toFixed(1)},${z.toFixed(1)}`);
+}
 // The sun follows the clock: midday is day, a November evening in India has its sunset near a quarter to six, nine is night.
 const astronomy = load('src/lib/courtyard/astronomy.ts');
 {
@@ -92,7 +105,7 @@ assert.equal(store.cleanRecord({ ...pose, kind: 'courtyard', id: 'presence' }), 
 for (const bad of [{ x: Infinity }, { x: -7.65, z: -4.5 }, { x: .2, z: -.6 }, { yaw: 20 }, { seq: 0 }, { session: '../a' }, { mode: 'dance' }, { mode: 'sit' }, { t: '100' }]) assert.equal(state.cleanPose({ ...pose, ...bad }), null);
 assert.equal(state.cleanPose({ ...pose, ...state.DESTINATIONS.villa, mode: 'wave', gesture: 'clap' }).gesture, 'clap');
 assert(state.cleanPose({ ...pose, ...state.DESTINATIONS.lake }), 'a pose on the promenade');
-assert.equal(state.cleanPose({ ...pose, x: -25, z: 2 }), null, 'never in the lake');
+assert.equal(state.cleanPose({ ...pose, x: -95, z: 2 }), null, 'never in the lake');
 assert.equal(state.cleanPose({ ...pose, mode: 'wave', gesture: 'unrecognized' }).gesture, undefined);
 assert.equal(state.cleanPose({ ...pose, gesture: 'cheer' }).gesture, undefined);
 // the new reactions and the together ones travel as gestures; an older app drops them and shows a plain wave

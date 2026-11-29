@@ -11,7 +11,7 @@ import { buildRose } from './rose';
 import { makeFinish, onScreen } from './post';
 import { LAMPS, peopleLight } from './people-light';
 import {
-  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, TOGETHER, TOGETHER_PLACE, walkable, outdoorAt, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
+  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, TOGETHER, TOGETHER_PLACE, walkable, outdoorAt, PLACES, WEST_BUILDINGS, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
@@ -95,7 +95,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   let movement = { x: 0, y: 0 }, path: Point[] = [], cameraYaw = 0, pitch = .14, size = { w, h };
   let running = false, sprint = false, pace: 'run' | undefined;
   let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = startDpr;
-  let directLook = false, placementBlend = 0;
+  let directLook = false, placementBlend = 0, following = false, lookedAt = -1e9;
   // A phone that can't keep up draws with fewer pixels instead, a step at a time (2, 1.5, then 1): the neon and bloom stay.
   let slowFrames = 0, timedFrames = 0;
   let gesture: WorldGesture = 'wave', peerGesture: WorldGesture = 'wave';
@@ -108,7 +108,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const portraitTarget = new T.Vector3();
   let updatePortraitTarget = false;
   const cameraRay = new T.Ray(), hit = new T.Vector3(), direction = new T.Vector3();
-  const cameraSolids = [...SOLIDS.filter(s => s.h >= 2), ...BUILDINGS].map(s => new T.Box3(
+  const cameraSolids = [...SOLIDS.filter(s => s.h >= 2), ...BUILDINGS, ...WEST_BUILDINGS].map(s => new T.Box3(
     new T.Vector3(s.x - s.w / 2 - .1, 0, s.z - s.d / 2 - .1),
     new T.Vector3(s.x + s.w / 2 + .1, s.h, s.z + s.d / 2 + .1),
   ));
@@ -222,9 +222,12 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     } else if (player && path.length) {
       stand();
       position = followRoute(position, path, metres);
-    }
+      following = true;
+    } else following = false;
     const dx = position.x - old.x, dz = position.z - old.z, walking = Math.hypot(dx, dz) > .0001 && !sitting;
     if (walking) yaw += angleDelta(yaw, Math.atan2(dx, dz)) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
+    // on a route (Walk to, Find, the bench) the camera comes round behind you, unless you have just turned it yourself
+    if (walking && following && now - lookedAt > 2500) cameraYaw += angleDelta(cameraYaw, yaw + Math.PI) * (reduced ? 1 : 1 - Math.exp(-dt * 1.8));
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     mode = sitting ? 'sit' : walking ? 'walk' : reactionLeft > 0 ? 'wave' : 'idle';
     pace = mode === 'walk' && fast ? 'run' : undefined;
@@ -308,7 +311,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     aim.y += skylineLift;
     if (gazing && !portrait) aim.set(eye.x - 2.2, eye.y + 3.2, eye.z);
     directLook = false; placementBlend = Math.max(0, placementBlend - dt); camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
-    environment.follow(eye);
+    environment.follow(eye); environment.focus(position.x, position.z);
     if (!reduced) environment.advance(elapsed);
     placeLabel(0, player); placeLabel(1, partner);
     renderer.info.reset();
@@ -357,7 +360,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   return {
     input(x, y, fast = false) { movement = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }; sprint = fast && Math.hypot(x, y) > .08; if (Math.hypot(x, y) > .08) cancelReaction(); settling = .35; touched(); wake(); },
     run(on) { running = on; touched(); wake(); },
-    look(dx, dy) { if (portrait) portraitYaw -= dx * .006; else { cameraYaw -= dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004)); } directLook = true; settling = .35; touched(); wake(); },
+    look(dx, dy) { lookedAt = performance.now(); if (portrait) portraitYaw -= dx * .006; else { cameraYaw -= dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004)); } directLook = true; settling = .35; touched(); wake(); },
     find() {
       if (!livePeer || livePeer.mode === 'sit') { travel(PLACES.partner); return; }
       const dx = position.x - livePeer.x, dz = position.z - livePeer.z;

@@ -31,7 +31,7 @@ import { openMoments, pickMoment } from './Moments';
 const INITIAL: SceneReport = { near: null, area: 'garden', portrait: false, sitting: false, canSit: false, ready: false, partnerReady: false, together: false, stars: false };
 /** where you can walk to, and what the part of the city you're in is called */
 const WALK_TO = { garden: 'Plaza', lake: 'Lakeside', villa: 'Loft', garage: 'Garage' } as const;
-const WHERE = { plaza: 'City Plaza', lake: 'Lakeside', south: 'South Street', east: 'East Street', villa: 'Loft', garage: 'Garage' } as const;
+const WHERE = { plaza: 'City Plaza', lake: 'The promenade', street: 'The street to the water', railway: 'Under the railway', inlet: 'Beside the inlet', south: 'South Street', east: 'East Street', villa: 'Loft', garage: 'Garage' } as const;
 /** each reaction's name and its little picture (an emoji: text, nothing downloaded) */
 const REACTIONS: Record<WorldGesture, [string, string]> = {
   wave: ['Wave', '👋'], clap: ['Clap', '👏'], cheer: ['Cheer', '🙌'], kiss: ['Blow a kiss', '😘'], heart: ['Heart hands', '🫶'],

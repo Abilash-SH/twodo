@@ -208,7 +208,10 @@ rather than the app's light background. A bounded physical-screen gap may extend
 only at rest on installed iOS; the bottom controls keep their original visible-viewport clearance.
 True under-bar rendering must be verified on the target iPhone. Home's header steps aside for a **couple badge** (your own two profile photos overlapping, or your initials on your colours; both
 first names, a green dot and "… is here" when your partner is live), and the way out is a round × top right.
-There is no place or clock panel: the city itself shows where you are and the hour (screen readers hear the place). The light follows the phone's clock:
+There is no place or clock panel: the city itself shows where you are and the hour (screen readers hear the place).
+The city is laid out as a walk: the plaza's gate, the street to the water under the railway, the promenade and the
+running inlet, and the bank path back (`docs/explore-city.md`, "The waterfront"). On a route the camera comes round
+behind you. The light follows the phone's clock:
 blue days with soft shadows, gold and pink sunsets, a navy night with stars, the moon, lit windows and street lamps.
 Surfaces are real materials (glass, concrete, charcoal, granite, wood, water); signs are charcoal with one coloured
 bar and white letters. Neon is a night accent only and bloom stays subtle. Birds fly by day and at sunset. Panels
