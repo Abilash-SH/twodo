@@ -263,6 +263,9 @@ and data checks, and a short iPhone checklist.
   compact picker. The partner's phone joins in. Gesture names documented in `docs/courtyard.md`.
 - **Two Moments pillars (this PR, after #60):** one each, in your colour, your name and your latest Moment; take one at
   yours, see your partner's at theirs. Moments data unchanged. `docs/explore-city.md`, "Two Moments pillars".
+- **Phase A, the city (2026-11-29):** no background people; the walkable waterfront from the approved plan (the street
+  to the water under a continuous railway, the promenade, a running inlet, the bank path back); then water, the
+  train and clouds in that stretch. `docs/explore-city.md`, "The waterfront".
 - **Neon city (draft PR #47):** the user chose a cyber-city setting. A tower skyline, elevated train, fountain, loft and
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.

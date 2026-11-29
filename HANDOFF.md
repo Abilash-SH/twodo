@@ -18,6 +18,10 @@ Last updated: 2026-11-29 (phase A: the city).
 - `feat/explore-no-residents` (on top of `chore/originality-cleanup`): the three city residents are gone (loader,
   spots, the photographer's obstacle). Only the two of you are in the city. The `photo` motion stays because Home
   uses it.
+- `feat/explore-waterfront` (on top of `feat/explore-no-residents`): the walkable waterfront stretch from the
+  approved plan, at the plaza's scale. All coordinates are in `state.ts` (`WATERFRONT`, `REGIONS`, `RAIL_PIERS`,
+  `WEST_BUILDINGS`); `environment.ts` builds it. Next in this stretch: water (lake, shore, inlet each moving
+  differently; no stripes), then the train on the viaduct, then clouds.
 - How to measure drawing cost: open Explore at 16:20 local, read `data-draw-calls` and `data-triangles` on the
   canvas at the plaza and at the lake, then turn the camera for 5 s and count `data-frames`. Swiftshader numbers
   only compare before and after on the same machine; they say nothing about an iPhone.
