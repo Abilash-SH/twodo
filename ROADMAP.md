@@ -13,7 +13,7 @@ and data checks, and a short iPhone checklist.
 
 The PWA now uses the two supplied Meshy models with Walking, Running and Idle (from the supplied idle
 files). Standing plays the idle. There is no Sit clip, so sitting controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
-Character customization and reactions are removed. See `docs/characters.md`.
+Reactions are removed. Customization is colour outfits only (2026-11-29: eight outfits, synced on your profile). See `docs/characters.md`, "Outfits".
 
 ## Phases
 

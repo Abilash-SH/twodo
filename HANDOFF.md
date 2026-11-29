@@ -5,12 +5,20 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-29 (Explore clouds).
 
+## Colour outfits (2026-11-29, Claude)
+
+- `feat/character-outfits`: eight colour outfits on the character screen, synced as `Person.outfit` (owner chose
+  colour outfits, synced). Masks from `scripts/people/outfit_masks.py`; recolouring in `characters/model.ts`
+  (`wearable`, per-figure material copies, `actor.outfit(id)`); `preview.ts` / `People.tsx` / `Character.tsx` /
+  `scene.ts` put outfits on in place. Tests: `tests/courtyard.cjs` (validation, wearing without a mask) and
+  `tests/e2e/test_23_outfits.py` (pick, sync to the partner, Home, Explore). Data decision: `docs/characters.md`,
+  "Outfits".
+
 ## Faster running (2026-11-29, Claude)
 
 - `feat/explore-faster-run`: `RUN_SPEED` 3 → 4.5 m/s (`state.ts`). The supplied run clips were recorded at 4.8 m/s
   (him) and 3.9 m/s (her), so at 3 m/s the run played at about 0.6–0.8 of its speed and looked slow. No data change:
-  the pose still carries only `pace: 'run'`. Outfits are not started: they need the owner's choice of approach and a
-  synced field (ask first).
+  the pose still carries only `pace: 'run'`.
 
 ## Meshy character replacement
 

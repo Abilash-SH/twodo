@@ -9,7 +9,7 @@ function load(path, dependencies = {}, extras = {}) {
   return exports;
 }
 const state = load('src/lib/courtyard/state.ts');
-const store = load('src/lib/store.ts', { './courtyard/state': state, './render': { scheduleRender() {} }, './util': { PALETTE: ['blue', 'pink'], REPEATS: {} } });
+const store = load('src/lib/store.ts', { './characters/outfits': load('src/lib/characters/outfits.ts'), './courtyard/state': state, './render': { scheduleRender() {} }, './util': { PALETTE: ['blue', 'pink'], REPEATS: {} } });
 const points = [...Object.values(state.DESTINATIONS), ...Object.values(state.PLACES)];
 for (const from of points) for (const to of points) {
   const route = state.route(from, to); assert(route.length, 'reachable world landmark');
@@ -24,6 +24,9 @@ for (const from of points) for (const to of points) {
   assert.equal(route.length, 0, 'route reaches its destination at four render frames per second');
   assert(Math.hypot(position.x - to.x, position.z - to.z) < .31);
 }
+// Outfits ride on the profile: a known outfit is kept, anything else is dropped when read (never shown)
+assert.equal(store.cleanPerson({ name: 'A', color: 'blue', outfit: 'navy' }, { name: 'Me', color: 'blue' }).outfit, 'navy');
+for (const bad of ['plaid', '__proto__', 7, { id: 'navy' }, null]) assert.equal('outfit' in store.cleanPerson({ name: 'A', color: 'blue', outfit: bad }, { name: 'Me', color: 'blue' }), false, `outfit ${String(bad)} is dropped`);
 for (const [name, room] of Object.entries(state.ROOMS)) {
   const through = state.moveWithin({ x: (room.doorLeft + room.doorRight) / 2, z: room.front + .8 }, 0, -2);
   assert.equal(state.areaAt(through.x, through.z), name, 'can walk through the open doorway');
@@ -202,6 +205,7 @@ async function models() {
       loadAsync(url) { return Promise.resolve(fixtures[url.includes('female') ? 'female' : 'male']); }
     } },
     '../config': { asset: path => path },
+    './outfit-bases': load('src/lib/characters/outfit-bases.ts'), './outfits': load('src/lib/characters/outfits.ts'),
   });
   for (const sex of ['male','female']) {
     const a = await loadCharacter(sex, new AbortController().signal);
@@ -224,6 +228,7 @@ async function models() {
     assert(running.distanceTo(standing) > .005, 'supplied clip animates');
     a.mode('idle',false); a.update(.5,false);
     assert(head().y > a.height * .8 && Math.abs(floor()) < .06, 'back to standing after running');
+    await a.outfit('navy'); await a.outfit('original'); // without its garment mask (not loadable here) it keeps its clothes
     a.mode('run',true); const still = head(); a.update(.2,true);
     assert(head().distanceTo(still) < .0001, 'Reduce Motion holds the figure still');
     a.destroy(); b.destroy();

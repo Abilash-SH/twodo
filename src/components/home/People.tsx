@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { avatarOf } from '@/lib/characters';
+import { avatarOf, outfitOf } from '@/lib/characters';
+import type { OutfitId } from '@/lib/characters/outfits';
 import { L, partnerKey, person } from '@/lib/store';
 import type { AvatarLook, PersonKey } from '@/lib/types';
 import type { CharacterModel } from '@/lib/characters/model';
@@ -10,18 +11,21 @@ import { navState } from '@/ui/nav';
 import { sheetStore } from '@/ui/sheet';
 import { useStore } from '@/ui/store';
 
-function Preview({ models, names, home, size, active = true }: { models: CharacterModel[]; names: string; home?: boolean; size?: number; active?: boolean }) {
+function Preview({ models, outfits, names, home, size, active = true }: { models: CharacterModel[]; outfits: OutfitId[]; names: string; home?: boolean; size?: number; active?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
   const handle = useRef<Awaited<ReturnType<typeof mountPreview>> | null>(null);
   const [status, setStatus] = useState('Loading characters');
-  const modelKey = models.join('|');
+  const modelKey = models.join('|'), outfitKey = outfits.join('|');
+  const wearing = useRef(outfits); wearing.current = outfits;
   useEffect(() => {
     const abort = new AbortController();
-    import('@/lib/characters/preview').then(m => m.mountPreview(canvas.current!, modelKey.split('|') as CharacterModel[], abort.signal)).then(h => {
-      if (abort.signal.aborted) h.destroy(); else { handle.current = h; setStatus(''); }
+    import('@/lib/characters/preview').then(m => m.mountPreview(canvas.current!, modelKey.split('|') as CharacterModel[], abort.signal, false, wearing.current)).then(h => {
+      if (abort.signal.aborted) h.destroy(); else { handle.current = h; setStatus(''); h.outfits(wearing.current); }
     }).catch(() => { if (!abort.signal.aborted) setStatus('Characters unavailable'); });
     return () => { abort.abort(); handle.current?.destroy(); handle.current = null; };
   }, [modelKey]);
+  // a new outfit is put on in place (yours, or your partner's arriving from their phone)
+  useEffect(() => { handle.current?.outfits(outfitKey.split('|') as OutfitId[]); }, [outfitKey]);
   useEffect(() => { handle.current?.active(active); }, [active, status]);
   useEffect(() => {
     const el = box.current!;
@@ -58,9 +62,9 @@ function Preview({ models, names, home, size, active = true }: { models: Charact
 export function HomePeople({ vibe: _vibe }: { vibe: { free: boolean; unread: boolean; ptDone: boolean } }) {
   const entries = useStore(navState).entries, sheets = useStore(sheetStore);
   return <Preview home active={entries.filter(e => e.phase !== 'out').length === 1 && !sheets.length}
-    models={[avatarOf(L.me).look, avatarOf(partnerKey()).look]}
+    models={[avatarOf(L.me).look, avatarOf(partnerKey()).look]} outfits={[outfitOf(L.me), outfitOf(partnerKey())]}
     names={`${firstWord(person(L.me).name)} and ${firstWord(person(partnerKey()).name)}`} />;
 }
-export function PersonPreview({ look, name, size }: { look: AvatarLook; name: string; who?: PersonKey; size?: number }) {
-  return <Preview models={[look.look]} names={name} size={size} />;
+export function PersonPreview({ look, name, size, who, outfit }: { look: AvatarLook; name: string; who?: PersonKey; size?: number; outfit?: OutfitId }) {
+  return <Preview models={[look.look]} outfits={[outfit || (who ? outfitOf(who) : 'original')]} names={name} size={size} />;
 }
