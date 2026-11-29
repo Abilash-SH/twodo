@@ -10,7 +10,7 @@ import { buildEnvironment, type Phase } from './environment';
 import { makeFinish, onScreen } from './post';
 import { LAMPS, peopleLight } from './people-light';
 import {
-  angleDelta, areaAt, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, SEATS, SOLIDS, SPAWN,
+  angleDelta, areaAt, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
@@ -22,7 +22,10 @@ export interface SceneReport {
   where?: Outdoor | RoomName; tint?: string; phase?: Phase;
 }
 export interface WorldScene {
-  input(x: number, y: number): void; look(dx: number, dy: number): void; find(): void; bench(): void; react(gesture: WorldGesture): void; sit(): void;
+  /** the stick or keys: x, y in −1…1; `sprint` while the stick is pushed past its edge (or Shift is held) */
+  input(x: number, y: number, sprint?: boolean): void;
+  /** the Run toggle: walk or run, with the stick and on routes (Walk to, Find, the bench) */
+  run(on: boolean): void; look(dx: number, dy: number): void; find(): void; bench(): void; react(gesture: WorldGesture): void; sit(): void;
   visit(place: keyof typeof DESTINATIONS): void; viewAvatar(): void;
   peer(p: WorldPose | null): void; active(on: boolean): void; resize(w: number, h: number): void;
   photos(values: readonly (string | null)[]): void;
@@ -95,6 +98,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   let position: Point = { ...SPAWN, x: o.slot === 0 ? -.7 : .7 }, yaw = Math.PI, sitting = false, standAt = { ...position }, waveUntil = 0;
   let movement = { x: 0, y: 0 }, path: Point[] = [], cameraYaw = 0, pitch = .14, size = { w, h };
+  let running = false, sprint = false, pace: 'run' | undefined;
   let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = startDpr;
   let directLook = false, placementBlend = 0;
   // A phone that can't keep up draws with fewer pixels instead, a step at a time (2, 1.5, then 1): the neon and bloom stay.
@@ -195,9 +199,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       if (timedFrames >= 40) { if (slowFrames > 24) { dpr = dpr > 1.5 ? 1.5 : 1; resize(size.w, size.h); } timedFrames = slowFrames = 0; }
     }
     const dt = Math.min(.05, elapsed);
-    const metres = 1.45 * elapsed;
     last = now;
     const reduced = reducedMotion.matches, inputLength = Math.hypot(movement.x, movement.y), old = { ...position };
+    // run with the toggle on (by stick or on a route), or while the stick is pushed past its edge
+    const fast = inputLength > .08 ? running || sprint : running;
+    const metres = (fast ? RUN_SPEED : WALK_SPEED) * elapsed;
     if (player && inputLength > .08) {
       portrait = false; stand(); path = [];
       const vx = movement.x / Math.max(1, inputLength), vz = movement.y / Math.max(1, inputLength);
@@ -211,9 +217,10 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     if (walking) yaw += angleDelta(yaw, Math.atan2(dx, dz)) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     mode = sitting ? 'sit' : walking ? 'walk' : reactionLeft > 0 ? 'wave' : 'idle';
+    pace = mode === 'walk' && fast ? 'run' : undefined;
     if (player) {
       nearPoint.set(position.x, 0, position.z); player.holder.position.lerp(nearPoint, !reduced && placementBlend > 0 ? 1 - Math.exp(-dt * 18) : 1); player.holder.rotation.y = yaw;
-      player.mode(mode, reduced, gesture); player.update(elapsed, reduced);
+      player.mode(pace ? 'run' : mode, reduced, gesture); player.update(elapsed, reduced);
     }
     const peerAt = livePeer || { ...restingSeat, yaw: 0, mode: 'sit' as const };
     const peerReacting = !!livePeer && peerAt.mode !== 'walk' && peerAt.mode !== 'sit' && peerReactionLeft > 0;
@@ -223,7 +230,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       peerBusy = partner.holder.position.distanceTo(peerPosition) > .015;
       partner.holder.position.lerp(peerPosition, reduced || partner.holder.position.distanceTo(peerPosition) > 3 ? 1 : 1 - Math.exp(-dt * 12));
       partner.holder.rotation.y += angleDelta(partner.holder.rotation.y, peerAt.yaw) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
-      partner.mode(peerReacting ? 'wave' : peerAt.mode === 'sit' ? 'sit' : peerBusy ? 'walk' : 'idle', reduced, peerGesture);
+      partner.mode(peerReacting ? 'wave' : peerAt.mode === 'sit' ? 'sit' : peerBusy ? (livePeer?.pace === 'run' ? 'run' : 'walk') : 'idle', reduced, peerGesture);
       partner.update(elapsed, reduced);
     }
     const nextRoom = areaAt(position.x, position.z);
@@ -261,12 +268,12 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     renderer.info.reset();
     try { finish.render(); } catch { fail(); return; }
     canvas.dataset.finish = finish.kind; canvas.dataset.dpr = String(dpr);
-    rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode;
+    rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode; canvas.dataset.pace = pace || '';
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
     canvas.dataset.area = room;
     canvas.dataset.gesture = mode === 'wave' ? gesture : '';
     canvas.dataset.peerGesture = peerReacting ? peerGesture : '';
-    canvas.dataset.peerX = peerPosition.x.toFixed(3); canvas.dataset.peerZ = peerPosition.z.toFixed(3); canvas.dataset.peer = livePeer ? 'live' : 'resting';
+    canvas.dataset.peerX = peerPosition.x.toFixed(3); canvas.dataset.peerZ = peerPosition.z.toFixed(3); canvas.dataset.peer = livePeer ? 'live' : 'resting'; canvas.dataset.peerPace = livePeer?.pace || '';
     canvas.dataset.drawCalls = String(renderer.info.render.calls); canvas.dataset.triangles = String(renderer.info.render.triangles);
     report(); settling = Math.max(0, settling - dt);
     const reacting = reactionLeft > 0 || peerReactionLeft > 0;
@@ -317,7 +324,8 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     }
   });
   return {
-    input(x, y) { movement = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }; if (Math.hypot(x, y) > .08) cancelReaction(); settling = .35; touched(); wake(); },
+    input(x, y, fast = false) { movement = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }; sprint = fast && Math.hypot(x, y) > .08; if (Math.hypot(x, y) > .08) cancelReaction(); settling = .35; touched(); wake(); },
+    run(on) { running = on; touched(); wake(); },
     look(dx, dy) { if (portrait) portraitYaw -= dx * .006; else { cameraYaw -= dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004)); } directLook = true; settling = .35; touched(); wake(); },
     find() {
       if (!livePeer || livePeer.mode === 'sit') { travel(PLACES.partner); return; }
@@ -355,7 +363,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     pose() {
       // Presence samples the tap even when the next animation frame is delayed.
       const current = sitting ? 'sit' : performance.now() < waveUntil ? 'wave' : mode === 'wave' ? 'idle' : mode;
-      return { ...position, yaw, mode: current, ...(current === 'wave' ? { gesture } : {}) };
+      return { ...position, yaw, mode: current, ...(current === 'wave' ? { gesture } : {}), ...(current === 'walk' && pace ? { pace } : {}) };
     },
     destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); residents.forEach(r => r.destroy()); finish.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
   };

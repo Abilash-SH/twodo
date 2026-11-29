@@ -22,9 +22,11 @@ function addExpression(clip: T.AnimationClip, face: T.Mesh | undefined, gesture:
   }
 }
 
+/** what a person is doing: a pose, or running (a walk at RUN_SPEED, state.ts) */
+export type ActorMode = PoseMode | 'run';
 export interface Actor {
   holder: T.Group; head: T.Object3D;
-  mode(next: PoseMode, reduced: boolean, gesture?: WorldGesture): void;
+  mode(next: ActorMode, reduced: boolean, gesture?: WorldGesture): void;
   update(dt: number, reduced: boolean): void;
   destroy(): void;
 }
@@ -98,9 +100,9 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
       const motion = parseMotion(await response.json()); if (!motion) throw new Error('A movement was invalid'); return motion;
     };
     const motions = await Promise.all(['idle', 'walk', 'wave'].map(loadMotion));
-    const additional = await Promise.all((['clap', 'cheer'] as const).map(async name => {
+    const additional = await Promise.all((['clap', 'cheer', 'run'] as const).map(async name => {
       try { return { name, motion: await loadMotion(name) }; }
-      catch { return null; } // Cached rooms still work offline without these two decorative clips.
+      catch { return null; } // Cached rooms still work offline without these clips (running then plays the walk, faster).
     }));
     signal.throwIfAborted();
     root.rotation.y = -new T.Euler().setFromQuaternion(rig.face, 'YXZ').y;
@@ -108,7 +110,7 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
     const holder = new T.Group(); holder.scale.setScalar(1.7 / rig.height); holder.add(root);
     // Static courtyard shadows are drawn once. A cheap contact shadow follows each moving person.
     const unshadow = contactShadow(holder);
-    const mixer = new T.AnimationMixer(root), actions = new Map<PoseMode | WorldGesture, T.AnimationAction>();
+    const mixer = new T.AnimationMixer(root), actions = new Map<ActorMode | WorldGesture, T.AnimationAction>();
     const idle = motions[0], sitQ = new Float32Array(idle.bones.length * 4 * 2), hips = new Float32Array([0, -.43, 0, 0, -.43, 0]);
     for (let f = 0; f < 2; f++) idle.bones.forEach((bone, i) => {
       const out = (f * idle.bones.length + i) * 4;
@@ -117,7 +119,7 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
       else sitQ.set(idle.q.subarray(i * 4, i * 4 + 4), out);
     });
     const seated: Motion = { ...idle, name: 'sit', frames: 2, fps: 1, loop: true, q: sitQ, hips };
-    function add(name: PoseMode | WorldGesture, motion: Motion): void {
+    function add(name: ActorMode | WorldGesture, motion: Motion): void {
       const clip = bake(motion, rig);
       if (name === 'wave' || name === 'clap' || name === 'cheer') addExpression(clip, face, name);
       const action = mixer.clipAction(clip); actions.set(name, action);
@@ -126,11 +128,13 @@ export async function loadActor(urls: readonly string[], gender: 'm' | 'f', sign
         action.clampWhenFinished = true;
         action.setEffectiveTimeScale(action.getClip().duration / 1.3);
       }
-      if (name === 'walk') action.setEffectiveTimeScale(1.45 / Math.max(.1, motion.speed * rig.hipsH * holder.scale.x));
+      // the feet keep pace with the ground: 1.45 m/s walking, 3 m/s running (WALK_SPEED, RUN_SPEED in state.ts)
+      if (name === 'walk' || name === 'run') action.setEffectiveTimeScale((name === 'run' ? 3 : 1.45) / Math.max(.1, motion.speed * rig.hipsH * holder.scale.x));
     }
     add('idle', motions[0]); add('walk', motions[1]); add('wave', motions[2]); add('sit', seated);
     for (const item of additional) if (item) add(item.name, item.motion);
-    let current: T.AnimationAction | null = null, currentMode: PoseMode | WorldGesture | null = null;
+    if (!actions.has('run')) add('run', motions[1]);
+    let current: T.AnimationAction | null = null, currentMode: ActorMode | WorldGesture | null = null;
     const actor: Actor = {
       holder, head: rig.bone.get('head')!,
       mode(next, reduced, gesture) {

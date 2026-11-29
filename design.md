@@ -216,6 +216,8 @@ are calm: rounded (14 px; the badge and × are pills), a dark translucent fill w
 rounded type in sentence case, a white *Find* and a white stick knob; still never blur over the city. The city
 stays awake for 30 seconds after the last touch, then rests; with Reduce Motion nothing drifts and there are no
 birds. `docs/explore-city.md`, "The light follows the hour".
+A **Run** toggle (a calm pill, white when on) sits just above the stick; pushing the stick past its edge also runs
+(its ring brightens). `docs/explore-city.md`, "Running".
 
 **Clear sunset and two coloured houses, 2026-11-28 (fourth request).** Sunsets are clear, never hazy: a small crisp
 sun with a soft halo (only the sun blooms; the sky stays under the bloom's threshold), gold at the horizon, peach and

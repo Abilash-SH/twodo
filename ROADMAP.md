@@ -252,6 +252,9 @@ and data checks, and a short iPhone checklist.
 - **Facial geometry prototypes:** two locally sculpted face variants on the existing MIT rigs. Explore adds
   distinct expressions for Wave, Clap and Cheer and supports neutral Reduce Motion. The selected look and import
   priority are preserved. See `docs/explore-faces.md` for scope, asset cost and device acceptance.
+- **Running in Explore (this PR):** a Run toggle above the stick (and past the stick's edge, or Shift) runs at 3 m/s
+  with a real run cycle; your partner sees the run (an optional `pace` in the encrypted pose, documented in
+  `docs/courtyard.md`; older phones show a walk). `docs/explore-city.md`, "Running".
 - **Neon city (draft PR #47):** the user chose a cyber-city setting. A tower skyline, elevated train, fountain, loft and
   motor bay replace the village scenery within the same walkable footprint. `docs/explore-city.md` records
   the visual and device checks.
