@@ -319,6 +319,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     canvas.dataset.finish = finish.kind; canvas.dataset.dpr = String(dpr);
     rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode; canvas.dataset.pace = pace || '';
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
+    const onTrack = environment.train(); canvas.dataset.train = `${onTrack.x.toFixed(2)},${onTrack.z.toFixed(1)}`;
     canvas.dataset.area = room;
     canvas.dataset.gesture = mode === 'wave' ? gesture : '';
     canvas.dataset.peerGesture = peerReacting ? peerGesture : '';

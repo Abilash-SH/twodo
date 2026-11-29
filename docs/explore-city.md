@@ -42,6 +42,20 @@ Cost (Chromium with swiftshader, same camera, 16:20; only for comparing builds):
 and 45,313 → 55,741 triangles; at the water 58 → 63 draw calls and 34,125 → 44,641 triangles. Both are still below
 the city before the background people were removed.
 
+## The train and its track (2026-11-29)
+
+Problem: the old train was a toy (cars 4 m long and 1.1 m wide) gliding along two thin bars that didn't match its
+width, and the old track ended in mid-air over the lake.
+
+- **The track**: one standard-gauge track (1.435 m between the rails) on sleepers every 0.7 m, over a slab on the
+  viaduct's 4.6 m deck, between parapets. The viaduct now runs 1.6 km north to south, beyond the haze even at
+  sunset, with its piers all the way (every 18 m, a pair at each crossing street, 6.2 m clear underneath).
+- **The train**: three cars, 12 m long and 2.6 m wide, standing on two bogies each whose wheels sit on the rails.
+  It has a window band (lit after dark), doors, a stripe, gangways between the cars, headlights in front and red
+  lights at the back. It runs south at about 40 km/h and comes round again from far to the north, out of sight.
+- It moves only while the city is awake (never with Reduce Motion); the canvas's `data-train` says where it is, and
+  test 21 checks that it runs along the railway's line.
+
 ## Water that moves (2026-11-29)
 
 Problem: the lake was a ripple picture repeated thousands of times and slid sideways, so it read as stripes, and the
