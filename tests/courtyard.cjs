@@ -38,8 +38,9 @@ for (const [x, z] of [[-15, 2], [-18.9, -7], [-12, 12.9], [5, 11], [11.8, -6], [
 for (const [x, z] of [[-19.8, 2], [-25, 0], [0, 14.2], [13, 0], [0, -8.6], [-9.5, -8.2]]) assert(!state.walkable(x, z), `not walkable at ${x},${z}`);
 assert.deepEqual(['lake', 'south', 'east', 'plaza'].map(n => n), [state.outdoorAt(-15, 2), state.outdoorAt(0, 11), state.outdoorAt(11, 0), state.outdoorAt(0, 0)]);
 // The sun follows the clock: midday is day, a November evening in India has its sunset near a quarter to six, nine is night.
+const astronomy = load('src/lib/courtyard/astronomy.ts');
 {
-  const daylight = load('src/lib/courtyard/daylight.ts');
+  const daylight = load('src/lib/courtyard/daylight.ts', { './astronomy': astronomy });
   const at = (h, m) => daylight.daylight(new Date(2026, 10, 28, h, m), 20);
   const noon = at(12, 30), sunset = at(17, 40), night = at(21, 0);
   assert(noon.day === 1 && noon.night === 0 && noon.elevation > 40);
@@ -48,6 +49,35 @@ assert.deepEqual(['lake', 'south', 'east', 'plaza'].map(n => n), [state.outdoorA
   for (const d of [noon, sunset, night]) for (const c of [d.zenith, d.horizon, d.glow, d.sunColor]) assert(/^#[0-9a-f]{6}$/.test(c), c);
   assert(Math.abs(Math.hypot(...sunset.sun) - 1) < 1e-9, 'the sun is a direction');
   assert(daylight.daylight(new Date(2026, 5, 21, 12, 18), -25).elevation < daylight.daylight(new Date(2026, 5, 21, 12, 18), 20).elevation, 'June is winter in the south');
+  // The moon is the real one. Its place among the stars and its phase match an ephemeris (PyEphem) to a few
+  // hundredths of a degree; the eclipses of 2026 fall on its new and full moons.
+  const rad = Math.PI / 180;
+  for (const [when, ra, dec, lit] of [['2026-11-28T15:30:00Z', 125.239, 21.388, .7796], ['2026-12-17T06:00:00Z', 354.702, .766, .5025], ['2026-05-20T18:00:00Z', 117.301, 24.36, .2145]]) {
+    const jd = astronomy.julianDay(new Date(when)), t = (jd - 2451545) / 36525, m = astronomy.moonEcliptic(jd), e = (23.4392911 - .0130042 * t) * rad;
+    const l = m.lambda * rad, b = m.beta * rad;
+    const ra2 = (Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)) / rad + 360) % 360;
+    const dec2 = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)) / rad;
+    assert(Math.abs(((ra2 - ra + 540) % 360 - 180) * Math.cos(dec * rad)) < .2 && Math.abs(dec2 - dec) < .2, `moon position ${when}`);
+    assert(Math.abs(astronomy.skyAt(new Date(when), 0, 20).moon.illumination - lit) < .01, `moon phase ${when}`);
+  }
+  for (const [when, full] of [['2026-02-17T12:01:00Z', false], ['2026-03-03T11:38:00Z', true], ['2026-08-12T17:37:00Z', false], ['2026-08-28T04:18:00Z', true]]) {
+    const lit = astronomy.skyAt(new Date(when), 0, 20).moon.illumination;
+    assert(full ? lit > .995 : lit < .005, `eclipse ${when}: ${lit}`);
+  }
+  // On the sky's clock (an evening in India): the full moon of 24 November rises in the east-northeast as the sun
+  // sets and is near the top of the sky at midnight; a waxing crescent hangs in the west after sunset.
+  const timezone = process.env.TZ;
+  process.env.TZ = 'Asia/Kolkata';
+  const sky = (y, mo, d, h, mi) => daylight.daylight(new Date(y, mo, d, h, mi), 20);
+  const rising = sky(2026, 10, 24, 17, 45), midnight = sky(2026, 10, 25, 0, 0), crescent = sky(2026, 4, 20, 19, 30);
+  assert(Math.abs(rising.moon.elevation) < 6 && rising.moon.azimuth > 50 && rising.moon.azimuth < 80 && rising.moon.illumination > .99, 'full moon rising at sunset');
+  assert(midnight.moon.elevation > 75, 'full moon high at midnight');
+  assert(crescent.moon.elevation > 35 && crescent.moon.azimuth > 270 && crescent.moon.azimuth < 300 && crescent.moon.waxing && crescent.moon.illumination < .25, 'crescent in the west');
+  assert(Math.abs(Math.hypot(...rising.moon.dir) - 1) < 1e-9, 'the moon is a direction');
+  // Polaris stands at the latitude, whatever the hour
+  for (const h of [0, 6, 18]) assert(Math.abs(astronomy.starAt(37.95, 89.264, sky(2026, 10, 28, h, 0).sidereal, 20).elevation - 20) < 1, 'Polaris');
+  process.env.TZ = timezone;
+  if (timezone === undefined) delete process.env.TZ;
 }
 const pose = { v: 1, session: '0123456789abcdef', seq: 1, t: 100000, x: 0, z: 5, yaw: 0, mode: 'idle' };
 assert(state.cleanPose(pose));

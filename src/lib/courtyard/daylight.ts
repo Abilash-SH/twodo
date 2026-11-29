@@ -3,6 +3,8 @@
  *  follows the local time of day and the date, which is close enough for "a sunset when it's sunset for you".
  *  Pure numbers and hex colours, no three.js, so it can be tested on its own. */
 
+import { skyAt, type MoonSky } from './astronomy';
+
 export interface Daylight {
   /** sun height above the horizon and compass bearing (0 = north, clockwise), in degrees */
   elevation: number; azimuth: number;
@@ -12,25 +14,34 @@ export interface Daylight {
   day: number; golden: number; night: number;
   /** the sky from the top down: zenith, the band about 10° up (peach and pink at sunset) and the horizon */
   zenith: string; middle: string; horizon: string; glow: string; sunColor: string;
+  /** the moon (real phase and place, astronomy.ts) and the turning of the stars, on the same clock as the sun */
+  moon: MoonSky; sidereal: number;
+  /** the latitude the sky is drawn for */
+  latitude: number;
 }
 
 const SOUTHERN = /^(Australia\/|Pacific\/(Auckland|Chatham|Fiji|Noumea|Port_Moresby)|America\/(Argentina|Santiago|Sao_Paulo|Montevideo|Asuncion|La_Paz|Lima)|Africa\/(Johannesburg|Harare|Maputo|Windhoek|Gaborone)|Antarctica\/|Indian\/(Mauritius|Reunion))/;
 let zone: string | null = null;
-function latitude(): number {
+/** the sky's fixed latitude: 20°, or −25° when the phone's time zone is south of the equator */
+export function latitude(): number {
   if (zone === null) { try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { zone = ''; } }
   return SOUTHERN.test(zone) ? -25 : 20;
 }
 
 const rad = Math.PI / 180;
-export function sunAt(date: Date, lat = latitude()): { elevation: number; azimuth: number } {
-  const start = new Date(date.getFullYear(), 0, 0), dayOfYear = Math.floor((date.getTime() - start.getTime()) / 864e5);
-  const declination = 23.44 * Math.sin(2 * Math.PI * (284 + dayOfYear) / 365) * rad;
-  // Clocks run ahead of the sun in most places (and an hour more in summer time): solar noon is taken as 12:18
-  // standard time, which puts sunsets within a few minutes of real ones across most of a time zone.
+/** the sun's hour angle in degrees from the phone's clock alone. Clocks run ahead of the sun in most places (and an
+ *  hour more in summer time): solar noon is taken as 12:18 standard time, which puts sunsets within a few minutes of
+ *  real ones across most of a time zone. */
+export function clockHourAngle(date: Date): number {
   const jan = new Date(date.getFullYear(), 0, 1).getTimezoneOffset(), jul = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
   const summer = date.getTimezoneOffset() < Math.max(jan, jul) ? 1 : 0;
   const hours = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600 - summer - .3;
-  const hourAngle = (hours - 12) * 15 * rad, phi = lat * rad;
+  return (hours - 12) * 15;
+}
+export function sunAt(date: Date, lat = latitude()): { elevation: number; azimuth: number } {
+  const start = new Date(date.getFullYear(), 0, 0), dayOfYear = Math.floor((date.getTime() - start.getTime()) / 864e5);
+  const declination = 23.44 * Math.sin(2 * Math.PI * (284 + dayOfYear) / 365) * rad;
+  const hourAngle = clockHourAngle(date) * rad, phi = lat * rad;
   const sinEl = Math.sin(phi) * Math.sin(declination) + Math.cos(phi) * Math.cos(declination) * Math.cos(hourAngle);
   const elevation = Math.asin(Math.max(-1, Math.min(1, sinEl)));
   const azimuth = Math.atan2(Math.sin(hourAngle), Math.cos(hourAngle) * Math.sin(phi) - Math.tan(declination) * Math.cos(phi)) + Math.PI;
@@ -59,8 +70,9 @@ const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = (c: number[]) => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 export function mixHex(a: string, b: string, t: number): string { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); }
 
-export function daylight(date: Date, lat?: number): Daylight {
+export function daylight(date: Date, lat = latitude()): Daylight {
   const { elevation, azimuth } = sunAt(date, lat);
+  const { moon, sidereal } = skyAt(date, clockHourAngle(date), lat);
   let i = 0;
   while (i < KEYS.length - 2 && KEYS[i + 1][0] > elevation) i++;
   const [e0, z0, m0, h0, g0] = KEYS[i], [e1, z1, m1, h1, g1] = KEYS[i + 1];
@@ -74,5 +86,6 @@ export function daylight(date: Date, lat?: number): Daylight {
     night: 1 - smooth(-12, -3, elevation),
     zenith: mixHex(z0, z1, t), middle: mixHex(m0, m1, t), horizon: mixHex(h0, h1, t), glow: mixHex(g0, g1, t),
     sunColor: mixHex('#ff9a55', '#fff4df', smooth(1, 22, elevation)),
+    moon, sidereal, latitude: lat,
   };
 }

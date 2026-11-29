@@ -7,6 +7,36 @@ the south and east. The **Loft** keeps the Journal desk and the **Garage** the w
 **Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
 reactions use their existing controls.
 
+## The real moon and stars, and a sun without rings (2026-11-28, fifth request)
+
+Asked for: the sun and the moon each had a big blurry outer halo, like a second round; the moon should match the
+real one.
+
+- **No rings.** The moon was a sprite with a halo painted into it, and the bloom added another ring; the sky near the
+  sun was capped flat, which made a pale disc with an edge around the sun. Now the sky's brightness is compressed
+  smoothly above 0.6 towards 0.92 (no edge, still under the bloom's threshold), each has one smooth glow, and the
+  moon stays under the bloom's threshold, so it is a crisp disc.
+- **The real moon** (`astronomy.ts`): its place among the stars and its phase come from the date (the largest terms
+  of the standard lunar theory, within a few hundredths of a degree of an ephemeris), and it is placed in the sky on
+  the same clock and fixed latitude as the sun (no location is read). So it rises about 50 minutes later each day, a
+  full moon rises in the east as the sun sets, a crescent hangs in the west after sunset, and it can be up by day,
+  pale. It is drawn as a sphere lit from where the sun is, so its phase and the side it is lit from are right by
+  construction, with a bright crescent (moon dust scatters light back the way it came), faint earthshine on a thin
+  crescent's dark side, its north towards the celestial pole (a setting quarter moon lies on its back in the
+  tropics), warmer and dimmer near the horizon. Its face is painted on the phone: the maria where they are on the
+  real moon, Tycho and its rays, Copernicus, Kepler and Aristarchus. Its light lights the city at night as much as
+  its phase and height allow (a full moon high up casts shadows; no moon, no moonlight), and makes a path on the lake.
+- **The sun** has a true disc, darker towards its edge, white high up and deep gold near the horizon, where the air
+  squashes it a little. The sun and the moon are both drawn at twice their true size (about a degree): at true size
+  they are 7 points across on a phone, much smaller than the eye sees them in the sky.
+- **The real stars** (`stars.ts`, made by `scripts/sky/stars.py`): the 139 brightest named stars (positions,
+  brightness and colour from the Hipparcos catalogue, plus a few added by hand to complete Cassiopeia, Scorpius, the
+  Teapot, the Southern Cross, Leo and Cygnus), placed by the sidereal time, sized and coloured by brightness and
+  type, fewer low down and over the bright city to the east than over the lake. They twinkle low in the sky (not with
+  Reduce Motion). The sky, the stars and the moon are drawn before the city, so nothing in the sky can show in front
+  of a far building.
+- **Data**: nothing stored, synced or requested; no location read; no new origins.
+
 ## A clear sunset, no trees, and two little houses (2026-11-28, fourth request)
 
 Asked for: a clear sunset (crisp, not hazy), the trees removed for now, and the Loft and the Garage crisp and
