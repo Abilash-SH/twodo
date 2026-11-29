@@ -84,9 +84,9 @@ class Glb:
 
 
 # ---------- where each texel sits on the body ----------
-def surface(glb, primitive, size):
+def surface(glb, primitive, size, mesh=0):
     """For every texel: the bind-pose position (metres, y up, +z in front, +x the person's left) and normal it shows."""
-    p = glb.gltf['meshes'][0]['primitives'][primitive]
+    p = glb.gltf['meshes'][mesh]['primitives'][primitive]
     pos = glb.read(p['attributes']['POSITION']).astype(np.float64)
     nrm = glb.read(p['attributes']['NORMAL']).astype(np.float64)
     uv = glb.read(p['attributes']['TEXCOORD_0']).astype(np.float64)

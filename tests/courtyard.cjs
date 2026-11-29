@@ -209,8 +209,10 @@ async function faces() {
     fetch: async path => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(`public/${path}`, 'utf8')) }),
   });
   const signal = new AbortController().signal;
-  for (const id of ['f07', 'm17', 'f15', 'm18']) {
-    const original = `people/${id}.glb`, refined = `people/explore/${id}.glb`;
+  const looks = [['f07', 'explore'], ['m17', 'explore'], ['f15', 'explore'], ['m18', 'explore'],
+    ['f15', 'stylized'], ['m18', 'stylized']];
+  for (const [id, variant] of looks) {
+    const original = `people/${id}.glb`, refined = `people/${variant}/${id}.glb`;
     const gender = id[0];
     const actor = await loadActor(['bad-import.glb', refined, original], gender, signal);
     const face = actor.holder.getObjectByName('TwodoFace');
@@ -291,6 +293,6 @@ async function faces() {
     assert(!fallback.holder.getObjectByName('TwodoFace'), 'an unavailable prototype falls back to the selected rig');
     fallback.destroy();
   }
-console.log('PASS: facial skin weights, all four faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
+console.log('PASS: facial skin weights, all six faces, three expressions, neutral/reduced motion, import priority, fallback and the couple looks\' accessories.');
 }
 main().then(faces).catch(error => { console.error(error); process.exitCode = 1; });

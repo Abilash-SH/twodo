@@ -263,6 +263,8 @@ and data checks, and a short iPhone checklist.
   compact picker. The partner's phone joins in. Gesture names documented in `docs/courtyard.md`.
 - **Two Moments pillars (this PR, after #60):** one each, in your colour, your name and your latest Moment; take one at
   yours, see your partner's at theirs. Moments data unchanged. `docs/explore-city.md`, "Two Moments pillars".
+- **Explore stylized couple:** two rigged presets for review in the city. Review the phone close-up and
+  walking view. Then refine clap and rose contact before adding wardrobe choices. See `docs/explore-faces.md`.
 - **Explore clouds:** lower cloud banks and higher wisps, with separate drift and lighting from the current sun.
   Review noon and sunset at the waterfront in portrait and landscape. Next: review the two avatar art directions
   and use one solo and one paired action to establish the motion quality.

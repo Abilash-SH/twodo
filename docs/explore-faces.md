@@ -34,3 +34,25 @@ adds no preference, storage key, database field, encryption change or network or
    loaded. If you use an imported avatar, check that it takes priority.
 4. Compare how long the first entrance takes and how steady walking feels on the same phone, before deciding
    whether to expand the prototypes to more looks.
+
+
+## Stylized couple presets
+
+Explore resolves Female · Honey · Chestnut and Male · Caramel · Espresso to two stylized variants.
+The new meshes broaden the eyes and cheeks, soften the nose projection, reshape the jaw and lift
+the crown. Smoother face shading retains the eye and mouth detail. The adult body rigs, bind
+poses, skin weights, existing outfits and accessories, and the smile and brow morphs support the
+same Explore animation clips. The SVG and ordinary 3D views still use their own models.
+
+Both GLBs derive from Twodo's `explore/f15.glb` and `explore/m18.glb`, based on MIT Microsoft
+Rocketbox files. See [Rocketbox licence](../public/people/LICENSE-Rocketbox.md). The changes in
+`scripts/people/stylized_explore.py` are original. From the project root, run
+`python3 scripts/people/stylized_explore.py` with NumPy, SciPy and Pillow to rebuild them.
+The assets are about 1.56 MB and 1.36 MB. Explore loads them from the app origin and the service
+worker keeps a successfully loaded copy for this version. The app keeps an imported avatar
+first in the priority order, then falls back through the existing Explore and ordinary rigs.
+
+Try both presets via **Settings → Your character → Pick your person**, then **Explore → View avatar**.
+Look at the profile and the eyes in portrait and landscape. Play a wave and clap at normal walking
+distance and repeat with Reduce Motion. Try offline after viewing both variants once. This prototype
+covers the two looks. Wardrobe choices and palm and rose contact need separate implementation.
