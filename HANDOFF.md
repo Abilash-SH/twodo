@@ -9,8 +9,8 @@ Last updated: 2026-11-29 (Explore clouds).
 
 Branch `feat/meshy-character-replacement` starts at `77bd072`.
 The remote branch `checkpoint/before-meshy-replacement` preserves the pre-change app.
-Only the two supplied GLBs render in the PWA. They contain Walking and Running,
-and the owner selected their original unanimated pose for standing. Sit is unavailable.
+Only the two supplied GLBs render in the PWA. They contain Walking and Running; Claude then added
+the Idle clip from the owner's matching idle GLBs (same rig), so standing plays the idle. Sit is unavailable.
 Character reactions, facial deformation, custom appearance and personal imports were removed
 from the PWA runtime. Stored profile fields continue to validate. See `docs/characters.md`
 for model sizes, provenance, entry points and review checks.

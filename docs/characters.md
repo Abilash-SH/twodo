@@ -1,20 +1,26 @@
 # Supplied Meshy characters
 
 The Next.js PWA renders only the supplied male and female GLBs from
-`public/characters/meshy/`. The files are stored byte-for-byte as provided.
-Their meshes, materials, embedded images, skin weights and skeletons are preserved.
+`public/characters/meshy/`. Each file is the supplied walk/run GLB with the clip from the supplied
+idle GLB of the same character added as a third animation, `Idle` (`scripts/people/merge_idle.py`;
+both files share the rig node for node). Nothing else changes: meshes, materials, embedded images,
+skin weights and skeletons are byte-for-byte the supplied ones.
 Appearance data created by older versions still validates. Its existing female or male
 selection chooses the corresponding supplied model. Skin and hair fields are retained
 as stored data without modifying the supplied model.
 
 ## Supported poses
 
-Both files embed `Walking` (1.0333 seconds) and `Running` (0.6333 seconds).
-Neither file embeds Idle or Sit. Stationary characters use the original unanimated pose,
-as selected by the owner. Sitting and character reaction controls are disabled.
+Both files embed `Walking` (1.0333 seconds), `Running` (0.6333 seconds) and `Idle` (14 seconds,
+from the supplied idle files). Standing plays the idle on a loop, each figure from a different moment
+so the two of you never move in step; its first frame is applied as soon as a figure loads, so neither a
+figure nor a profile picture is ever seen in the bind pose. There is still no Sit clip, so sitting and
+character reaction controls stay disabled.
 Playback rate follows actual travel, using stance-foot speeds measured from each supplied clip.
-Walking and running blend over 0.22 seconds and return to the original pose on stopping.
-Reduce Motion displays the original pose while movement and collision detection continue.
+Walking, running and standing blend over 0.22 seconds.
+Reduce Motion holds each figure still in its standing pose while movement and collision detection continue.
+On Home the two of you stand in your idle while the picture is on screen (at most 30 frames a second, nothing
+while it is covered, off screen or in the background; still with Reduce Motion).
 
 Models are authored in centimetres beneath a 0.01-scale armature. The loader respects that
 transform. The male measures approximately 1.75 m and the female 1.65 m. A wrapper corrects
@@ -34,5 +40,5 @@ contexts released after capture. Home and Explore own their live contexts.
 
 The worker lazily caches only the two supplied character files from the app origin.
 Each file is about 13 MB. First-time offline visits need an online model load first.
-Original sources and SHA-256 hashes are recorded beside the assets.
+The supplied sources' SHA-256 hashes and the merged files' hashes are recorded beside the assets.
 The separate React Native project in `mobile/` is outside this PWA replacement.

@@ -12,7 +12,8 @@
     "removed_legacy_runtime_assets",
     "measured_walk_run_stride_rates",
     "shared_profile_thumbnails",
-    "retained_private_cache_erase_behavior"
+    "retained_private_cache_erase_behavior",
+    "added_supplied_idle_clip"
   ],
   "state": {
     "branch": "feat/meshy-character-replacement",
@@ -20,13 +21,13 @@
     "checkpoint": "checkpoint/before-meshy-replacement",
     "available_clips": [
       "Walking",
-      "Running"
+      "Running",
+      "Idle"
     ],
     "missing_clips": [
-      "Idle",
       "Sit"
     ],
-    "clip_policy": "original_stationary_pose_no_sit",
+    "clip_policy": "idle_when_standing_no_sit",
     "runtime_tests": "/tmp/twodo-meshy-tests",
     "previews": "/workspace/twodo-preview/meshy",
     "native_mobile": "separate_project_outside_PWA_scope"

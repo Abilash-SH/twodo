@@ -17,7 +17,8 @@ export function Character({ look, size, half = false }: {
     return () => { abort.abort(); handle?.destroy(); };
   }, [look.look, half]);
   return <span className="meshy-character" style={{ display: 'inline-block', position: 'relative', width: Math.round(size * CHAR_RATIO), height: size }}>
-    <canvas ref={canvas} style={{ width: '100%', height: '100%' }} aria-hidden="true" />
+    {/* a fresh canvas per model (a released WebGL context can never draw again) */}
+    <canvas key={`${look.look}${half ? '-half' : ''}`} ref={canvas} style={{ width: '100%', height: '100%' }} aria-hidden="true" />
     {status ? <span className="sr" role="status">{status}</span> : null}
   </span>;
 }

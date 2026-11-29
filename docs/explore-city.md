@@ -10,9 +10,9 @@ reactions use their existing controls.
 
 ## Supplied characters
 
-Explore uses the owner-supplied male and female Meshy GLBs. Walking and Running are the only
-embedded clips. The owner selected the original pose for standing. Sitting, facial actions
-and reactions have been removed from the PWA. See [character assets](characters.md).
+Explore uses the owner-supplied male and female Meshy GLBs with their Walking, Running and Idle clips
+(standing plays the idle). There is no sitting clip; sitting, facial actions and reactions have been removed
+from the PWA. See [character assets](characters.md).
 
 ## Waterfront clouds
 

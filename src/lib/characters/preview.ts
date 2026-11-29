@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { reducedMotion } from '../util';
 import { loadCharacter, makeRenderer, type CharacterModel } from './model';
 
 export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterModel[], signal: AbortSignal, half = false) {
@@ -11,11 +12,18 @@ export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterM
   scene.add(new T.HemisphereLight(0xffffff, 0x777777, 2));
   const key = new T.DirectionalLight(0xffffff, 2); key.position.set(-2, 3, 4); scene.add(key);
   actors.forEach((a, i) => { a.holder.position.x = models.length === 2 ? (i === 0 ? -.48 : .48) : 0; scene.add(a.holder); });
-  let width = 1, height = 1, frame = 0, visible = true, covered = false;
-  function draw() {
+  let width = 1, height = 1, frame = 0, visible = true, covered = false, last = 0;
+  // the two of you stand in your idle movement while you can see them (still with Reduce Motion), at most 30 times a
+  // second; nothing draws while they are off screen, covered or the app is in the background
+  function draw(now: number) {
     frame = 0;
-    if (!visible || covered || signal.aborted || document.hidden) return;
+    if (!visible || covered || signal.aborted || document.hidden) { last = 0; return; }
+    const reduced = reducedMotion.matches;
+    if (!reduced && last && now - last < 30) { frame = requestAnimationFrame(draw); return; }
+    const seconds = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+    actors.forEach(a => a.update(seconds, reduced));
     renderer.render(scene, camera);
+    if (!reduced) frame = requestAnimationFrame(draw);
   }
   function wake() { if (!frame && !signal.aborted) frame = requestAnimationFrame(draw); }
   const observer = new ResizeObserver(es => {
@@ -35,12 +43,13 @@ export async function mountPreview(canvas: HTMLCanvasElement, models: CharacterM
   const intersection = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) wake(); });
   intersection.observe(canvas);
   document.addEventListener('visibilitychange', wake);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)'); motion.addEventListener('change', wake);
   return {
     turn(index: number, radians: number) { if (actors[index]) { actors[index].holder.rotation.y += radians; wake(); } },
     active(on: boolean) { covered = !on; wake(); },
     destroy() {
       cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect();
-      document.removeEventListener('visibilitychange', wake);
+      document.removeEventListener('visibilitychange', wake); motion.removeEventListener('change', wake);
       actors.forEach(a => a.destroy()); renderer.dispose(); renderer.forceContextLoss();
     },
   };

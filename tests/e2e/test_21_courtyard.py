@@ -79,9 +79,10 @@ async def main():
         faces = await A.evaluate("""() => [...document.querySelectorAll('.world-couple-faces > *')].map(el => ({
             cls: el.className, img: (el.querySelector('img') || { getAttribute: () => '' }).getAttribute('src') || '', text: el.textContent.trim() }))""")
         photos = await A.evaluate("""() => { const d = JSON.parse(localStorage.getItem('twodo:data')), me = JSON.parse(localStorage.getItem('twodo:local')).me;
-            return [me, me === 'a' ? 'b' : 'a'].map(k => !!(d.people && d.people[k] && d.people[k].photo)); }""")
+            return [me, me === 'a' ? 'b' : 'a'].map(k => (d.people && d.people[k] && d.people[k].photo) || ''); }""")
         assert len(faces) == 2 and all(f['cls'].split()[0] == 'av' for f in faces), faces
-        assert [f['img'].startswith('data:image/jpeg') for f in faces] == photos and all(f['img'] or len(f['text']) == 1 for f in faces), (faces, photos)
+        # each face is exactly that person's profile photo (any format an earlier test set), or their initial
+        assert all((f['img'] == photo) if photo else (not f['img'] and len(f['text']) == 1) for f, photo in zip(faces, photos)), (faces, photos)
         # Simulate the reported iOS 62px short viewport. Only foreground Explore grows;
         # the bottom dock stays within the original visible viewport. Restore the browser before other checks.
         await A.evaluate("""() => {

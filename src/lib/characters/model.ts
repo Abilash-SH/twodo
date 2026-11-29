@@ -31,9 +31,6 @@ export async function loadCharacter(sex: CharacterModel, signal: AbortSignal) {
   const gltf = await pending;
   signal.throwIfAborted();
   const root = clone(gltf.scene);
-  root.updateMatrixWorld(true);
-  const bounds = new T.Box3().setFromObject(root, true);
-  root.position.y -= bounds.min.y;
   root.traverse(o => { if ((o as T.Mesh).isMesh) o.frustumCulled = false; });
   const holder = new T.Group();
   holder.add(root);
@@ -41,38 +38,36 @@ export async function loadCharacter(sex: CharacterModel, signal: AbortSignal) {
   if (!head) throw new Error('Character head is unavailable');
   const mixer = new T.AnimationMixer(root);
   const actions = new Map<Movement, T.AnimationAction>();
-  for (const [name, clipName] of [['walk', 'Walking'], ['run', 'Running']] as const) {
+  for (const [name, clipName] of [['idle', 'Idle'], ['walk', 'Walking'], ['run', 'Running']] as const) {
     const clip = gltf.animations.find(c => c.name === clipName);
     if (!clip) throw new Error(`Character is missing ${clipName}`);
     actions.set(name, mixer.clipAction(clip));
   }
-  let current: Movement = 'idle', action: T.AnimationAction | undefined, resting = 0;
+  // Standing is the supplied idle clip, from a different moment for each figure so the two of you never move in step.
+  // The first frame is applied at once, so a figure (and a profile picture) is never seen in the bind pose.
+  let current: Movement = 'idle', action: T.AnimationAction | undefined = actions.get('idle')!;
+  action.play(); mixer.update(0);
+  // stand the figure on the ground as it stands in the idle's first frame
+  root.updateMatrixWorld(true);
+  const bounds = new T.Box3().setFromObject(root, true);
+  root.position.y -= bounds.min.y;
+  action.time = Math.random() * action.getClip().duration; mixer.update(0);
   return {
     holder, head, height: bounds.max.y - bounds.min.y,
     mode(next: Movement, reduced: boolean) {
       if (reduced) next = 'idle';
       if (next === current) return;
       const previous = action;
-      action = actions.get(next);
-      if (action) {
-        action.reset().setEffectiveWeight(1).play();
-        if (previous) previous.crossFadeTo(action, .22, false);
-        else action.fadeIn(.22);
-      } else previous?.fadeOut(.22);
-      resting = next === 'idle' ? .22 : 0;
+      action = actions.get(next)!;
+      action.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
+      if (previous) previous.crossFadeTo(action, reduced ? 0 : .22, false);
       current = next;
     },
     speed(metresPerSecond: number) {
       if (action && current !== 'idle') action.setEffectiveTimeScale(Math.max(0, metresPerSecond) / STRIDE[sex][current]);
     },
-    update(seconds: number, reduced: boolean) {
-      if (reduced) { mixer.stopAllAction(); return; }
-      mixer.update(seconds);
-      if (resting > 0) {
-        resting -= seconds;
-        if (resting <= 0) mixer.stopAllAction();
-      }
-    },
+    /** with Reduce Motion the figure holds still in its standing pose */
+    update(seconds: number, reduced: boolean) { mixer.update(reduced ? 0 : seconds); },
     destroy() {
       mixer.stopAllAction(); mixer.uncacheRoot(root);
       const skeletons = new Set<T.Skeleton>();

@@ -7,8 +7,8 @@ direction, not a claim about the fidelity or frame rate of the running iPhone ap
 
 ## Supplied-character runtime
 
-The two supplied GLBs support Walking and Running. A stationary figure holds its original
-unanimated pose and stays beside the bench when its partner is unavailable. Seating is
+The two supplied GLBs support Walking, Running and Idle. A standing figure plays its idle
+and stays beside the bench when its partner is unavailable. Seating is
 disabled because the files contain no sitting clip. Old validated seat and gesture packets
 remain readable for compatibility and never start an action in this renderer. New outbound
 poses retain version 1 and the existing idle/walk and optional run-pace fields.

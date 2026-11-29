@@ -12,8 +12,8 @@ Twodo is a private to-do list + chat PWA for two people. In tests the partner is
 - `src/components`: app boot, navigation, chat, composer, settings, Home and overlays.
   Home and Journal use `home/Character.tsx` and `home/People.tsx` with the two supplied models.
   `src/lib/characters/model.ts` owns loading, independent skeleton instances and embedded
-  Walking/Running clips. The original unanimated pose is used when stationary. Sit is disabled.
-  `src/lib/characters/preview.ts` draws still previews. See `docs/characters.md`.
+  Walking/Running/Idle clips (standing plays the idle). Sit is disabled.
+  `src/lib/characters/preview.ts` draws the Home and profile previews (the idle while on screen). See `docs/characters.md`.
 
 - `views/WeekView.tsx` + `lib/week.ts`: the weekly planner (goals are `goal` records; see `docs/journal-and-planner.md`).
 - `views/RoutinesView.tsx` + `lib/routines.ts` + `sheets/RoutineSheet.tsx`: daily routines as punch cards and the week's quilt and receipt (`routine` and `punch` records; a card is written only by its owner; `docs/routines.md`).

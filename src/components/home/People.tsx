@@ -49,7 +49,9 @@ function Preview({ models, names, home, size, active = true }: { models: Charact
   }, [models.length]);
   return <div ref={box} className={home ? 'home-people no-pan ready' : 'person-preview no-pan ready'}
     style={size ? { width: size * .65, height: size } : undefined} aria-label={names}>
-    <canvas ref={canvas} className="hp-c" aria-hidden="true" />
+    {/* a fresh canvas for each pair of models: the old one's context is released when it goes, and a released
+        context can never draw again */}
+    <canvas key={modelKey} ref={canvas} className="hp-c" aria-hidden="true" />
     {status ? <span role="status">{status}</span> : null}
   </div>;
 }

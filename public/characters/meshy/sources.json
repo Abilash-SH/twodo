@@ -1,26 +1,48 @@
 {
   "male": {
     "file": "public/characters/meshy/male.glb",
-    "bytes": 12890312,
-    "sha256": "4c9101de59ac65a8b0bed03dfde7aae9b140f8896ac8d0b299cc2c70655c5526",
+    "bytes": 13180036,
+    "sha256": "bf3d21f873eb92d618b6955895ff6d6b49739115c1d78eed0b3fab611aba3781",
     "animations": [
       "Running",
-      "Walking"
+      "Walking",
+      "Idle"
     ],
     "skins": 1,
     "external_resources": [],
-    "source": "Owner-supplied Meshy rigged GLB, 2026-11-29"
+    "source": "Owner-supplied Meshy rigged GLBs, 2026-11-29: the walk/run file, with the Idle clip of the matching idle file added",
+    "sources": {
+      "walk_run": {
+        "bytes": 12890312,
+        "sha256": "4c9101de59ac65a8b0bed03dfde7aae9b140f8896ac8d0b299cc2c70655c5526"
+      },
+      "idle": {
+        "bytes": 13684956,
+        "sha256": "511e7a4c367f44357c46f772e3138d226cf980b8cd059df3b34bb21e894423cf"
+      }
+    }
   },
   "female": {
     "file": "public/characters/meshy/female.glb",
-    "bytes": 13431012,
-    "sha256": "c5344803a38ad5a94234163925edb922bb7ab9d7e514c747f8af884b512fbd26",
+    "bytes": 13720908,
+    "sha256": "d38ae42bcc5fd2b973e7b615a2fc4049819ebf3b04fe989d397d38c3d8633645",
     "animations": [
       "Running",
-      "Walking"
+      "Walking",
+      "Idle"
     ],
     "skins": 1,
     "external_resources": [],
-    "source": "Owner-supplied Meshy rigged GLB, 2026-11-29"
+    "source": "Owner-supplied Meshy rigged GLBs, 2026-11-29: the walk/run file, with the Idle clip of the matching idle file added",
+    "sources": {
+      "walk_run": {
+        "bytes": 13431012,
+        "sha256": "c5344803a38ad5a94234163925edb922bb7ab9d7e514c747f8af884b512fbd26"
+      },
+      "idle": {
+        "bytes": 14224868,
+        "sha256": "a58db06df6b934f7a6e5b06a64b77316742d2508ef7859a92ac6e3de0d167e59"
+      }
+    }
   }
 }

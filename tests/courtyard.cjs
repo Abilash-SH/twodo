@@ -194,7 +194,7 @@ async function models() {
   for (const sex of ['male', 'female']) {
     const bytes = fs.readFileSync('public/characters/meshy/' + sex + '.glb');
     fixtures[sex] = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '');
-    assert.deepEqual(fixtures[sex].animations.map(a => a.name).sort(), ['Running', 'Walking']);
+    assert.deepEqual(fixtures[sex].animations.map(a => a.name).sort(), ['Idle', 'Running', 'Walking']);
   }
   const { loadCharacter } = load('src/lib/characters/model.ts', {
     three, 'three/examples/jsm/utils/SkeletonUtils.js': skeleton,
@@ -208,21 +208,26 @@ async function models() {
     const b = await loadCharacter(sex, new AbortController().signal);
     assert.notEqual(a.head, b.head, 'instances have independent skeletons');
     const head = () => { a.holder.updateMatrixWorld(true); return a.head.getWorldPosition(new three.Vector3()); };
-    const resting = head();
-    assert(a.height > 1.6 && a.height < 1.8);
-    const floor = new three.Box3().setFromObject(a.holder,true).min.y;
-    assert(Math.abs(floor) < .0001, 'original model stands at ground level');
+    const standing = head();
+    assert(a.height > 1.55 && a.height < 1.85, 'a person-sized figure');
+    const floor = () => new three.Box3().setFromObject(a.holder, true).min.y;
+    assert(Math.abs(floor()) < .04, 'stands on the ground from the first frame');
+    assert(standing.y > a.height * .8, 'loaded standing upright (the idle, never the bind pose)');
+    a.update(1.5, false);
+    assert(head().distanceTo(standing) > .001, 'standing plays the supplied idle');
+    assert(Math.abs(floor()) < .06, 'the idle keeps its feet on the ground');
     const untouched = b.head.quaternion.clone();
     a.mode('walk',false); a.update(.3,false);
     assert.deepEqual(b.head.quaternion.toArray(), untouched.toArray(), 'one mixer never animates the other');
     a.mode('run',false); a.update(.4,false);
-    assert(head().distanceTo(resting) > .005, 'supplied clip animates');
-    a.mode('idle',false); a.update(.3,false);
-    assert(head().distanceTo(resting) < .0001, 'idle returns to original unanimated pose');
-    a.mode('run',true); a.update(.2,true);
-    assert(head().distanceTo(resting) < .0001, 'Reduce Motion keeps original pose');
+    const running = head();
+    assert(running.distanceTo(standing) > .005, 'supplied clip animates');
+    a.mode('idle',false); a.update(.5,false);
+    assert(head().y > a.height * .8 && Math.abs(floor()) < .06, 'back to standing after running');
+    a.mode('run',true); const still = head(); a.update(.2,true);
+    assert(head().distanceTo(still) < .0001, 'Reduce Motion holds the figure still');
     a.destroy(); b.destroy();
   }
-  console.log('PASS: both supplied models, original ground alignment, independent rigs, walk/run and stationary original pose.');
+  console.log('PASS: both supplied models with their idle, ground alignment, independent rigs, walk/run, and still with Reduce Motion.');
 }
 main().then(models).catch(error => { console.error(error); process.exitCode = 1; });

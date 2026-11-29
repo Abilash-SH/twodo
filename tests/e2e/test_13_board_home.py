@@ -298,7 +298,8 @@ async def main():
         # ---------- character screen is read-only
         await A.click('.boardview .fab-btn[aria-label="Settings"]')
         await A.click('.sheet.open .me-char')
-        assert await q(TITLES) == ['Board', 'Your character']
+        # Settings closes first and the character screen opens 350 ms later, so wait for it
+        assert await until(A, TITLES, ['Board', 'Your character'], 5000) == ['Board', 'Your character']
         assert await A.locator('.chv-faces,.chv-pick,.chv-own').count() == 0
         await back_home(A)
 

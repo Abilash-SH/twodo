@@ -11,9 +11,8 @@ and data checks, and a short iPhone checklist.
 
 ## Current character replacement
 
-The PWA now uses the two supplied Meshy models. Embedded Walking and Running are supported.
-Idle and Sit clips are absent. The original unanimated pose is used for standing and sitting
-controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
+The PWA now uses the two supplied Meshy models with Walking, Running and Idle (from the supplied idle
+files). Standing plays the idle. There is no Sit clip, so sitting controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
 Character customization and reactions are removed. See `docs/characters.md`.
 
 ## Phases
