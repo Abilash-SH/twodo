@@ -7,7 +7,7 @@ Last updated: 2026-11-29 (character resource cleanup).
 
 ## Character resource cleanup
 
-Branch `fix/character-resource-cleanup` starts at `673913f`, including the idle, faster run
+Draft PR [#72](https://github.com/Abilash-SH/twodo/pull/72), branch `fix/character-resource-cleanup`, starts at `673913f`, including the idle, faster run
 and outfit work. Aborted wardrobe initialization and a thumbnail renderer creation failure
 now release their cloned materials and skeletons. A partial preview load releases the
 successful models too. Late outfit completions cannot update destroyed actors. Home previews apply their covered

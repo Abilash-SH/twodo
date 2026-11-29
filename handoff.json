@@ -9,7 +9,8 @@
     "character_lifecycle_regressions_passed",
     "production_and_offline_builds",
     "pairing_and_character_browser_tests_passed",
-    "all_22_browser_test_files_attempted"
+    "all_22_browser_test_files_attempted",
+    "draft_cleanup_pr_opened"
   ],
   "state": {
     "branch": "fix/character-resource-cleanup",
@@ -29,7 +30,8 @@
       "harness_timeout": [
         13
       ]
-    }
+    },
+    "pr": "https://github.com/Abilash-SH/twodo/pull/72"
   },
   "next": "review_draft_cleanup_failures_and_obtain_accessible_building_assets"
 }
