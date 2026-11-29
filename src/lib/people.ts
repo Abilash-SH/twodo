@@ -29,11 +29,11 @@ export function personFor(a: AvatarLook): Person3 {
 export const modelUrl = (p: Person3): string => asset(`people/${p.id}.glb`);
 export const faceUrl = (p: Person3): string => asset(`people/${p.id}.jpg`);
 
-/** The two facial geometry prototypes share the selected person's original rig and colour textures. */
-/** the people with an Explore face that smiles (docs/explore-faces.md) */
+/** Explore variants share the selected person's animation rig (docs/explore-faces.md). */
 const EXPLORE_FACES = ['f07', 'm17', 'f15', 'm18'];
 export function exploreModels(p: Person3, imported?: string): string[] {
   const sources = imported ? [imported] : [];
+  if (p.id === 'f15' || p.id === 'm18') sources.push(asset(`people/stylized/${p.id}.glb`));
   if (EXPLORE_FACES.includes(p.id)) sources.push(asset(`people/explore/${p.id}.glb`));
   sources.push(modelUrl(p));
   return sources;

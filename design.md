@@ -252,6 +252,11 @@ fewer over the city than over the lake. `docs/explore-city.md`, "The real moon a
 
 ## 6. Characters
 
+**Explore's stylized couple.** Keep adult proportions and the established outfits. Use a cleaner
+face silhouette, expressive eyes and restrained highlights that read in close-up and as you
+approach. Keep the expression curves and rate poses against the actual third-person camera.
+
+
 > **Web app, 2026-11-18:** the characters are now realistic 3D people (Microsoft Rocketbox, MIT), drawn with three.js;
 > see `docs/characters.md`, "The 3D people". The drawings below remain as their stand-in while loading and without WebGL.
 > **2026-11-25:** on Home and the character screen they move (motion capture, also Rocketbox) and turn round under a

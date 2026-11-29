@@ -5,6 +5,15 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-29 (Explore clouds).
 
+## Explore stylized couple
+
+Draft PR #68 starts after cloud PR #67. The two existing couple presets use
+locally generated stylized heads in Explore. Asset origins, phone checks and fallback are in
+`docs/explore-faces.md`. Keep the private concept art outside the repository. Next, after visual
+review, polish solo clap palm contact and the paired rose grip and release. Wardrobe persistence
+requires a separate data decision if current appearance settings cannot support it. The build and
+actor tests passed. Test 21 reached the Loft after a synced hug before the run stopped.
+
 ## Explore clouds
 
 Draft PR #67. The branch `feat/explore-clouds` starts at `40c0e5e`, after the waterfront, water and train merged.

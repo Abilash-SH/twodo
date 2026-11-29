@@ -1,28 +1,24 @@
 {
-  "goal": "explore_clouds",
+  "goal": "explore_stylized_avatars",
   "done": [
-    "confirmed_prs_62_to_66_merged",
+    "style_approved",
     "branched_latest_main",
-    "layered_cloud_renderer",
+    "built_two_rigged_prototypes",
+    "typecheck_and_courtyard_unit_passed",
     "production_build",
-    "typecheck",
-    "courtyard_velocity_performance_rules",
-    "pairing",
-    "noon_sunset_portrait_landscape",
-    "screenshots_shown",
-    "draft_pr_67",
-    "verified_partner_movement_and_running",
-    "logged_react_hit_target_failure"
+    "paired_chat",
+    "portrait_and_landscape",
+    "offline_asset_cache",
+    "draft_pr_68"
   ],
   "state": {
-    "base": "40c0e5e",
-    "branch": "feat/explore-clouds",
-    "worktree": "/workspace/twodo-clouds",
-    "preview": "/workspace/twodo-preview/clouds",
-    "test_logs": "/tmp/twodo-cloud-tests",
-    "paired_e2e": "view_avatar_intercepts_react_after_find",
-    "pr": "https://github.com/Abilash-SH/twodo/pull/67",
+    "base": "ecc5bb7",
+    "branch": "feat/explore-stylized-avatars",
+    "worktree": "/workspace/twodo-stylized",
+    "previews": "/workspace/twodo-preview/stylized",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/68",
+    "paired_e2e": "interrupted_after_hug_and_loft",
     "physical_iphone": "pending"
   },
-  "next": "owner_reviews_clouds_then_compare_avatar_directions"
+  "next": "owner_reviews_prototype_then_polish_clap_and_rose"
 }
