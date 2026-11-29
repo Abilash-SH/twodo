@@ -8,7 +8,8 @@
     "targeted_failure_tests_passed",
     "character_lifecycle_regressions_passed",
     "production_and_offline_builds",
-    "pairing_and_character_browser_tests_passed"
+    "pairing_and_character_browser_tests_passed",
+    "all_22_browser_test_files_attempted"
   ],
   "state": {
     "branch": "fix/character-resource-cleanup",
@@ -16,7 +17,19 @@
     "worktree": "/workspace/twodo-buildings",
     "building_import": "blocked_each_asset_exceeds_32_MiB_transfer_limit",
     "browser_logs": "/tmp/twodo-character-cleanup-tests",
-    "outfit_test": "synced_profile_then_timed_out_opening_explore_closeup"
+    "outfit_test": "synced_profile_then_timed_out_opening_explore_closeup",
+    "browser_results": {
+      "passed": 17,
+      "failed": [
+        23,
+        21,
+        11,
+        17
+      ],
+      "harness_timeout": [
+        13
+      ]
+    }
   },
-  "next": "complete_browser_regressions_then_import_buildings_from_accessible_links"
+  "next": "review_draft_cleanup_failures_and_obtain_accessible_building_assets"
 }

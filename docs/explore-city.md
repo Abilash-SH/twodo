@@ -14,6 +14,13 @@ Explore uses the owner-supplied male and female Meshy GLBs with their Walking, R
 (standing plays the idle). There is no sitting clip; sitting, facial actions and reactions have been removed
 from the PWA. See [character assets](characters.md).
 
+## Building import status
+
+The next building replacement is blocked until its three supplied GLBs are accessible: each
+attachment exceeds the transfer limit. Existing map geometry and collision routes remain in place.
+Character renderer maintenance preserves the current models, movement and outfits while releasing
+resources after cancelled or failed loads; see `tests/character-lifecycle.cjs`.
+
 ## Waterfront clouds
 
 Two horizontal cloud layers appear at different apparent scales above the city. A thicker
