@@ -17,10 +17,11 @@ function Preview({ models, outfits, names, home, size, active = true }: { models
   const [status, setStatus] = useState('Loading characters');
   const modelKey = models.join('|'), outfitKey = outfits.join('|');
   const wearing = useRef(outfits); wearing.current = outfits;
+  const activity = useRef(active); activity.current = active;
   useEffect(() => {
     const abort = new AbortController();
     import('@/lib/characters/preview').then(m => m.mountPreview(canvas.current!, modelKey.split('|') as CharacterModel[], abort.signal, false, wearing.current)).then(h => {
-      if (abort.signal.aborted) h.destroy(); else { handle.current = h; setStatus(''); h.outfits(wearing.current); }
+      if (abort.signal.aborted) h.destroy(); else { handle.current = h; h.active(activity.current); setStatus(''); h.outfits(wearing.current); }
     }).catch(() => { if (!abort.signal.aborted) setStatus('Characters unavailable'); });
     return () => { abort.abort(); handle.current?.destroy(); handle.current = null; };
   }, [modelKey]);

@@ -10,6 +10,12 @@ Tokens live in `src/styles/01-tokens.css` (and the "Twodo look" overrides in `21
 animations read the same values from `src/lib/motion.ts`. Never hard-code a colour, duration, easing or layer number
 that has a token.
 
+## Character preview lifetime
+
+A preview that finishes loading after its screen is covered must remain paused. Failed or cancelled
+loads release their instance resources; delayed outfit loads cannot revive a removed preview.
+This maintenance preserves the supplied characters, outfits and existing visual design.
+
 ## 1. Principles
 
 1. **Two people, two colours.** Everything that belongs to one of you carries that person's colour. Everything

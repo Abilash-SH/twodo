@@ -1,36 +1,37 @@
 {
-  "goal": "complete_meshy_character_replacement",
+  "goal": "import_supplied_buildings_and_audit_characters",
   "done": [
-    "remote_checkpoint",
-    "validated_supplied_glbs",
-    "owner_selected_original_stationary_pose",
-    "replaced_web_character_entry_points",
-    "removed_old_assets_and_controllers",
-    "unit_models_and_presence_passed",
-    "preserved_original_glb_hashes",
-    "verified_both_models_in_browser",
-    "removed_legacy_runtime_assets",
-    "measured_walk_run_stride_rates",
-    "shared_profile_thumbnails",
-    "retained_private_cache_erase_behavior",
-    "added_supplied_idle_clip"
+    "read_claude_character_updates",
+    "confirmed_main_through_pr_71",
+    "attempted_three_building_downloads",
+    "fixed_character_resource_cleanup",
+    "targeted_failure_tests_passed",
+    "character_lifecycle_regressions_passed",
+    "production_and_offline_builds",
+    "pairing_and_character_browser_tests_passed",
+    "all_22_browser_test_files_attempted",
+    "draft_cleanup_pr_opened"
   ],
   "state": {
-    "branch": "feat/meshy-character-replacement",
-    "base": "77bd072",
-    "checkpoint": "checkpoint/before-meshy-replacement",
-    "available_clips": [
-      "Walking",
-      "Running",
-      "Idle"
-    ],
-    "missing_clips": [
-      "Sit"
-    ],
-    "clip_policy": "idle_when_standing_no_sit",
-    "runtime_tests": "/tmp/twodo-meshy-tests",
-    "previews": "/workspace/twodo-preview/meshy",
-    "native_mobile": "separate_project_outside_PWA_scope"
+    "branch": "fix/character-resource-cleanup",
+    "base": "673913f",
+    "worktree": "/workspace/twodo-buildings",
+    "building_import": "blocked_each_asset_exceeds_32_MiB_transfer_limit",
+    "browser_logs": "/tmp/twodo-character-cleanup-tests",
+    "outfit_test": "synced_profile_then_timed_out_opening_explore_closeup",
+    "browser_results": {
+      "passed": 17,
+      "failed": [
+        23,
+        21,
+        11,
+        17
+      ],
+      "harness_timeout": [
+        13
+      ]
+    },
+    "pr": "https://github.com/Abilash-SH/twodo/pull/72"
   },
-  "next": "complete_final_browser_suite_and_open_review_pr"
+  "next": "review_draft_cleanup_failures_and_obtain_accessible_building_assets"
 }

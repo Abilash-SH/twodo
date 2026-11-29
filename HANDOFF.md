@@ -3,7 +3,34 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-29 (Explore clouds).
+Last updated: 2026-11-29 (character resource cleanup).
+
+## Character resource cleanup
+
+Draft PR [#72](https://github.com/Abilash-SH/twodo/pull/72), branch `fix/character-resource-cleanup`, starts at `673913f`, including the idle, faster run
+and outfit work. Aborted wardrobe initialization and a thumbnail renderer creation failure
+now release their cloned materials and skeletons. A partial preview load releases the
+successful models too. Late outfit completions cannot update destroyed actors. Home previews apply their covered
+state as soon as an asynchronous model load finishes.
+`tests/character-lifecycle.cjs` covers these failure paths.
+
+The building replacement is pending access to three large supplied GLBs. All three exceed
+the attachment transfer limit. Obtain accessible source assets before replacing map geometry.
+
+### Verification for resource cleanup
+
+Install (offline cache, scripts disabled), typecheck, production Turbopack build, webpack test/offline
+exports and the character lifecycle, courtyard, velocity, performance and courtyard-rules tests passed.
+All 22 available Chromium e2e files ran: 17 passed, 4 failed and 1 hit the harness time limit.
+Failures remain unresolved; their relationship to this patch has not been established:
+- 23: outfit sync/Home rendering passed; clicking View avatar timed out.
+- 21: movement, partner position and running passed; waiting to enter the Loft timed out.
+- 11: draft restoration passed; offline startup after applying the update failed.
+- 17: waiting for Home's `#boardAdd` timed out.
+- 13: reached the 250-second harness cap after task completion/Undo; remaining checks unverified.
+Browser rendering used software-rendered Chromium, not a physical iPhone. Logs are at
+`/tmp/twodo-character-cleanup-tests`; captures at `/workspace/twodo-preview/character-cleanup`.
+Keep the PR in draft pending investigation and physical-device checks. Building replacement remains blocked.
 
 ## Colour outfits (2026-11-29, Claude)
 

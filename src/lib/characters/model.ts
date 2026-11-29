@@ -15,7 +15,9 @@ const STRIDE = {
 };
 const loaded = new Map<CharacterModel, Promise<GLTF>>();
 export function makeRenderer(canvas: HTMLCanvasElement) {
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+  if (!context || context.isContextLost()) throw new Error('WebGL 2 is unavailable');
+  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.setClearColor(0, 0);
@@ -83,13 +85,24 @@ export async function loadCharacter(sex: CharacterModel, signal: AbortSignal, ou
       const worn = wearable(mesh.material as T.MeshStandardMaterial, sex); wardrobe.push(worn); mesh.material = worn.material;
     }
   });
+  let disposed = false;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    const skeletons = new Set<T.Skeleton>();
+    root.traverse(o => { if ((o as T.SkinnedMesh).isSkinnedMesh) skeletons.add((o as T.SkinnedMesh).skeleton); });
+    skeletons.forEach(skeleton => skeleton.dispose());
+    wardrobe.forEach(({ material }) => material.dispose());
+    root.removeFromParent();
+  };
   let wanted: OutfitId = 'original';
   /** put on an outfit (the garment mask loads the first time one is worn) */
   async function wear(id: OutfitId) {
+    if (disposed || signal.aborted) return;
     wanted = id;
     const chosen = outfitById(id);
     const mask = 'top' in chosen ? await maskOf(sex) : null;
-    if (wanted !== id) return;
+    if (disposed || signal.aborted || wanted !== id) return;
     for (const { uniforms } of wardrobe) {
       if (!mask || !('top' in chosen)) { uniforms.uOutfitOn.value = 0; continue; }
       uniforms.uOutfitMask.value = mask; uniforms.uOutfitOn.value = 1;
@@ -97,53 +110,52 @@ export async function loadCharacter(sex: CharacterModel, signal: AbortSignal, ou
       uniforms.uShoes.value.setStyle(chosen.shoes, T.SRGBColorSpace);
     }
   }
-  if (outfit !== 'original') await wear(outfit);
-  signal.throwIfAborted();
-  root.traverse(o => { if ((o as T.Mesh).isMesh) o.frustumCulled = false; });
-  const holder = new T.Group();
-  holder.add(root);
-  const head = root.getObjectByName('Head');
-  if (!head) throw new Error('Character head is unavailable');
-  const mixer = new T.AnimationMixer(root);
-  const actions = new Map<Movement, T.AnimationAction>();
-  for (const [name, clipName] of [['idle', 'Idle'], ['walk', 'Walking'], ['run', 'Running']] as const) {
-    const clip = gltf.animations.find(c => c.name === clipName);
-    if (!clip) throw new Error(`Character is missing ${clipName}`);
-    actions.set(name, mixer.clipAction(clip));
-  }
-  // Standing is the supplied idle clip, from a different moment for each figure so the two of you never move in step.
-  // The first frame is applied at once, so a figure (and a profile picture) is never seen in the bind pose.
-  let current: Movement = 'idle', action: T.AnimationAction | undefined = actions.get('idle')!;
-  action.play(); mixer.update(0);
-  // stand the figure on the ground as it stands in the idle's first frame
-  root.updateMatrixWorld(true);
-  const bounds = new T.Box3().setFromObject(root, true);
-  root.position.y -= bounds.min.y;
-  action.time = Math.random() * action.getClip().duration; mixer.update(0);
-  return {
-    holder, head, height: bounds.max.y - bounds.min.y,
-    outfit: wear,
-    mode(next: Movement, reduced: boolean) {
-      if (reduced) next = 'idle';
-      if (next === current) return;
-      const previous = action;
-      action = actions.get(next)!;
-      action.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
-      if (previous) previous.crossFadeTo(action, reduced ? 0 : .22, false);
-      current = next;
-    },
-    speed(metresPerSecond: number) {
-      if (action && current !== 'idle') action.setEffectiveTimeScale(Math.max(0, metresPerSecond) / STRIDE[sex][current]);
-    },
-    /** with Reduce Motion the figure holds still in its standing pose */
-    update(seconds: number, reduced: boolean) { mixer.update(reduced ? 0 : seconds); },
-    destroy() {
-      mixer.stopAllAction(); mixer.uncacheRoot(root);
-      const skeletons = new Set<T.Skeleton>();
-      root.traverse(o => { if ((o as T.SkinnedMesh).isSkinnedMesh) skeletons.add((o as T.SkinnedMesh).skeleton); });
-      skeletons.forEach(skeleton => skeleton.dispose());
-      wardrobe.forEach(({ material }) => material.dispose()); // its own copies only; the textures are shared
-      holder.removeFromParent();
-    },
-  };
+  try {
+    if (outfit !== 'original') await wear(outfit);
+    signal.throwIfAborted();
+    root.traverse(o => { if ((o as T.Mesh).isMesh) o.frustumCulled = false; });
+    const holder = new T.Group();
+    holder.add(root);
+    const head = root.getObjectByName('Head');
+    if (!head) throw new Error('Character head is unavailable');
+    const mixer = new T.AnimationMixer(root);
+    const actions = new Map<Movement, T.AnimationAction>();
+    for (const [name, clipName] of [['idle', 'Idle'], ['walk', 'Walking'], ['run', 'Running']] as const) {
+      const clip = gltf.animations.find(c => c.name === clipName);
+      if (!clip) throw new Error(`Character is missing ${clipName}`);
+      actions.set(name, mixer.clipAction(clip));
+    }
+    // Standing is the supplied idle clip, from a different moment for each figure so the two of you never move in step.
+    // The first frame is applied at once, so a figure (and a profile picture) is never seen in the bind pose.
+    let current: Movement = 'idle', action: T.AnimationAction | undefined = actions.get('idle')!;
+    action.play(); mixer.update(0);
+    // stand the figure on the ground as it stands in the idle's first frame
+    root.updateMatrixWorld(true);
+    const bounds = new T.Box3().setFromObject(root, true);
+    root.position.y -= bounds.min.y;
+    action.time = Math.random() * action.getClip().duration; mixer.update(0);
+    return {
+      holder, head, height: bounds.max.y - bounds.min.y,
+      outfit: wear,
+      mode(next: Movement, reduced: boolean) {
+        if (reduced) next = 'idle';
+        if (next === current) return;
+        const previous = action;
+        action = actions.get(next)!;
+        action.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
+        if (previous) previous.crossFadeTo(action, reduced ? 0 : .22, false);
+        current = next;
+      },
+      speed(metresPerSecond: number) {
+        if (action && current !== 'idle') action.setEffectiveTimeScale(Math.max(0, metresPerSecond) / STRIDE[sex][current]);
+      },
+      /** with Reduce Motion the figure holds still in its standing pose */
+      update(seconds: number, reduced: boolean) { mixer.update(reduced ? 0 : seconds); },
+      destroy() {
+        mixer.stopAllAction(); mixer.uncacheRoot(root);
+        dispose();
+        holder.removeFromParent();
+      },
+    };
+  } catch (error) { dispose(); throw error; }
 }
