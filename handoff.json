@@ -1,6 +1,23 @@
 {
   "goal": "explore_clouds",
-  "done": ["confirmed_prs_62_to_66_merged", "branched_latest_main", "layered_cloud_renderer"],
-  "state": {"base": "40c0e5e", "branch": "feat/explore-clouds", "worktree": "/workspace/twodo-clouds"},
-  "next": "verify_build_and_render_clouds"
+  "done": [
+    "confirmed_prs_62_to_66_merged",
+    "branched_latest_main",
+    "layered_cloud_renderer",
+    "production_build",
+    "typecheck",
+    "courtyard_velocity_performance_rules",
+    "pairing",
+    "noon_sunset_portrait_landscape",
+    "screenshots_shown"
+  ],
+  "state": {
+    "base": "40c0e5e",
+    "branch": "feat/explore-clouds",
+    "worktree": "/workspace/twodo-clouds",
+    "preview": "/workspace/twodo-preview/clouds",
+    "test_logs": "/tmp/twodo-cloud-tests",
+    "paired_e2e": "retry_needed_without_shared_capture"
+  },
+  "next": "open_draft_then_complete_paired_verification"
 }
