@@ -229,6 +229,11 @@ with your partner, dimmed until they are near); an opaque panel, never a blur. `
 Moments are two pillars, one each, in your own colour with your first name and your latest photo.
 `docs/explore-city.md`, "Two Moments pillars".
 
+**Waterfront clouds.** Use a varied lower bank and a thinner distant layer. At noon,
+keep soft grey undersides and bright edges. At sunset, let the sunlight warm the clouds
+while preserving their shaded shapes and the clear horizon. Cloud drift follows Explore's
+existing rendering pause and Reduce Motion.
+
 **Clear sunset and two coloured houses, 2026-11-28 (fourth request).** Sunsets are clear, never hazy: a small crisp
 sun with a soft halo (only the sun blooms; the sky stays under the bloom's threshold), gold at the horizon, peach and
 pink above it, blue overhead, a glitter path on the lake and clouds lit gold and pink from below; only the sides

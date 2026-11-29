@@ -4,6 +4,7 @@
  *  also become the city's reflections (an environment map made from the dome alone). All painted on the phone;
  *  nothing is downloaded. */
 import * as T from 'three';
+import { buildClouds } from './clouds';
 import { seededNoise } from './city-art';
 import type { Daylight } from './daylight';
 import { starAt, skyVector } from './astronomy';
@@ -228,59 +229,7 @@ export function buildSky(scene: T.Scene) {
   const moonTint = new T.Color(), warmMoon = new T.Color('#ffc38a'), paleMoon = new T.Color('#f3f1ea');
   const ease = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-  // Soft clouds, painted once. Each cloud is two sprites: lit from above by day, and from below at sunset (gold
-  // towards the sun, pink away from it), crossfaded by the hour.
-  function cloudPicture(fromBelow: boolean) {
-    return keep(canvasTexture(512, 256, c => {
-      const r = seededNoise(77), puffs: [number, number, number][] = [];
-      for (let i = 0; i < 34; i++) {
-        const x = 70 + r() * 372, s = 22 + r() * 40, rise = Math.max(0, 1 - Math.abs(x - 256) / 190) * 34 * r();
-        puffs.push([x, 156 - s * (.3 + r() * .5) - rise, s]);
-      }
-      // the body: round puffs with soft but definite edges, heaped higher in the middle
-      for (const [x, y, s] of puffs) {
-        const g = c.createRadialGradient(x, y, 0, x, y, s);
-        g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.7, 'rgba(255,255,255,.72)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        c.fillStyle = g; c.beginPath(); c.arc(x, y, s, 0, Math.PI * 2); c.fill();
-      }
-      // a flatter base, as low clouds have
-      c.globalCompositeOperation = 'destination-out';
-      const base = c.createLinearGradient(0, 150, 0, 182);
-      base.addColorStop(0, 'rgba(0,0,0,0)'); base.addColorStop(1, 'rgba(0,0,0,1)');
-      c.fillStyle = base; c.fillRect(0, 150, 512, 106);
-      // shade the puffs top to bottom: source-atop keeps the alpha, so only the light changes
-      c.globalCompositeOperation = 'source-atop';
-      const shade = c.createLinearGradient(0, 40, 0, 176);
-      if (fromBelow) { shade.addColorStop(0, 'rgba(70,60,90,.7)'); shade.addColorStop(.55, 'rgba(255,255,255,0)'); shade.addColorStop(1, 'rgba(255,255,255,.35)'); }
-      else { shade.addColorStop(0, 'rgba(255,255,255,.25)'); shade.addColorStop(1, 'rgba(120,130,150,.35)'); }
-      c.fillStyle = shade; c.fillRect(0, 0, 512, 256);
-      // each puff catches the light on one side: underneath at sunset, on top by day
-      for (const [x, y, s] of puffs) {
-        const ly = y + (fromBelow ? s * .45 : -s * .45), g = c.createRadialGradient(x, ly, 0, x, ly, s * .8);
-        g.addColorStop(0, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        c.fillStyle = g; c.fillRect(x - s, ly - s, s * 2, s * 2);
-      }
-    }));
-  }
-  const dayMap = cloudPicture(false), duskMap = cloudPicture(true);
-  const clouds = new T.Group();
-  sky.add(clouds);
-  const cloudParts: { day: T.SpriteMaterial; dusk: T.SpriteMaterial; sprite: T.Sprite }[] = [];
-  const cr = seededNoise(31);
-  for (let i = 0; i < 11; i++) {
-    const a = i / 11 * Math.PI * 2 + cr() * .4, dist = 95 + cr() * 22, y = 34 + cr() * 30;
-    const sx = 34 + cr() * 30, sy = 13 + cr() * 9;
-    const pair = [dayMap, duskMap].map((map, k) => {
-      const material = keep(new T.SpriteMaterial({ map, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
-      const sprite = new T.Sprite(material);
-      sprite.position.set(Math.cos(a) * dist, y, Math.sin(a) * dist);
-      sprite.scale.set(sx, sy, 1);
-      sprite.renderOrder = -7 + k * .1;
-      clouds.add(sprite);
-      return { material, sprite };
-    });
-    cloudParts.push({ day: pair[0].material, dusk: pair[1].material, sprite: pair[0].sprite });
-  }
+  const clouds = buildClouds(sky, domeGeometry);
 
   // A shooting star now and then on a clear night (not with Reduce Motion: drift() does not run then): a short bright
   // streak that crosses part of the sky in under a second, its tail fading.
@@ -294,7 +243,7 @@ export function buildSky(scene: T.Scene) {
   sky.add(streak);
   const meteorRandom = seededNoise(613), from = new T.Vector3(), along = new T.Vector3();
   let nightSky = 0, meteorIn = 6, meteorAge = -1;
-  const sunDir = new T.Vector3(), at = new T.Vector3(), white = new T.Color(1, 1, 1), shade = new T.Color(), warm = new T.Color(), pink = new T.Color(), lit = new T.Color();
+  const sunDir = new T.Vector3();
   return {
     reflectionScene,
     /** colour the sky for this moment */
@@ -344,26 +293,13 @@ export function buildSky(scene: T.Scene) {
       starGeometry.attributes.position.needsUpdate = true;
       starGeometry.attributes.tint.needsUpdate = true;
 
-      shade.set(d.zenith).lerp(lit.set(d.middle), .35).multiplyScalar(1.25);
-      warm.set(d.glow); pink.set(d.middle);
-      // the clock's rotation of the cloud ring changes which clouds face the sun: measure in world space
-      clouds.updateMatrixWorld();
-      const evening = Math.min(1, d.golden * 1.4) * (1 - d.night);
-      for (const part of cloudParts) {
-        const dir = part.sprite.getWorldPosition(at).normalize();
-        const near = Math.pow(Math.max(0, dir.dot(sunDir)), 2);
-        const base = .55 + d.day * .3 - d.night * .2;
-        part.day.color.copy(shade).lerp(white, d.day);
-        part.day.opacity = base * (1 - .75 * evening);
-        part.dusk.color.copy(pink).lerp(warm, Math.min(1, .35 + near * 1.3)).multiplyScalar(1.05 + near * .25);
-        part.dusk.opacity = .95 * evening;
-      }
+      clouds.update(d);
     },
     /** the sky is far away: it stays centred on the camera, so the sun is seen where its light comes from */
     centre(eye: T.Vector3) { sky.position.copy(eye); },
     /** clouds drift slowly while the city is awake */
     drift(seconds: number) {
-      clouds.rotation.y += seconds * .0025; starUniforms.time.value = (starUniforms.time.value + seconds) % 1000;
+      clouds.drift(seconds); starUniforms.time.value = (starUniforms.time.value + seconds) % 1000;
       if (nightSky < .8) { streak.visible = false; return; }
       if (meteorAge < 0 && (meteorIn -= seconds) <= 0) {
         // somewhere 25–60° up, crossing 12–20° of sky
@@ -384,7 +320,7 @@ export function buildSky(scene: T.Scene) {
         streak.visible = true;
       }
     },
-    dispose() { disposables.forEach(item => item.dispose()); sky.removeFromParent(); },
+    dispose() { clouds.dispose(); disposables.forEach(item => item.dispose()); sky.removeFromParent(); },
   };
 }
 
