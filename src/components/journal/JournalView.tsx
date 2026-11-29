@@ -1,9 +1,9 @@
 'use client';
-/* Twodo · the journal, one page each per day (asked for on 2026-11-18, like the iPhone app): "only for the same day i
-   need it to enter and for seeing previous days i need to select days". A week strip (and a calendar for any earlier
+/* Twodo · the journal, one page each per day (2026-11-18, like the iPhone app): only today's page is
+   written, and earlier days are picked by day. A week strip (and a calendar for any earlier
    day) picks the day; both characters stand on a stage washed in your two colours; a sheet over it holds the day and
    both pages. Only today's page can be written (a plain box and Post); earlier days are read-only; days to come
-   can't be picked. No prompts, no hearts, nothing private, no counts (asked for 2026-11-18: "clumsy").
+   can't be picked. No prompts, no hearts, nothing private, no counts (2026-11-18: kept uncluttered).
    Records are the thread's posts, by the day they were written (lib/journal.ts). Data: docs/journal-and-planner.md */
 import { useEffect, useRef, useState } from 'react';
 import { avatarOf } from '@/lib/characters';

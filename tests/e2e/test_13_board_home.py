@@ -1,4 +1,4 @@
-"""Home when signed in (after the owner's reference): a big hello with what today holds in your character's voice (tap
+"""Home when signed in: a big hello with what today holds in your character's voice (tap
 your character for the next thing), a fanned stack of cards (Today, your partner, the journal, this week) that match
 the To-dos screen, swiped or brought up by their dots, each opening one screen; the two of you as characters (your
 partner's opens the chat); a floating bar (Home, To-dos, Journal, Chat) with Add a to-do beside it; ticking a to-do

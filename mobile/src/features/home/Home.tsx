@@ -1,4 +1,4 @@
-/* Twodo · Home (after the owner's reference): who you are and who you're with at the top, a big hello, then a fanned
+/* Twodo · Home: who you are and who you're with at the top, a big hello, then a fanned
    stack of cards for what matters today (to-dos, your partner, the journal, the week), and the two characters.
    A card shows a count or a nudge, never the content of a message or a page. Tapping a card opens its tab.
    Preview build: the to-do numbers are samples until the to-do screens come (phase 3); the journal card reads the

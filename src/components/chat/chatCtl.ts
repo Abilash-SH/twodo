@@ -226,7 +226,7 @@ export const ChatCtl = {
     if (FX.isBubble(m.fx)) { if (m.fx === 'ink') playBubbleFx(el, 'pop'); else { playBubbleFx(el, m.fx!, this.body()); this.animUntil = Date.now() + 2700; } }
     else { playBubbleFx(el, 'pop'); setTimeout(() => playScreenFx(m.fx!, { from: this.center(el), text: m.t, mine: m.f === L.auth!.uid }), 250); }
   },
-  // When the chat opens, play the effect of the newest unseen message from your partner (like iMessage)
+  // When the chat opens, play the effect of the newest unseen message from your partner
   playPending() {
     const me = L.auth!.uid, cand = Object.values(Chat.msgs).filter(m => m.f !== me && m.fx && !m.del && !Chat.played[m.id] && Date.now() - m.ts < 864e5).sort((a, b) => (a.id < b.id ? -1 : 1));
     cand.forEach(m => { Chat.played[m.id] = 1; }); Chat.saveSoon();

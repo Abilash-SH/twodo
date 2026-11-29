@@ -28,14 +28,13 @@ Chromium cannot reproduce Safari's compositor, real keyboard animation timing, t
 
 No encryption, sync format, data sanitization, storage key, dependency, production configuration, CSP or third-party-origin changes. Passcodes stay in transient component state and flow directly into the existing vault methods. Existing vault tests check encrypted-at-rest storage, wrong-code rejection, background auto-lock and secret exclusion from ordinary storage/counts/views. Passcode-change coverage verifies that changing the wrapper leaves the encrypted vault payload unchanged. Gesture listeners/timers are cleaned up, cancellation never commits a dismiss, and no HTML strings or inline scripts are added to product code.
 
-## Explore portrait fullscreen — reference comparison (2026-11-28)
+## Explore portrait fullscreen (2026-11-28)
 
-Owner's request: Explore should fill the portrait screen like other installed city apps; prefer genuine edge-to-edge
-over merely tinting the status bar. The manifest requests fullscreen, Apple metadata is capable and
+Goal: Explore fills the portrait screen; prefer genuine edge-to-edge over merely tinting the status bar. The manifest requests fullscreen, Apple metadata is capable and
 black-translucent, viewport-fit is cover, and Twodo keeps its own fixed inset sizing and keyboard-aware VisualViewport
 measurements. Paint the actual html/body and shell with the existing validated sky tint while Explore is
 foregrounded, not only theme-color. Restore the ordinary theme when leaving or opening another screen, sheet or
-keyboard. Nothing is copied from any other app or repository.
+keyboard.
 
 WebKit reports https://bugs.webkit.org/show_bug.cgi?id=301994 and
 https://bugs.webkit.org/show_bug.cgi?id=317153 show OS-owned chrome and installation-time differences.

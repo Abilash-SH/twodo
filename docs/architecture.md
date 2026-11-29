@@ -317,7 +317,7 @@ hosting. Their rules move to section 6.
 Two original characters, female and male, drawn in a soft 3D style (big eyes, rounded shapes, light from the top left).
 Each of you picks a look, a skin tone and a hair colour, and your character wears your colour. They are the heart of
 every screen: they greet, cheer, react and keep each other company. One design system keeps it consistent and fast.
-(Chosen 2026-11-18 from the owner's reference of a 3D avatar app; they replace the six blob characters.)
+(Chosen 2026-11-18 for a soft 3D look; they replace the six blob characters.)
 
 ### Principles
 
@@ -349,7 +349,7 @@ every screen: they greet, cheer, react and keep each other company. One design s
 - They're drawn in react-native-svg, split into parts (back hair, legs, hoodie, head, arms, shadow) so a mood can move
   one part. Each surface has a light-to-shade gradient, with highlights on the hair and eyes and soft shadows under
   the fringe, the chin and the feet. Six skin tones and five hair colours; the hoodie is the person's colour.
-- **True 3D renders** (like the reference) would need a 3D artist or rendered images. The component's API stays the
+- **True 3D renders** would need a 3D artist or rendered images. The component's API stays the
   same, so drawings could be swapped for images later without touching any screen.
 - **Moods:** idle, happy, wave, hop, cheer, love, think and sleepy. Each is a short animation built from the motion
   tokens.
@@ -379,8 +379,7 @@ Screens are built only from these components and the tokens. A lint rule rejects
 
 ### Navigation
 
-Four tabs, Home, To-dos, Journal and Chat, switched from a floating dark pill near the bottom (after the owner's
-reference); the chosen tab is a light circle. Screens leave room for it. The Playground, where you change how you both
+Four tabs, Home, To-dos, Journal and Chat, switched from a floating dark pill near the bottom; the chosen tab is a light circle. Screens leave room for it. The Playground, where you change how you both
 look, opens on top of the tabs from your picture on Home.
 
 ### Accessibility

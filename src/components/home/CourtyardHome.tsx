@@ -43,7 +43,6 @@ const NEAR_LABELS = { tasks: 'Task patch', workbench: 'Use workbench', journal: 
 const RESIDENTS = ['f13', 'm12', 'f11', 'm04', 'f05', 'm08']; // never m06 or f03: the couple looks are made from them
 /** a person's colour as the page draws it (one of the palette's, set in Settings) */
 const hueOf = (k: 'a' | 'b') => getComputedStyle(document.documentElement).getPropertyValue(`--c-${person(k).color}`).trim();
-const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function TaskPatch() {
   useApp();
@@ -61,7 +60,6 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   void v;
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stick = useRef<HTMLButtonElement>(null), knob = useRef<HTMLSpanElement>(null);
   const plate = useRef<HTMLDivElement>(null);
-  const [time, setTime] = useState(clock);
   // until the city reports the sky it drew, the status bar takes this hour's sky
   const earlyTint = useMemo(() => daylight(new Date()).zenith, []);
   const world = useRef<WorldScene | null>(null);
@@ -87,7 +85,6 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const residents = useMemo(() => RESIDENTS.map(id => PEOPLE.find(p => p.id === id)!)
     .filter(p => p && p.id !== myPerson.id && p.id !== theirPerson.id).slice(0, 3)
     .map(p => ({ url: modelUrl(p), gender: p.look === 'male' ? 'm' as const : 'f' as const })), [myPerson.id, theirPerson.id]);
-  useEffect(() => { const t = setInterval(() => setTime(clock()), 20000); return () => clearInterval(t); }, []);
   const tint = report.tint || earlyTint;
   // Request true edge-to-edge via the manifest. On iOS builds that reserve/blur the status bar, paint the actual
   // document edge as well as the theme meta. Do not let a parked city tint chat, sheets or the keyboard.
@@ -241,7 +238,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
         </div>
         {!report.ready || failed ? <div className="world-fallback" role="status"><b>{failed ? 'Our place couldn’t load' : 'Preparing our place…'}</b><span>{failed ? 'Your to-dos, journal and chat are still available below.' : 'Your controls are ready while the world loads.'}</span>{failed ? <button type="button" onClick={() => setAttempt(n => n + 1)}>Try 3D again</button> : null}</div> : null}
         {report.ready && !failed ? <>
-          <div className="world-hint"><small>{report.phase || 'Today'} · <time>{time}</time></small><b>{WHERE[report.where || 'plaza']}</b><span>Drag to look around</span></div>
+          <p className="sr" role="status">{WHERE[report.where || 'plaza']}</p>
           <div className="world-travel">
             <button type="button" className="world-find" onClick={() => world.current?.find()} aria-label={`Find ${name}`}>Find {name}</button>
             <button type="button" className="world-bench" onClick={() => world.current?.bench()}>Bench</button>

@@ -104,18 +104,18 @@ for dark mode). `--me-c` and `--pt-c` are set from those choices, so every rule 
 - **Menus.** Open from the thing that was pressed, above the sheet layer. At most seven items; destructive last.
 - **The island.** One short line, an optional second line, at most one button. It never takes focus, never covers a
   focused field, and leaves by itself.
-- **Home.** After the owner's reference (2026-11-18), the same as the iPhone app: your picture (Settings, with a dot
+- **Home.** Since 2026-11-18, the same as the iPhone app: your picture (Settings, with a dot
   for an update or a sync problem) and name with "with Deiva", your partner's chip on the right (their portrait, a
   count of what's new, never a message's text; it opens your chat). A big rounded "Hello, name!" and, under it, what
   today holds in your character's voice (tap the line for the next thing). Then **one card** (2026-11-18: "just one
   card is enough"): Today, a wide wash of yellow into orange with a dark *Today* badge, how many to-dos are left in big
   rounded capitals and the next one with a time, and a sun in a soft circle. Tap it to open Today. It counts your to-dos and the shared ones only (2026-11-23): under your name, for both of you,
   or made by you for no one; your partner's own are left out, and Today opens on the same (its *All* shows theirs). **Above it, the two
-  of you** (2026-11-25: "Don't stand on the card… animations, movements"): realistic 3D people, full height, standing
+  of you** (2026-11-25, moving off the card): realistic 3D people, full height, standing
   free on Home's background with a soft shadow at your feet, yours on the left; they move by motion capture (look
   around, stretch, walk somewhere and turn back, turn to each other and wave). A sideways drag on one of you turns
-  them all the way round; a tap and they wave. `docs/characters.md`, "Moving". Below, **Moments with Deiva** (2026-11-25, in place of reactions:
-  "like Instagram's Instants or Locket, to share images at one tap"): her latest photo, big and rounded like a photo on
+  them all the way round; a tap and they wave. `docs/characters.md`, "Moving". Below, **Moments with Deiva** (2026-11-25, in place of reactions,
+  one-tap photo sharing): her latest photo, big and rounded like a photo on
   the fridge, with her picture, when and the caption on dark glass strips (the dock's colour). Under it a row: your
   own last one (ringed in your colour, once you have shared one), a big shutter in the middle (a ring in `--label`
   around your colour) and your photo library. The shutter opens the camera in one tap; you see the picture once with
@@ -192,7 +192,7 @@ versions. The loft still opens Journal and the garage still opens the workbench 
 locally with batched geometry and static lighting. The train uses the existing render loop while it is awake.
 The city rests behind other screens or when hidden, and the train stands still in Reduce Motion.
 
-**Sharper, 2026-11-28 (second request: "nice graphics, sharp edges and characters").** A violet night over the
+**Sharper, 2026-11-28 (second pass: nicer graphics, sharp edges and characters).** A violet night over the
 city: a gradient sky with stars, a ringed planet and light streaks. Neon is brighter than white and blooms; signs
 and lit windows glow; tower edges carry neon strips; holograms float in front of towers; the street reflects the
 neon. Your partner has a name plate in their colour; three city residents (dancer, fan, photographer) stand
@@ -207,8 +207,8 @@ If iOS reserves the status bar, the actual page edge takes the colour of the ren
 rather than the app's light background. A bounded physical-screen gap may extend the foreground city scenery
 only at rest on installed iOS; the bottom controls keep their original visible-viewport clearance.
 True under-bar rendering must be verified on the target iPhone. Home's header steps aside for a **couple badge** (your own two profile photos overlapping, or your initials on your colours; both
-first names, a green dot and "… is here" when your partner is live); the place and the time of day ("Sunset ·
-5:40 PM", "Lakeside") sit under it, and the way out is a round × top right. The light follows the phone's clock:
+first names, a green dot and "… is here" when your partner is live), and the way out is a round × top right.
+There is no place or clock panel: the city itself shows where you are and the hour (screen readers hear the place). The light follows the phone's clock:
 blue days with soft shadows, gold and pink sunsets, a navy night with stars, the moon, lit windows and street lamps.
 Surfaces are real materials (glass, concrete, charcoal, granite, wood, water); signs are charcoal with one coloured
 bar and white letters. Neon is a night accent only and bloom stays subtle. Birds fly by day and at sunset. Panels
@@ -369,7 +369,7 @@ The same Twodo, drawn natively. Everything above applies; this is what is specif
   types, sleepy while they're away); a moment is a short reaction to something that happened (happy, wave, hop,
   cheer, love), at most one per character every few seconds, none with Reduce Motion. Only Views move, on the UI
   thread; the drawing never re-renders during a motion. Lists use still characters.
-- **Home.** After the owner's reference: your picture and name with your partner's chip (online dot, a count of new
+- **Home.** Your picture and name with your partner's chip (online dot, a count of new
   messages) at the top, a big "Hello", then a fanned stack of cards: Today, your partner, the journal, the week. Each
   card is a wash of two colours with a dark badge in small capitals, the characters in the middle and big rounded
   capitals in ink. Swipe the top card away or tap a dot to bring another up; cards waiting in the fan show only their

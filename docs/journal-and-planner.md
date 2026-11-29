@@ -3,7 +3,7 @@
 Roadmap rule: a feature that needs a schema, storage or security change is written down before it is built.
 This is that note for two features asked for on 2026-11-15: a **weekly planner** and a **journal**.
 
-> **Changed the same day (2026-11-15, second request):** the journal is now **one shared thread of posts**, "raw":
+> **Changed the same day (2026-11-15, second pass):** the journal is now **one shared thread of posts**, unfiltered:
 > no prompts, no weather, no tabs and **no private journal**. See [The journal as a thread](#the-journal-as-a-thread)
 > below; the rest of this note describes the first version and still applies where it says so.
 
@@ -73,7 +73,7 @@ entry they belong to.
 
 ## The journal as a thread
 
-Asked for: "a continuous thread with just posting … keep it raw", and no private posts.
+Goal: one continuous, unfiltered thread of posts, and no private posts.
 
 | | Before (one page a day) | Now (a thread) |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Asked for: "a continuous thread with just posting … keep it raw", and no priva
 
 ## Hearts (2026-11-15)
 
-Asked for: a journal "more modern than Twitter, X or Threads". Besides the new look, a post can get a heart from the
+Goal: a journal that feels more modern than the usual social feeds. Besides the new look, a post can get a heart from the
 person who did not write it (a double tap, or the heart button; the button also takes it back).
 
 - **A heart is its own `journal` record**, id `us-h-<the post's id>-<who gave it>`, `text` always empty, never
@@ -109,8 +109,7 @@ person who did not write it (a double tap, or the heart button; the button also 
 
 ## The journal by day (2026-11-18)
 
-Asked for: "I dont need it like a threads … only for the same day i need it to enter and for seeing previous days i
-need to select days". The iPhone app got it first (#25); the web app followed (#29 by Codex, then the design).
+Goal: entries only for today, with earlier days reached by picking a day rather than scrolling a feed. The iPhone app got it first (#25); the web app followed (#29 by Codex, then the design).
 
 - **No new record, id or key.** The web journal reads the thread's posts (`us-p…`) by the day they were written
   (`date`). Your newest post from today is today's page: *Save page* edits it, or writes it if there is none yet.
@@ -119,7 +118,7 @@ need to select days". The iPhone app got it first (#25); the web app followed (#
 - **Only today.** `editPost` refuses a post from another day, and the screen only offers a writing box for today. If
   midnight passes while you type, your words stay and save to the new day; an untouched box starts the new day empty.
 - **Emptied, a page is deleted** (after a question): it is marked deleted and its words are removed, on both phones.
-- **Hearts** are no longer shown or given (2026-11-18: "do not have love like option for all the post"). Heart
+- **Hearts** are no longer shown or given (2026-11-18: not wanted on every post). Heart
   records already written stay as they are and are simply not shown. The box has no prompt; its button says *Post*.
 - **Why posts and not one record per day** (`us-<date>-<who>`, the app's shape): #29 had already written posts
   today, and keeping them needs no migration. Two phones of the same person can each start today's page offline;

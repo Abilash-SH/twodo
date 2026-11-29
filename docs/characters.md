@@ -1,11 +1,10 @@
 # Home with a character
 
-Asked for on 2026-11-15: "a home screen where a character has a role play model to select". Three concepts were drawn
+Goal on 2026-11-15: a Home led by a character you pick and give a role. Three concepts were drawn
 (a canvas: pick your character and role; A, a little room; B, your character tells you). **B was chosen** and is what
 is built. The characters are original, drawn for Twodo.
 
-**Changed 2026-11-18:** "I need characters like this instead of the previous ones. For male and female", from a 3D
-avatar reference. The six small characters were replaced by two original human characters, the same ones as in the
+**Changed 2026-11-18:** a female and a male character in a soft 3D style. The six small characters were replaced by two original human characters, the same ones as in the
 iPhone app (`mobile/`).
 
 **Changed again 2026-11-18 (web app):** "Characters do not look attractive in 2D. Make it as a 3D character with a
@@ -13,11 +12,11 @@ realistic look, like a perfect human-shaped one." Option A was chosen (real 3D m
 people come from **Microsoft Rocketbox** (115 rigged, realistic avatars, MIT license since 2020;
 `public/people/LICENSE-Rocketbox.md`). Fourteen are used, seven women and seven men of different skin tones.
 
-**Changed again 2026-11-25 (web app):** "It is still in 2D… I want those to be realistic 3D where it turns 360 degree,
-like that. Don't stand on the card, I want them to have some animations, movements like that." The two of you now
+**Changed again 2026-11-25 (web app):** from 2D drawings to realistic 3D people who turn all the way round and move
+about, off the card. The two of you now
 stand free on Home (no card), move by motion capture and turn all the way round under a finger (below, "Moving").
 
-**Your own avatar (2026-11-25):** "You two, from selfies": make one at Avaturn and import the .glb on the character
+**Your own avatar (2026-11-25):** made from a selfie: make one at Avaturn and import the .glb on the character
 screen; it replaces your Twodo person on both phones, encrypted (`docs/own-avatar.md`).
 
 ## Moving (web app, 2026-11-25)
@@ -78,11 +77,11 @@ screen; it replaces your Twodo person on both phones, encrypted (`docs/own-avata
 
 ### The couple looks (2026-11-28)
 
-Asked for: the two of us in Explore as in the owner's two character sheets (him: dark wavy hair, a full beard, an
+Goal: the two of us in Explore, dressed to the owner's private character notes (him: dark wavy hair, a full beard, an
 open olive overshirt over a cream tee, charcoal cargo joggers, white trainers, a tag on a chain, a watch; her: long
 dark-brown hair, light freckles, hoops, a brick-red overshirt with rolled sleeves over a white ribbed tank, beige cargo
-trousers with a brown belt, white trainers, a pendant, a watch). The sheets were the reference only: they are not in
-the repository and nothing was traced from them.
+trousers with a brown belt, white trainers, a pendant, a watch). The notes are not in the repository and nothing was
+traced from them.
 
 - **What was built** (of three options: recolour the closest Twodo person, model new people, or make an avatar
   elsewhere and import it): the closest Twodo people, repainted and dressed. `m18` (Male · Caramel · Espresso) starts

@@ -2,7 +2,7 @@
 
 Approved direction, 2026-11-26: a human-scale third-person 3D Home, realistic people and materials, walking,
 turning, sitting, and a camera controlled by touch. Both people move together while the courtyard is foregrounded;
-when someone leaves or loses their connection, their avatar rests. The generated art reference establishes the
+when someone leaves or loses their connection, their avatar rests. The generated concept art sets the
 direction, not a claim about the fidelity or frame rate of the running iPhone app.
 
 ## First build

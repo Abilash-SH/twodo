@@ -3,7 +3,18 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-28 (Explore: the real moon and stars).
+Last updated: 2026-11-29 (originality cleanup).
+
+## Current session: originality cleanup (2026-11-29, Claude)
+
+- Branch `chore/originality-cleanup` (from `91507f2`). Project notes now describe goals in our own words: no
+  verbatim request text, no comparisons with other apps or projects, and no mentions of outside reference images.
+  The old request log is gone from the repository (published history is left as it is).
+- Explore no longer shows the place-and-clock panel at the top left; a hidden status still tells screen readers where
+  you are. Test 21 checks arrival at the lake by position instead of by that panel.
+- Kept: asset licences and attribution, security rules, and the technical decisions behind each feature.
+- Next: a new waterfront plan (an original overhead layout and three street-level views) for review before any city
+  work starts.
 
 ## Current session: the real moon and stars (2026-11-28, Claude)
 
@@ -24,12 +35,11 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 
 ## Earlier session: Explore's badge and status bar check (2026-11-28, Claude)
 
-- Asked for: the badge with our own DPs instead of avatar faces, and a test for the status bar fix. Built on
+- Goal: the badge shows our own profile photos instead of avatar faces, and a test covers the status bar fix. Built on
   `feat/explore-badge-photos` (from `7b6a2db`): the badge uses `Avatar` (your profile photo, synced encrypted and
   checked by `cleanPerson`, or your initial on your colour). Test 21 now checks the first fixed element at the top
   centre (what iOS 26.1+ paints its bar from) has the sky's colour in Explore and the app's after leaving, and that the
-  badge shows photos or initials. `docs/iphone-validation.md` no longer names another app or its repository (the
-  owner asked that nothing of it be in the repo).
+  badge shows photos or initials.
 - No full-width strip was added at the top: #50 already gives html, body and `#app` the sky's colour. If the bar is
   still white on the iPhone, a fixed strip (12 px or more, plain sky colour, taking taps) is the next step.
 
@@ -44,7 +54,7 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 ## Earlier session: Explore bottom viewport (2026-11-28)
 
 - #50 merged and Pages deployed successfully; owner freshly installed and reports a white bottom strip.
-- Reference city measures physical screen size to extend scenery past the short viewport. This branch computes
+- Measuring the physical screen size lets the scenery reach past the short viewport. This branch computes
   a bounded gap (1–100 CSS px, matching screen width, no zoom/keyboard, installed iOS only) and extends only
   foreground Explore, compensating bottom safe area so the HUD stays in the original visible viewport.
 - WebKit 313800/301994 also describe a system-owned gap CSS cannot reach; this is a scoped attempt, not a guarantee.
@@ -54,7 +64,7 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 
 ## Earlier session: Explore's clear sunset and two houses (2026-11-28, Claude)
 
-- Asked for: a clear sunset, no trees for now, and the Loft and Garage crisp and colourful. Built on
+- Goal: a clear sunset, no trees for now, and a crisp, colourful Loft and Garage. Built on
   `feat/explore-city-art` (from `7b6a2db`); one topic, separate from the badge PR. `sky.ts` caps the sky under the
   bloom threshold (only the sun's small disc blooms) and follows the camera; `daylight.ts` has a middle band (peach and
   pink at sunset); `environment.ts` caps the sun's glints on the water (they make the glitter path without a haze),
@@ -132,19 +142,19 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 
 ## Current session: Explore portrait fullscreen (2026-11-28)
 
-- Follow-up to #49: owner showed a fullscreen Home Screen city reference and requested its approach for Twodo.
+- Follow-up to #49: make the installed Home Screen app truly fullscreen in Explore.
   Branch `fix/ios-explore-fullscreen` requests manifest fullscreen, recognizes installed fullscreen mode,
   keeps fixed-inset/VisualViewport sizing, and paints the actual document edge with the validated city sky
   tint only while Explore is foregrounded. No storage, sync, encryption, CSP, dependencies or origin changes.
 - The manifest no longer locks orientation; check Android installed mode as well as iPhone. Test 21 now checks
   manifest display, actual CSS edge colour and restoration. Physical iOS chrome is not covered by Chromium.
 - Build/typecheck/E2E were not run: the execution environment could not resolve GitHub to clone the source.
-  Draft for validation; run the normal AGENTS.md checks and the reference comparison in
+  Draft for validation; run the normal AGENTS.md checks and the fullscreen checks in
   `docs/iphone-validation.md` before merging. No production deployment.
 
 ## Current session: the couple looks (2026-11-28, Claude)
 
-- Asked for: our characters in Explore as in the owner's two character sheets (pasted in the chat, not in the repo).
+- Goal: our own two characters in Explore, dressed to the owner's private character notes (not in the repo).
   Built on `feat/couple-characters`: two more 3D people, `m18` (Male · Caramel · Espresso, from `m06`) and `f15`
   (Female · Honey · Chestnut, from `f03`), repainted and dressed by `scripts/people/couple_looks.py`, with Explore
   smiles from `explore_faces.py`. They are first in Settings → *Your character* → *Pick your person*. Each of you picks
@@ -156,9 +166,8 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 
 ## Earlier session: Explore by the hour (2026-11-28, Claude)
 
-- Asked for: full screen like other city apps (the status bar was white), a badge instead of the two names across
-  the top, realistic rather than flashy lights, a real sky by the time of day with sunsets and birds, and a bigger
-  map. Built on `feat/explore-real-world` (from `07d5d90`): `lib/courtyard/daylight.ts` (the sun from the phone's
+- Goal: a fullscreen Explore (the status bar was white), a badge instead of the two names across the top,
+  realistic rather than flashy lights, a real sky by the time of day with sunsets and birds, and a bigger map. Built on `feat/explore-real-world` (from `07d5d90`): `lib/courtyard/daylight.ts` (the sun from the phone's
   clock, no location), `sky.ts` (dome, sun, clouds, stars, moon, reflections from the sky), `birds.ts`, a rewritten
   `environment.ts` (daylit materials, windows lit after sunset, the lakeside promenade, south and east streets, far
   shore), `state.ts` (walkable regions, obstacles, a binary-heap route grid), `post.ts` (bloom by the hour, the
@@ -171,7 +180,7 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 
 ## Earlier session: Sharper neon city (2026-11-28, Claude)
 
-- Asked for nicer graphics, sharp edges and characters in the neon city, with a cosmic reference picture. Built on
+- Goal: nicer graphics, sharp edges and sharper characters in the neon city, with a deep night sky. Built on
   `feat/neon-city-graphics` (from `96290ec`): `lib/courtyard/post.ts` (multisampled HDR, bloom, vignette, tone
   mapping, plain fallback), `lib/courtyard/sky.ts` (sky, stars, planet, streaks, neon environment map), new
   towers/holograms/sky cars in `environment.ts` + `city-art.ts`, residents in `actor.ts`, the partner's name plate
@@ -234,8 +243,8 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
 - Latest remote main verified at `bb96a06` (#42 merged). Earlier state/history below is retained; #39/#41/#42
   are merged, and the old reply-flick regression noted below was fixed by pausing the people behind screens.
 - Owner explicitly chose **web app, Home first**, rejected card layouts, then approved a realistic third-person
-  life-simulation courtyard. Both partners should move live online, with a resting avatar offline. Approved
-  reference art is an aspiration, not a working-game screenshot. No code/art from the unrelated inspiration site.
+  life-simulation courtyard. Both partners should move live online, with a resting avatar offline. The approved
+  concept art is an aspiration, not a working-game screenshot. All code and art are Twodo's own or licensed.
 - [PR #43](https://github.com/Abilash-SH/twodo/pull/43) was built on **`feat/courtyard-preview`**, branched from
   current main. Home gets an opt-in **Explore our
   place · 3D preview**; the existing Home and its improvements remain available. No work in mobile/Supabase.
@@ -274,7 +283,6 @@ Last updated: 2026-11-28 (Explore: the real moon and stars).
     Code in `src/`, rules in `AGENTS.md`, tests in `tests/`.
   - **The iPhone app (being built).** React Native with Expo in `mobile/`, moving the data to Supabase. The plan is
     `docs/architecture.md`; the rules are `mobile/AGENTS.md`. It replaces the web app at the end (phase 6).
-- Every prompt the owner has given is in `docs/prompts.md`, kept as history.
 
 ## State on 2026-11-25
 
@@ -419,7 +427,7 @@ WebGL in the test). Fixed in `feat/people-stage` (nothing is drawn while a scree
 
 ## 2026-11-18 Home reactions (data decision, rule 13)
 
-- Asked for: reactions on Home that are "not sent in the chat, something reactive".
+- Goal: quick reactions on Home that show up live rather than as chat messages.
 - No new path, key or rule: a reaction rides on your live presence record (`/spaces/{space}/c/e/x/{uid}`, the one
   that already carries typing, read and online), as `poke: { e, at }` inside the same AES-GCM ciphertext. The
   receiving app plays each `at` once, only within a minute (`POKE_MS`), and only for the six known emoji
@@ -430,8 +438,8 @@ WebGL in the test). Fixed in `feat/people-stage` (nothing is drawn while a scree
 
 ## 2026-11-25 Moments (data decision, rule 13)
 
-- Asked for, in place of Home's reactions ("the reactions is not great"): "something like Instagram's Instants or
-  Locket to share images at one tap". The full decision is `docs/moments.md`; in short:
+- Goal: replace Home's reactions with one-tap photo sharing to your partner's Home. The full decision is
+  `docs/moments.md`; in short:
 - **Server:** only the latest moment of each of you, as one more record in the encrypted records: `r/o:a` and
   `r/o:b` (kind `moment`: a JPEG data URL of at most 140,000 characters, a caption of 80, `at`). A new one replaces
   the last. Removing writes a `deleted` marker with the same `at`. The worst case is 144,008 characters encrypted,
@@ -446,8 +454,7 @@ WebGL in the test). Fixed in `feat/people-stage` (nothing is drawn while a scree
 
 ## 2026-11-25 The people move
 
-- Asked for: "realistic 3D where it turns 360 degree… Don't stand on the card, I want them to have some animations,
-  movements like that". Built in `feat/people-stage`: `components/home/People.tsx`, `lib/stage3d.ts`, `lib/mocap.ts`,
+- Goal: realistic 3D people who can turn all the way round and move about, instead of standing on the card. Built in `feat/people-stage`: `components/home/People.tsx`, `lib/stage3d.ts`, `lib/mocap.ts`,
   `public/people/motion/` (Rocketbox motion capture, MIT, made with `scripts/people/motions_blender.py`). The Today card
   is text only now. Details: `docs/characters.md`, "Moving".
 - No new data, storage key, origin, rule or CSP change. `sw.js` also keeps `people/motion/*.json` once downloaded.
@@ -464,7 +471,7 @@ WebGL in the test). Fixed in `feat/people-stage` (nothing is drawn while a scree
 
 ## 2026-11-28 Routines (data decision, rule 13)
 
-- Asked for: mockups for routines "not like a normal iPhone or Android app" (gym, steps, no sugar, walk, home food),
+- Goal: mockups for routines with their own look rather than a stock phone app (gym, steps, no sugar, walk, home food),
   ticked every day, with a summary every week. The mockups are a design canvas
   (https://claude.ai/artifact/Hz8n4hXX14MutkUmfBaaED): bead strings, punch cards, a day ring; a receipt and a quilt.
   The owner picked punch cards, and both summaries.

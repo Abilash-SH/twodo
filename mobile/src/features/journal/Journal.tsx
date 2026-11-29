@@ -1,5 +1,5 @@
-/* Twodo · the Journal, one page each per day (after the owner's reference: a colourful stage with the two characters
-   and a sheet over it). Only today's page can be written; earlier days are read from the week strip or the calendar,
+/* Twodo · the Journal, one page each per day (a colourful stage with the two characters and
+   a sheet over it). Only today's page can be written; earlier days are read from the week strip or the calendar,
    and can't be changed. You can give a heart to your partner's page. No threads, no feed: one day at a time.
    If the clock passes midnight while you type, your words stay in the box and save to the new day. */
 import { useEffect, useRef, useState } from 'react';

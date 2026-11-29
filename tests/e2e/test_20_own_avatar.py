@@ -1,4 +1,4 @@
-"""Your own 3D you (asked for 2026-11-25: realistic 3D people "from selfies", synced to the other phone; docs/own-avatar.md).
+"""Your own 3D you (2026-11-25: realistic 3D people made from selfies, synced to the other phone; docs/own-avatar.md).
 Settings → Your character → Your own 3D you: a file that isn't an avatar is refused with a reason; an avatar .glb is
 checked, made small and shown at once; it reaches your partner's Home (and their round picture of you) by itself,
 encrypted, in pieces under spaces/{space}/av/{uid}/; "Use a Twodo person again" takes it off both phones and the

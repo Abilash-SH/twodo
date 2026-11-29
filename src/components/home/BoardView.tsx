@@ -1,5 +1,5 @@
 'use client';
-/* Twodo · Home when you're signed in (after the owner's reference, like the iPhone app): your picture and name, your
+/* Twodo · Home when you're signed in (like the iPhone app): your picture and name, your
    partner's chip, a big hello with what today holds in your character's voice, then a fanned stack of cards for what
    matters (Today, your partner, the journal, this week): swipe or tap a dot to bring one up, tap it to open. Below,
    the two of you as your characters (tap yours for the next thing it has to say, your partner's for the chat), and a

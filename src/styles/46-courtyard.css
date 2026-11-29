@@ -16,7 +16,6 @@
 .world-fallback b { font: 700 20px/25px var(--round); }
 .world-fallback span { font-size: 15px; line-height: 21px; }
 .world-fallback button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; color: var(--label); background: var(--fill); font: inherit; }
-.world-hint { position: absolute; top: 8px; left: 8px; right: 8px; padding: 6px 10px; font-size: 12px; line-height: 18px; color: var(--label); background: var(--bg2); border-radius: 12px; text-align: center; pointer-events: none; }
 .world-travel { position: absolute; right: 8px; top: 48px; display:flex; gap:8px; }
 .world-find, .world-bench { min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; color: var(--label); background: var(--bg2); font: 600 15px/20px var(--round); }
 .world-stick { position: absolute; left: 32px; bottom: 16px; width: 112px; height: 112px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 50%; touch-action: none; -webkit-touch-callout: none; }
@@ -32,4 +31,4 @@
 .world-task-empty { color: var(--label); }
 .courtyard-on .home-dock { position: relative; }
 @media (min-width:700px) { .world-home { max-width: 1000px; } }
-@media (max-height:480px) and (orientation:landscape) { .world-hint { display: none; } .world-travel { top: 8px; } .world-stick { width: 88px; height: 88px; left: 32px; bottom: 8px; } .world-stick-knob { inset: 20px; } .world-stage { min-height: 130px; } .world-toolbar { position: absolute; top: 0; left: 0; z-index: var(--z-header); } .world-toolbar span { display: none; } .world-toolbar button { min-height:44px; } .world-interactions { flex-direction: row; max-width:calc(100% - 144px); flex-wrap:wrap; } .world-doors { justify-content: center; } .courtyard-on .home-dock { padding-top:0; padding-bottom:var(--safe-bottom); } }
+@media (max-height:480px) and (orientation:landscape) { .world-travel { top: 8px; } .world-stick { width: 88px; height: 88px; left: 32px; bottom: 8px; } .world-stick-knob { inset: 20px; } .world-stage { min-height: 130px; } .world-toolbar { position: absolute; top: 0; left: 0; z-index: var(--z-header); } .world-toolbar span { display: none; } .world-toolbar button { min-height:44px; } .world-interactions { flex-direction: row; max-width:calc(100% - 144px); flex-wrap:wrap; } .world-doors { justify-content: center; } .courtyard-on .home-dock { padding-top:0; padding-bottom:var(--safe-bottom); } }

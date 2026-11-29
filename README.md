@@ -146,5 +146,4 @@ src/hooks/             gestures (swipes, long-press, swipe back), keyboard, butt
 src/components/        React components: chat, to-dos, composer, sheets, settings, sign-in gate, overlays
 src/styles/            the design system, one file per area (kept rule-for-rule from the original)
 HANDOFF.md             where to continue (start here)
-docs/prompts.md        every prompt so far, kept as history
 ```

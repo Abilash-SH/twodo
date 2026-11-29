@@ -1,5 +1,5 @@
-"""The two of you on Home as realistic 3D people that move (asked for 2026-11-25: "realistic 3D where it turns 360 degree,
-like that. Don't stand on the card, I want them to have some animations, movements like that").
+"""The two of you on Home as realistic 3D people that move (2026-11-25): they turn all the way round
+and move about, off the card.
 They stand free on Home, not on the Today card; their drawings show until the 3D people are ready. A sideways drag on
 one of you turns them round with the finger (a flick keeps them turning, then they turn back); up and down still
 scrolls Home; a tap and they wave. With Reduce Motion they stand still and only the finger turns them. When your

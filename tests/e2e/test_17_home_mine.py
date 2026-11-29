@@ -1,5 +1,5 @@
-"""Home and Today show your to-dos and the shared ones (asked for 2026-11-23): "only task under my name and common
-ones". Your partner's own to-dos (under their name, or made by them for no one) stay out of Home's count, what your
+"""Home and Today show your to-dos and the shared ones (2026-11-23): yours and the shared
+ones. Your partner's own to-dos (under their name, or made by them for no one) stay out of Home's count, what your
 character says and Today; Today's *All* still shows them, and the To-dos screen counts Today the same way as Home.
 Run test 1 first (it creates Abilash and Deiva). Needs the test build on 8003."""
 import asyncio, os, time

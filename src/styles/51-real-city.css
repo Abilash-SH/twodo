@@ -67,7 +67,7 @@
 .courtyard-on .home-dock { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
 
 /* ---------- calm panels: rounded, a hairline edge, no neon ---------- */
-.courtyard-on :is(.world-hint, .world-find, .world-bench, .world-destination, .world-reactions, .world-interactions button, .world-toolbar button, .world-fallback button, .world-doors button) {
+.courtyard-on :is(.world-find, .world-bench, .world-destination, .world-reactions, .world-interactions button, .world-toolbar button, .world-fallback button, .world-doors button) {
   clip-path: none;
   border-radius: 14px;
 }
@@ -107,14 +107,7 @@
   background: var(--world-panel-bg); color: var(--world-ink); box-shadow: inset 0 0 0 1px var(--world-line); pointer-events: auto; }
 .world-leave .i { width: 20px; height: 20px; stroke-width: 2.4; }
 
-/* ---------- where you are and the time of day; travel on the right ---------- */
-.courtyard-on .world-hint {
-  top: calc(var(--safe-top) + 66px); left: calc(12px + var(--safe-left)); right: auto; max-width: calc(48% - 12px);
-  gap: 0; padding: 6px 12px 7px; background: var(--world-panel-bg); box-shadow: inset 0 0 0 1px var(--world-line); color: var(--world-ink);
-}
-.courtyard-on .world-hint small { font: 700 11px/15px var(--round); letter-spacing: .8px; text-transform: uppercase; color: var(--world-ink2); }
-.courtyard-on .world-hint b { font: 800 19px/23px var(--round); font-stretch: normal; text-transform: none; letter-spacing: 0; color: var(--world-ink); }
-.courtyard-on .world-hint span { font: 500 12px/15px var(--round); color: var(--world-ink2); }
+/* ---------- travel on the right ---------- */
 .courtyard-on .world-travel { top: calc(var(--safe-top) + 62px); right: calc(12px + var(--safe-right)); max-width: calc(52% - 18px); }
 
 /* ---------- the bottom: doors above the bar, the stick and actions above the doors ---------- */
@@ -145,7 +138,6 @@
   .courtyard-on { --world-dock-h: calc(78px + var(--safe-bottom)); }
   .courtyard-on .home-dock { padding-top: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
   .courtyard-on .world-toolbar { top: 8px; }
-  .courtyard-on .world-hint { display: none; }
   .courtyard-on .world-travel { top: 8px; right: calc(66px + var(--safe-right)); max-width: calc(52% - 70px); flex-wrap: nowrap; }
   .courtyard-on .world-find { flex: 0 1 auto; margin-left: 0; }
   .courtyard-on .world-stick { left: calc(20px + var(--safe-left)); bottom: calc(10px + var(--safe-bottom)); }

@@ -9,7 +9,7 @@ Run from the repository root with python3 scripts/people/couple_looks.py (NumPy,
       hoop earrings, a pendant, a watch and a bracelet.
 Only the colour pictures are repainted (from where each texel sits on the body, not by hand) and small accessories
 are added as meshes that follow a bone. The rig, its weights and the motion stay exactly as in the original files.
-The owner's character sheets were the reference; nothing from them is copied into the files.
+The looks follow the owner's private notes; nothing from them is copied into the files.
 """
 import io
 import json

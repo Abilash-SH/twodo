@@ -104,7 +104,7 @@ export const TYPE = {
   callout: t({ fontSize: 15, lineHeight: 20, fontWeight: '500' }),
   footnote: t({ fontSize: 13, lineHeight: 18, fontWeight: '400' }),
   caption: t({ fontSize: 12, lineHeight: 16, fontWeight: '600' }),
-  /** Big, heavy capitals on cards ("3 TO-DOS LEFT"), after the reference's bold card titles. */
+  /** Big, heavy capitals on cards ("3 TO-DOS LEFT"). */
   display: t({ fontFamily: ROUNDED, fontSize: 30, lineHeight: 32, fontWeight: '900', letterSpacing: -0.3, textTransform: 'uppercase' }),
   /** Small capitals for badges and day names. */
   label: t({ fontFamily: ROUNDED, fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' }),
