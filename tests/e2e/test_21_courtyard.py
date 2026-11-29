@@ -198,8 +198,12 @@ async def main():
         await A.locator('.world-canvas[data-area="garden"]').wait_for(timeout=75000)
         print('PASS: live cheer and clap, indoor presence, villa and garage doors, journal desk, workbench, avatar close-up', flush=True)
         # The city stays alive for half a minute after the last touch, then rests rather than spinning the GPU.
+        # Meanwhile the train runs along its one track (always on the railway's line, x = -15.5).
+        train0 = await canvas.get_attribute('data-train')
         await A.locator('.world-canvas[data-ambient="off"]').wait_for(timeout=45000)
         await A.wait_for_timeout(300)
+        train1 = await canvas.get_attribute('data-train')
+        assert train0 != train1 and train0.startswith('-15.50,') and train1.startswith('-15.50,'), ('the train runs on its track', train0, train1)
         f1 = int(await canvas.get_attribute('data-frames'))
         await A.wait_for_timeout(700)
         f2 = int(await canvas.get_attribute('data-frames'))

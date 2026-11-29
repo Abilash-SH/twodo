@@ -25,6 +25,8 @@ Last updated: 2026-11-29 (phase A: the city).
 - `feat/explore-water` (on top of `feat/explore-waterfront`): `water.ts` makes the lake, its shore and the inlet move
   in their own ways from world position and time (no tiled picture, no stripes). Recordings are made by stepping
   Playwright's clock 33 ms a frame (`clock.pause_at` takes seconds in Python, not milliseconds).
+- `feat/explore-train` (on top of `feat/explore-water`): a full-size three-car train on a standard-gauge track; the
+  viaduct runs 1.6 km. `data-train` on the canvas gives its line and place (x,z).
 - How to measure drawing cost: open Explore at 16:20 local, read `data-draw-calls` and `data-triangles` on the
   canvas at the plaza and at the lake, then turn the camera for 5 s and count `data-frames`. Swiftshader numbers
   only compare before and after on the same machine; they say nothing about an iPhone.

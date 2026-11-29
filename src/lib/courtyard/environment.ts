@@ -43,7 +43,7 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     return surface;
   };
   const lamp = glow('lamp', .3, 2.3), neonCyan = glow('cyan', .2, 1), neonAmber = glow('amber', .3, 1.3);
-  const beacon = glow('beacon', .35, 2), trainWindow = glow('amber', .3, 1.4), screen = glow('white', .75, 1.05);
+  const beacon = glow('beacon', .35, 2), screen = glow('white', .75, 1.05);
 
   const frame = solid('frame', { roughness: .5, metalness: .4 }), steel = solid('steel', { metalness: .8, roughness: .32 });
   const concrete = solid('concrete', { roughness: .9 }), podium = solid('podium', { roughness: .62, metalness: .15 });
@@ -255,33 +255,57 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
 
   // ---------- the elevated railway: one viaduct north to south over the street beside the plaza ----------
   // 6.2 m clear under its beams; a pier every 18 m in the middle of the street, and a pair at the edges of each
-  // street that passes under it. It carries on out of sight both ways, so the train always has somewhere to go.
-  const railX = WATERFRONT.rail, deckY = 6.2, railLength = 640;
+  // street that passes under it. It runs on out of sight both ways (1.6 km, beyond the haze even at sunset), so the
+  // train always has somewhere to come from and go to.
+  const railX = WATERFRONT.rail, deckY = 6.2, railLength = 1600, deckTop = deckY + .9;
   box(railX, deckY + .45, 0, 4.6, .9, railLength, concrete);
-  box(railX, deckY + .96, 0, 2.6, .12, railLength, frame);
   for (const side of [-1, 1]) {
-    box(railX + side * 2.22, deckY + 1.35, 0, .16, .9, railLength, concrete); // parapets
+    box(railX + side * 2.22, deckTop + .45, 0, .16, .9, railLength, concrete); // parapets
     box(railX + side * 2.31, deckY + .56, 0, .045, .066, railLength, neonCyan);
-    for (const rail of [-.72, .72]) box(railX + side * .9 + rail * .1, deckY + 1.08, 0, .07, .12, railLength, steel);
+  }
+  // one standard-gauge track (1.435 m between the rails) on sleepers over a slab
+  const gauge = 1.435, railTop = deckTop + .16 + .15;
+  box(railX, deckTop + .04, 0, 2.7, .08, railLength, frame);
+  for (let z = -400; z <= 400; z += .7) box(railX, deckTop + .12, z, 2.4, .08, .22, concrete);
+  for (const side of [-1, 1]) {
+    box(railX + side * (gauge / 2 + .035), deckTop + .235, 0, .07, .15, railLength, steel);
+    box(railX + side * (gauge / 2 + .035), railTop - .005, 0, .072, .012, railLength, podium); // the polished running surface
   }
   for (const { z } of RAIL_PIERS) {
     box(railX, deckY / 2, z, 1.2, deckY, 1.2, concrete);
     box(railX, deckY - .25, z, 4.4, .5, 1.6, concrete);
   }
+  // the train: three cars, 12 m each, 2.6 m wide, standing on their bogies on the rails
   const train = new T.Group();
-  train.position.set(railX + .9, deckY + 1.55, -40);
+  train.position.set(railX, railTop, -120);
   scene.add(train);
   const carShell = solid('train', { metalness: .55, roughness: .32 }), stripe = solid('stripe', { roughness: .5 });
-  for (const z of [-4.3, 0, 4.3]) {
-    const car = new T.Group(); car.position.z = z; car.rotation.y = Math.PI / 2; train.add(car);
-    mesh(new RoundedBoxGeometry(4.15, .8, 1.12, 2, .22), carShell, 0, 0, 0, car);
+  const CAR = 12, GAP = .7, wheelR = .42, floorY = 1.02;
+  const cars = [-1, 0, 1].map(i => i * (CAR + GAP));
+  for (const cz of cars) {
+    mesh(new RoundedBoxGeometry(2.6, 2.9, CAR, 3, .28), carShell, 0, floorY + 1.45, cz, train);
     for (const side of [-1, 1]) {
-      box(0, -.24, side * .562, 3.84, .06, .028, stripe, car);
-      for (let i = 0; i < 5; i++) box((i - 2) * .65, .07, side * .566, .56, .26, .034, i === 2 ? screen : trainWindow, car);
+      box(side * 1.302, floorY + 1.75, cz, .02, .95, CAR - 1.4, shopfront, train); // the window band: dark glass by day, lit after dark
+      box(side * 1.304, floorY + .55, cz, .02, .14, CAR - .6, stripe, train);
+      for (const dz of [-3.2, 3.2]) box(side * 1.306, floorY + 1.15, cz + dz, .02, 1.95, 1.3, frame, train); // doors
     }
+    box(0, floorY + 3.0, cz, 1.4, .3, 3, steel, train); // roof equipment
+    for (const bz of [-4.3, 4.3]) {
+      box(0, wheelR + .25, cz + bz, 2.1, .4, 2.5, frame, train); // the bogie's frame
+      for (const wz of [-.9, .9]) for (const side of [-1, 1]) {
+        const wheel = new T.CylinderGeometry(wheelR, wheelR, .12, 18);
+        wheel.rotateZ(Math.PI / 2);
+        wheel.translate(side * (gauge / 2 + .035), wheelR, cz + bz + wz);
+        shape(wheel, steel, train);
+      }
+    }
+    if (cz !== cars[2]) box(0, floorY + 1.4, cz + (CAR + GAP) / 2, 1.6, 2.2, GAP, frame, train); // the gangway
   }
-  box(0, -.13, -6.46, .15, .09, .135, beacon, train);
-  box(0, -.13, 6.46, .15, .09, .135, screen, train);
+  // headlights at the front (south, the way it runs), red lights at the back
+  const front = cars[2] + CAR / 2 + .02, back = cars[0] - CAR / 2 - .02;
+  for (const side of [-.75, .75]) { box(side, floorY + .7, front, .3, .16, .04, screen, train); box(side, floorY + .7, back, .22, .14, .04, beacon, train); }
+  box(0, floorY + 2.3, front, 2.0, .7, .04, shopfront, train); // the cab windows
+  box(0, floorY + 2.3, back, 2.0, .7, .04, shopfront, train);
 
   /** the lamps that light people standing near them after dark (people-light.ts), with a light in each room's ceiling */
   const lampSpots: T.Vector3[] = Object.values(ROOMS).map(r => new T.Vector3((r.minX + r.maxX) / 2, 2.6, (r.back + r.front) / 2));
@@ -651,6 +675,8 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
     look: () => look,
     /** where the lamps are (heads of plaza and street lamps, porch lanterns, the rooms' ceilings): they light the people near them after dark */
     lamps: lampSpots as readonly T.Vector3[],
+    /** where the train is along its track (metres north–south, and the line it runs on) */
+    train: () => ({ x: train.position.x, z: train.position.z }),
     /** keep the sky centred on the camera */
     follow(eye: T.Vector3) { sky.centre(eye); },
     /** keep the sun's shadows around you: their map covers 54 m, so it moves (and is drawn again) when you have walked
@@ -664,8 +690,9 @@ export function buildEnvironment(scene: T.Scene, tokens: CSSStyleDeclaration, re
       if (renderer) renderer.shadowMap.needsUpdate = true;
     },
     advance(seconds: number) {
-      train.position.z += seconds * 3.4;
-      if (train.position.z > 160) train.position.z -= 320;
+      // about 40 km/h, south; it comes round again from far to the north, out of sight
+      train.position.z += seconds * 11;
+      if (train.position.z > 420) train.position.z -= 840;
       sky.drift(seconds);
       waterTime.value += seconds; // the lake, its shore and the inlet move
       if (birdsShown) birds.fly(seconds);

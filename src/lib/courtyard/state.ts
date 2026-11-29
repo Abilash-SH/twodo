@@ -158,7 +158,7 @@ export const FURNITURE = {
 /** the railway's piers under the street beside the plaza: one every 18 m, and a pair at the edges of each street that
  *  crosses under it (the street to the water, the south street) */
 export const RAIL_PIERS: Point[] = [
-  ...Array.from({ length: 41 }, (_, i) => (i - 20) * 18).filter(z => !(Math.abs(z) < 8 || (z > 10 && z < 21))),
+  ...Array.from({ length: 89 }, (_, i) => (i - 44) * 18).filter(z => !(Math.abs(z) < 8 || (z > 10 && z < 21))),
   -5.5, 5.5, 12.6, 18.7,
 ].map(z => ({ x: WATERFRONT.rail, z }));
 export const SOLIDS: Solid[] = [
