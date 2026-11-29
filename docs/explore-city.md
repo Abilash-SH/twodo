@@ -75,7 +75,7 @@ Problem: the characters weren't lit enough at night. After dark the people get t
 clothes read while the city stays dark: a soft warm key from the camera's side that wraps a little round the face, a
 cool rim on the edges turned to the night sky behind them, and the warm light of the three lamps nearest to you
 (plaza and street lamps, the porch lanterns, a light in each room's ceiling). It is diffuse light on the skin's own
-colour and shape, never a glow; it fades in at dusk and is off by day. The city's residents get it too. Nothing else
+colour and shape, never a glow; it fades in at dusk and is off by day. Nothing else
 changes: no new data, origins or requests.
 
 ## The light follows the hour (2026-11-28, third request)
@@ -115,7 +115,7 @@ top, realistic rather than flashy lights, a real sky by the time of day with sun
 ### Staying alive, then resting
 
 The city draws while something moves, then for **30 seconds after your last touch** at about 30 frames a second,
-so birds, clouds, the train, the water and the residents go on living; then it rests and draws nothing
+so birds, clouds, the train and the water go on living; then it rests and draws nothing
 (`data-ambient` on the canvas says which). Once a minute it draws a single frame to follow the sun. With Reduce
 Motion there is no ambient time, the birds are hidden and nothing drifts. Behind another screen, in the background
 or off screen, nothing draws at all, as before.
@@ -124,7 +124,7 @@ or off screen, nothing draws at all, as before.
 
 `state.ts` documents the walkable regions: the plaza as before, the promenade (x −19.3 to −8.9), the south walk
 (z 7.9 to 13.3) and the east walk (x 8.9 to 12.2), each overlapping the plaza a little so their seams are never a
-gap; benches, the photographer and lamp posts are obstacles. A walk from any landmark to any other still
+gap; benches and lamp posts are obstacles. A walk from any landmark to any other still
 finishes within 20 seconds (`tests/courtyard.cjs`).
 
 Presence is unchanged: the same encrypted pose, the same fields and bounds checks (`cleanPose` uses `walkable()`).
@@ -136,7 +136,7 @@ on the phone.
 ### Cost
 
 The opening phone-sized Chromium render is about 85–120 draw calls (including the post-processing passes) and
-70,000 triangles, plus three residents' models (same origin). The shadow map is drawn once and again only when the
+70,000 triangles, plus the two of you. The shadow map is drawn once and again only when the
 sun or moon has moved half a degree; the reflections only when the sky's colours change.
 
 ## Running (2026-11-28, seventh request)
@@ -222,5 +222,6 @@ from the same checked people records; nothing new is stored or sent.
 - **Neon city** (first request): a night plaza with an illuminated fountain, towers, a photo kiosk and the train.
 - **Sharper neon city** (second request): post-processing (multisampled half-float frames, bloom, vignette), a
   violet sky, neon towers and holograms, your partner's name plate and three residents (a dancer and a fan at the
-  night kitchen, a photographer, now at the lake railing). The finish, the name plate and the residents remain;
+  night kitchen, a photographer, now at the lake railing). The finish and the name plate remain (the residents were removed on
+  2026-11-29);
   the violet sky, holograms, sky cars and corner neon were replaced by the light of the hour.

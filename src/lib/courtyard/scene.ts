@@ -4,14 +4,14 @@
 import * as T from 'three';
 import { makeRenderer } from '../people3d';
 import { reducedMotion } from '../util';
-import { loadActor, loadResident, type Actor, type Resident } from './actor';
+import { loadActor, type Actor } from './actor';
 import { daylight } from './daylight';
 import { buildEnvironment, type Phase } from './environment';
 import { buildRose } from './rose';
 import { makeFinish, onScreen } from './post';
 import { LAMPS, peopleLight } from './people-light';
 import {
-  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, TOGETHER, TOGETHER_PLACE, walkable, outdoorAt, PHOTOGRAPHER, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
+  angleDelta, areaAt, benchNear, BUILDINGS, DESTINATIONS, followRoute, GESTURE_SECONDS, moveWithin, TOGETHER, TOGETHER_PLACE, walkable, outdoorAt, PLACES, route, RUN_SPEED, SEATS, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type RoomName, type WorldGesture, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
@@ -41,21 +41,12 @@ interface Options {
   pillars?: { names: readonly [string, string]; colours: readonly [string, string] };
   /** name plates that follow each of you: [yours, your partner's] (either can be missing) */
   labels?: readonly (HTMLElement | null)[];
-  /** people who live in the city (never the two of you): models to use, in order */
-  residents?: readonly { url: string; gender: 'm' | 'f' }[];
 }
 const OUTDOOR_LOOK_LIFT = .86;
 /** how long the city stays awake after your last touch, and its frame interval meanwhile (about 30 a second) */
 const AMBIENT_MS = 30000, AMBIENT_FRAME = 33;
 /** a phone held upright sees a narrow slice of the city at 52°: open the view up a little in portrait */
 const fov = (w: number, h: number) => w < h ? 62 : 52;
-/** Where the city's residents spend the evening, and what they do there. Outside the walkable plaza, so they never
- *  change where the two of you can go. */
-const RESIDENT_SPOTS = [
-  { x: -2.4, z: -9.85, yaw: 0, clip: 'dance', height: 1.66 },
-  { x: PHOTOGRAPHER.x, z: PHOTOGRAPHER.z, yaw: -Math.PI / 2, clip: 'photo', height: 1.74 }, // at the lake railing
-  { x: 2.05, z: -9.85, yaw: -Math.PI / 2, clip: 'clap', height: 1.7 },
-] as const;
 export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: Options): WorldScene {
   const created = makeRenderer(canvas); if (!created) throw new Error('3D is unavailable');
   const renderer: T.WebGLRenderer = created;
@@ -67,7 +58,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
   let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null;
-  const residents: Resident[] = [];
   // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
   const startDpr = Math.min(2, devicePixelRatio || 1);
   const finish = makeFinish(renderer, scene, camera, w, h, startDpr);
@@ -319,7 +309,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     if (gazing && !portrait) aim.set(eye.x - 2.2, eye.y + 3.2, eye.z);
     directLook = false; placementBlend = Math.max(0, placementBlend - dt); camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
     environment.follow(eye);
-    if (!reduced) { environment.advance(elapsed); for (const resident of residents) resident.update(elapsed); }
+    if (!reduced) environment.advance(elapsed);
     placeLabel(0, player); placeLabel(1, partner);
     renderer.info.reset();
     try { finish.render(); } catch { fail(); return; }
@@ -354,7 +344,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const seen = new IntersectionObserver(es => { inViewport = es[es.length - 1].isIntersecting; if (inViewport) wake(); else stop(); }); seen.observe(canvas);
   const motion = () => { settling = .3; lightAt = -1e9; wake(); }, motionMedia = matchMedia('(prefers-reduced-motion: reduce)'); motionMedia.addEventListener('change', motion);
   resize(w, h);
-  const tasks = [o.me, o.partner].map(async (person, index) => {
+  [o.me, o.partner].forEach(async (person, index) => {
     try {
       const actor = await loadActor(person.urls, person.gender, abort.signal);
       if (gone) { actor.destroy(); return; }
@@ -363,21 +353,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       else { partner = actor; actor.holder.position.copy(peerPosition); }
       settling = .4; report(); wake();
     } catch { if (!gone && index === 0) fail(); }
-  });
-  // Residents arrive after the two of you, one at a time; they are decoration, so a failure is silent.
-  void Promise.all(tasks).then(async () => {
-    for (const [i, source] of (o.residents || []).slice(0, RESIDENT_SPOTS.length).entries()) {
-      if (gone) return;
-      const spot = RESIDENT_SPOTS[i];
-      try {
-        const resident = await loadResident(source.url, source.gender, spot.clip, spot.height, abort.signal);
-        if (gone) { resident.destroy(); return; }
-        resident.holder.position.set(spot.x, 0, spot.z); resident.holder.rotation.y = spot.yaw;
-        scene.add(resident.holder); residents.push(resident);
-        canvas.dataset.residents = String(residents.length);
-        settling = .3; wake();
-      } catch { if (gone) return; }
-    }
   });
   return {
     input(x, y, fast = false) { movement = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }; sprint = fast && Math.hypot(x, y) > .08; if (Math.hypot(x, y) > .08) cancelReaction(); settling = .35; touched(); wake(); },
@@ -449,6 +424,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       const current = sitting ? 'sit' : performance.now() < waveUntil ? 'wave' : mode === 'wave' ? 'idle' : mode;
       return { ...position, yaw, mode: current, ...(current === 'wave' ? { gesture } : {}), ...(current === 'walk' && pace ? { pace } : {}) };
     },
-    destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); residents.forEach(r => r.destroy()); finish.dispose(); rose.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
+    destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); finish.dispose(); rose.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
   };
 }
