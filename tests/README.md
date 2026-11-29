@@ -115,3 +115,5 @@ Test 9 asserts one navigation per completed swipe (and none for a short cancelle
 the browser Back button, a system back racing our own swipe (both orders), Back closing only an open menu or sheet,
 1:1 finger tracking, app sizing in portrait/landscape with and without `body.ios-fullscreen` (the message bar must be
 fully on screen), simulated keyboard sizing, and Reduce Motion.
+
+`node tests/character-lifecycle.cjs` checks cancellation, partial loading failure, unavailable WebGL and thumbnail retry cleanup.

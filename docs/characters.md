@@ -69,3 +69,13 @@ The worker lazily caches only the two supplied character files from the app orig
 Each file is about 13 MB. First-time offline visits need an online model load first.
 The supplied sources' SHA-256 hashes and the merged files' hashes are recorded beside the assets.
 The separate React Native project in `mobile/` is outside this PWA replacement.
+
+
+## Resource lifetime
+
+Failed or cancelled actor initialization disposes the instance's skeletons and materials.
+A preview that loads one figure before another fails releases the successful figure too.
+Thumbnail renderer creation is inside the cleanup boundary, so an unavailable WebGL context
+releases the loaded actor. Model and texture caches keep only shared resources. Wardrobe
+requests that finish after destruction have no effect. Check these paths with
+`node tests/character-lifecycle.cjs`.

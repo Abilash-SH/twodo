@@ -5,6 +5,18 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated: 2026-11-29 (Explore clouds).
 
+## Character resource cleanup
+
+Branch `fix/character-resource-cleanup` starts at `673913f`, including the idle, faster run
+and outfit work. Aborted wardrobe initialization and a thumbnail renderer creation failure
+now release their cloned materials and skeletons. A partial preview load releases the
+successful models too. Late outfit completions cannot update destroyed actors. Home previews apply their covered
+state as soon as an asynchronous model load finishes.
+`tests/character-lifecycle.cjs` covers these failure paths.
+
+The building replacement is pending access to three large supplied GLBs. All three exceed
+the attachment transfer limit. Obtain accessible source assets before replacing map geometry.
+
 ## Colour outfits (2026-11-29, Claude)
 
 - `feat/character-outfits`: eight colour outfits on the character screen, synced as `Person.outfit` (owner chose
