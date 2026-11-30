@@ -3,6 +3,13 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Current edge-to-edge surfaces review
+
+Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
+
+Branched independently from merged #73 (`d6b516c`). Validation and screenshots are in progress;
+no production push or merge has been made. Physical iPhone checks remain unverified.
+
 Last updated for the supplied-building review.
 
 ## Supplied building replacement — draft PR #73

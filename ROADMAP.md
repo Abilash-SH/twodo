@@ -20,6 +20,14 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 - Character cancellation and failed WebGL setup release allocated instance resources.
 - 🔎 Imported buildings ([draft #73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
 
+## Current edge-to-edge surfaces review
+
+🔎 Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
+
+Relevant files: src/styles/57-mobile-surfaces.css; src/ui/sheet.ts; SheetHost.tsx; Moments.tsx; theme.ts.
+
+Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
+
 ## Phases
 
 | Phase | What | Status |

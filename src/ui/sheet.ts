@@ -7,7 +7,7 @@ import { createStore } from './store';
 import { navState } from './nav';
 
 export interface SheetDesc {
-  title: string; body: ReactNode; left?: ReactNode; right?: string; tall?: boolean;
+  title: string; body: ReactNode; left?: ReactNode; right?: string; tall?: boolean; fullPage?: boolean;
   onClose?: () => void; onRight?: () => void; key?: string;
 }
 export interface SheetEntry { id: number; desc: SheetDesc; closing: boolean }

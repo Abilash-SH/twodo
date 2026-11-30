@@ -348,3 +348,7 @@ from the same checked people records; nothing new is stored or sent.
   night kitchen, a photographer, now at the lake railing). The finish and the name plate remain (the residents were removed on
   2026-11-29);
   the violet sky, holograms, sky cars and corner neon were replaced by the light of the hour.
+
+## Companion app-surface review
+
+Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport. No city geometry, world controls or presence data change in this topic.

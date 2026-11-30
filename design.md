@@ -411,3 +411,9 @@ Places where the app does not yet meet this file. Fix them when touching the are
   Measured while building Moments (test 18 measures the moments sheet without its header for this reason).
 - Complete, pin and delete on a task are easiest to find by swiping or holding. Roadmap item 8.
 - Phone layouts are stretched on tablets in several screens. Roadmap item 10.
+
+## Current edge-to-edge surfaces refinement
+
+Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
+
+Preserve readable contrast, 44 px controls, landscape safe areas, keyboard focus and Reduce Motion.

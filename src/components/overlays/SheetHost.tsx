@@ -110,7 +110,7 @@ function SheetView({ s }: { s: SheetEntry }) {
   const on = shown && !s.closing, d = s.desc, right = d.right === undefined ? 'Done' : d.right;
   return (<>
     <div className={`backdrop${on ? ' on' : ''}`} onClick={() => closeSheet()} />
-    <div ref={ref} className={`sheet${d.tall ? ' tall' : ''}${on ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={d.title}>
+    <div ref={ref} className={`sheet${d.tall ? ' tall' : ''}${d.fullPage ? ' full-page' : ''}${on ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={d.title}>
       <div className="sheet-head"><div className="grab" /><div className="sheet-bar"><div>{d.left}</div><h3>{d.title}</h3><div>
         {right ? <button className="nav-btn b" data-s="done" type="button" onClick={() => (d.onRight ? d.onRight() : closeSheet())}>{right}</button> : null}</div></div></div>
       <div className="sheet-body" onScroll={e => { const h = e.currentTarget.previousElementSibling; h?.classList.toggle('scrolled', e.currentTarget.scrollTop > 2); }}>{d.body}</div>

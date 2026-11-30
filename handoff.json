@@ -1,34 +1,20 @@
 {
-  "goal": "replace_city_buildings_with_supplied_glbs",
+  "goal": "simplify_explore_and_unify_mobile_ui",
   "done": [
-    "downloaded_four_owner_glbs",
-    "prepared_and_verified_eight_uv_aware_assets",
-    "removed_legacy_exterior_generators",
-    "preserved_room_routes_characters_outfits_and_data",
-    "final_production_and_offline_builds_passed",
-    "unit_and_security_regressions_passed",
-    "all_23_browser_files_attempted",
-    "character_and_building_targeted_reruns_passed",
-    "reviewed_and_shared_phone_captures",
-    "draft_pr_73_opened"
+    "production_build_pass",
+    "typecheck_pass",
+    "implementation_edge-to-edge_surfaces"
   ],
   "state": {
-    "branch": "feat/imported-city-models",
-    "base": "d5a0360",
-    "worktree": "/workspace/twodo-city-models",
-    "assets_bytes": 15810756,
-    "browser_passed": 19,
-    "browser_failed": [
-      11,
-      15,
-      21,
-      23
-    ],
-    "browser_logs": "/tmp/twodo-city-tests",
-    "review_images": "docs/reviews/buildings",
-    "physical_iphone": "unverified",
-    "pr": "https://github.com/Abilash-SH/twodo/pull/73",
-    "draft": true
+    "base": "d6b516c",
+    "worktree": "/workspace/twodo-surfaces",
+    "topic": "edge-to-edge surfaces",
+    "browser_tests": "pending",
+    "other_topics": [
+      "explore_streets",
+      "app_surfaces",
+      "home_settings"
+    ]
   },
-  "next": "owner_review_physical_iphone_validation_and_investigate_browser_failures_11_15_21_23"
+  "next": "browser_validation_and_screenshots_before_pr"
 }
