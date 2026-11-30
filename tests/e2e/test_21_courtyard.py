@@ -37,7 +37,7 @@ async def main():
             try:
                 await pg.locator('.world-canvas[data-ready="yes"]').wait_for(timeout=90000)
             except Exception:
-                print('Startup diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,fallback:document.querySelector('.world-fallback')?.textContent,body:document.body.className})"),flush=True)
+                print('Startup diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,dot:document.querySelector('[data-presence]')?.getBoundingClientRect().toJSON(),canvas:document.querySelector('.world-canvas')?.dataset,fallback:document.querySelector('.world-fallback')?.textContent,body:document.body.className})"),flush=True)
                 raise
             await wait_world_frame(pg, 0)
             return ctx,pg
@@ -48,7 +48,7 @@ async def main():
             await A.locator('[data-presence="live"]').wait_for(timeout=20000)
         except Exception:
             for pg in [A,B]:
-                print('Presence diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,body:document.body.className})"),flush=True)
+                print('Presence diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,dot:document.querySelector('[data-presence]')?.getBoundingClientRect().toJSON(),canvas:document.querySelector('.world-canvas')?.dataset,body:document.body.className})"),flush=True)
             raise
         assert not await A.locator('.home-dock').is_visible()
         assert await A.locator('.home-top canvas').count()==0, 'no hidden thumbnail renderers beside the city'
