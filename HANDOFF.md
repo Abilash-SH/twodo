@@ -3,11 +3,34 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Current refinement: streets, mobile surfaces, Home and Settings
+
+Base: latest main `d6b516c` (owner merged #73). Worktrees: `/workspace/twodo-streets`,
+`/workspace/twodo-surfaces`, `/workspace/twodo-personal`. Each topic started from main.
+
+Street implementation removes the interactive Loft/Garage, fountain and pillars, adds a two-lane
+crossing and safe clock-driven traffic signals, real 5.8 m lamp cones (three-light budget), faster
+2.2 m/s walking, 38 uniformly scaled human-size building plots and a floating joystick with one
+options menu. App features remain in the ordinary app. No data or security format changes.
+
+Surface and Home/Settings implementations are in their own worktrees. Targeted browser tests 25
+and 26 pass; capture paths are `/workspace/twodo-preview/{streets,surfaces,personal}`.
+
+Validation in progress: street typecheck/default production build and collision/GLB/traffic/light,
+character lifecycle, performance and velocity checks pass. Browser test 1 passed; 24 passed
+loading/layout/night/failure/offline-cache checks. Full browser run is in `/tmp/twodo-streets-tests`.
+Test 21 has a second-world startup/live-presence timeout under software Chromium; do not claim it
+passed. Test 11 still fails the previously recorded offline-update startup assertion. An incorrectly
+served account-enabled offline fixture affected 4/6/7; rerun with the current account-free export.
+
+Next: finish browser validation, review the final night lighting and settled screenshots, open
+focused PRs with exact results. Do not merge or push main. Physical iPhone checks remain unverified.
+
 Last updated for the supplied-building review.
 
-## Supplied building replacement — draft PR #73
+## Supplied building replacement — merged PR #73
 
-PR: https://github.com/Abilash-SH/twodo/pull/73 (draft; owner merges).
+PR: https://github.com/Abilash-SH/twodo/pull/73 (merged by owner).
 
 Branch `feat/imported-city-models` starts at `d5a0360` after the owner merged #72. Four supplied
 building GLBs remain in `/workspace/building-sources` (514 MB), outside Git. Eight UV-aware derivatives

@@ -16,6 +16,22 @@ A preview that finishes loading after its screen is covered must remain paused. 
 loads release their instance resources; delayed outfit loads cannot revive a removed preview.
 This maintenance preserves the supplied characters, outfits and existing visual design.
 
+## Current refinement — uncluttered streets
+
+Explore becomes a roaming streetscape. Remove the interactive Loft/Garage, fountain, Moments pillars,
+world task/photo shortcuts and the permanent tab dock. Keep app features in the normal app. The HUD
+has a back button, compact partner status and one More menu; actions appear only when needed. A
+floating thumb control appears under the left thumb only while dragging. Edge Back retains ownership.
+Use full-size, uniformly scaled supplied buildings on larger, fewer plots, with roughly 3 m storeys;
+never squeeze them into old miniature lots. A marked two-lane street and signalized crossings replace
+the central obstacles. Taller lamps cast actual warm light onto pavement and people; night ambience
+keeps facades readable without turning the sky into daytime. Signals change discretely with the clock,
+including with Reduce Motion; decorative motion still stops. No new assets or presence fields.
+
+Follow-up PRs: consistent edge-to-edge app surfaces (safe content insets, no keyboard geometry changes),
+then a single quiet Home identity/control and grouped Settings without duplicate controls. Main navigation
+architecture, data, privacy and core features remain intact.
+
 ## 1. Principles
 
 1. **Two people, two colours.** Everything that belongs to one of you carries that person's colour. Everything

@@ -9,26 +9,25 @@ import { daylight } from './daylight';
 import { buildEnvironment, type Phase } from './environment';
 import { makeFinish, onScreen } from './post';
 import {
-  angleDelta, areaAt, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PLACES, WEST_BUILDINGS, route, RUN_SPEED, SOLIDS, SPAWN, WALK_SPEED,
-  type Outdoor, type Point, type PoseMode, type RoomName, type WorldPose,
+  angleDelta, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PLACES, WEST_BUILDINGS, route, RUN_SPEED, SOLIDS, SPAWN, WALK_SPEED,
+  type Outdoor, type Point, type PoseMode, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
 import type { OutfitId } from '../characters/outfits';
 
 export type Place = keyof typeof PLACES;
 export interface SceneReport {
-  near: Place | null; area: RoomName | 'garden'; portrait: boolean; ready: boolean; partnerReady: boolean;
+  near: Place | null; area: 'garden'; portrait: boolean; ready: boolean; partnerReady: boolean;
   /** the part of the city you're in, the colour of the sky at the top of the screen, and the time of day */
-  where?: Outdoor | RoomName; tint?: string; phase?: Phase;
+  where?: Outdoor; crossing?: 'walk' | 'wait'; tint?: string; phase?: Phase;
 }
 export interface WorldScene {
   /** the stick or keys: x, y in −1…1; `sprint` while the stick is pushed past its edge (or Shift is held) */
   input(x: number, y: number, sprint?: boolean): void;
   /** the Run toggle: walk or run, with the stick and on routes (Walk to, Find, the bench) */
-  run(on: boolean): void; look(dx: number, dy: number): void; find(): void; bench(): void;
+  run(on: boolean): void; look(dx: number, dy: number): void; find(): void;
   visit(place: keyof typeof DESTINATIONS): void; viewAvatar(): void;
   peer(p: WorldPose | null): void; active(on: boolean): void; resize(w: number, h: number): void;
-  photos(values: readonly (string | null)[]): void;
   /** what each of you wears: [yours, your partner's] */
   outfits(ids: readonly [OutfitId, OutfitId]): void;
   pose(): LocalPose; destroy(): void;
@@ -38,10 +37,7 @@ interface Options {
   slot: 0 | 1; me: AvatarSource; partner: AvatarSource; report(r: SceneReport): void; failure(): void;
   /** what each of you wears when you arrive: [yours, your partner's] */
   outfits?: readonly [OutfitId, OutfitId];
-  /** the Moments pillars' names and colours, person a then person b */
-  pillars?: { names: readonly [string, string]; colours: readonly [string, string] };
-  /** name plates that follow each of you: [yours, your partner's] (either can be missing) */
-  labels?: readonly (HTMLElement | null)[];
+
 }
 const OUTDOOR_LOOK_LIFT = .86;
 /** how long the city stays awake after your last touch, and its frame interval meanwhile (about 30 a second) */
@@ -54,11 +50,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   let invalidate = () => {};
   let environment: ReturnType<typeof buildEnvironment>;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(fov(w, h), w / h, .08, 1400);
-  try { environment = buildEnvironment(scene, getComputedStyle(canvas), renderer, o.pillars && { slot: o.slot, ...o.pillars }); } catch (error) { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); throw error; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  try { environment = buildEnvironment(scene, getComputedStyle(canvas), renderer); } catch (error) { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); throw error; }
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
-  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false;
+  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false, painted = false;
   // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
   const startDpr = Math.min(2, devicePixelRatio || 1);
   const finish = makeFinish(renderer, scene, camera, w, h, startDpr);
@@ -80,26 +76,14 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     canvas.dataset.sun = d.elevation.toFixed(1);
   }
   light(performance.now());
-  const labelPoint = new T.Vector3();
-  /** Keep a name plate over someone's head: a transform only, never a layout read. */
-  function placeLabel(index: number, actor: Actor | null) {
-    const el = o.labels?.[index]; if (!el) return;
-    if (!actor || portrait) { el.style.opacity = '0'; return; }
-    actor.head.getWorldPosition(labelPoint); labelPoint.y += .27;
-    const distance = labelPoint.distanceTo(camera.position);
-    labelPoint.project(camera);
-    if (labelPoint.z > 1 || Math.abs(labelPoint.x) > 1.15 || labelPoint.y > 1.1 || labelPoint.y < -1.1 || distance > 18) { el.style.opacity = '0'; return; }
-    el.style.transform = `translate3d(${((labelPoint.x * .5 + .5) * size.w).toFixed(1)}px,${((-labelPoint.y * .5 + .5) * size.h).toFixed(1)}px,0)`;
-    el.style.opacity = '1';
-  }
   let position: Point = { ...SPAWN, x: o.slot === 0 ? -.7 : .7 }, yaw = Math.PI;
   let movement = { x: 0, y: 0 }, path: Point[] = [], cameraYaw = 0, pitch = .14, size = { w, h };
   let running = false, sprint = false, pace: 'run' | undefined;
   let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = startDpr;
-  let directLook = false, following = false, lookedAt = -1e9;
+  let directLook = false, following = false, lookedAt = -1e9, resizePending = true;
   // A phone that can't keep up draws with fewer pixels instead, a step at a time (2, 1.5, then 1): the neon and bloom stay.
   let slowFrames = 0, timedFrames = 0;
-  let portrait = false, room = areaAt(position.x, position.z), portraitYaw = 0;
+  let portrait = false, portraitYaw = 0;
   const target = new T.Vector3(position.x, 1.25, position.z), eye = new T.Vector3(position.x, 2.3, position.z + 4.6);
   const nearPoint = new T.Vector3(), nextEye = new T.Vector3(), lookTarget = new T.Vector3(), offset = new T.Vector3();
   const aim = new T.Vector3();
@@ -119,21 +103,21 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   const restingSeat = { x: PLACES.partner.x, z: PLACES.partner.z };
   const peerPosition = new T.Vector3(restingSeat.x, 0, restingSeat.z);
   const fail = () => { if (gone) return; stop(); o.failure(); };
-  let touchedAt = performance.now(), ambientTimer = 0;
+  let touchedAt = performance.now(), ambientTimer = 0, trafficTimer = 0;
   const touched = () => { touchedAt = performance.now(); };
-  function stop() { cancelAnimationFrame(frame); frame = 0; clearTimeout(ambientTimer); ambientTimer = 0; last = 0; movement = { x: 0, y: 0 }; path = []; }
+  function stop() { cancelAnimationFrame(frame); frame = 0; clearTimeout(ambientTimer); ambientTimer = 0; clearTimeout(trafficTimer); trafficTimer = 0; last = 0; movement = { x: 0, y: 0 }; path = []; }
   function nearest(): Place | null {
     let result: Place | null = null, distance = 2;
     for (const [name, p] of Object.entries(PLACES) as [Place, Point][]) {
       const at = name === 'partner' && livePeer ? livePeer : p, d = Math.hypot(position.x - at.x, position.z - at.z);
-      if (d < distance && areaAt(at.x, at.z) === room) { result = name; distance = d; }
+      if (d < distance) { result = name; distance = d; }
     }
     return result;
   }
   function report() {
     const value: SceneReport = {
-      near: nearest(), area: room, portrait,
-      ready: !!player && buildingsReady, partnerReady: !!partner, where: room === 'garden' ? outdoorAt(position.x, position.z) : room, tint, phase,
+      near: nearest(), area: 'garden', portrait,
+      ready: !!player && buildingsReady && painted, partnerReady: !!partner, where: outdoorAt(position.x, position.z), crossing: environment.traffic(Date.now()).crossing, tint, phase,
     }, key = JSON.stringify(value);
     if (key !== lastReport) { lastReport = key; o.report(value); }
   }
@@ -164,6 +148,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     if (last && dpr > 1) {
       timedFrames++; if (elapsed > .045) slowFrames++;
       if (timedFrames >= 40) { if (slowFrames > 24) { dpr = dpr > 1.5 ? 1.5 : 1; resize(size.w, size.h); } timedFrames = slowFrames = 0; }
+    }
+    // Resize clears a WebGL buffer. Do it in the same frame as drawing, never one RAF earlier.
+    if (resizePending) {
+      renderer.setPixelRatio(dpr); renderer.setSize(size.w, size.h, false); finish.setSize(size.w, size.h, dpr);
+      camera.aspect = size.w / size.h; camera.fov = fov(size.w, size.h); camera.updateProjectionMatrix(); resizePending = false;
     }
     const dt = Math.min(.05, elapsed);
     last = now;
@@ -203,19 +192,17 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       partner.speed(partner.holder.position.distanceTo(before) / elapsed);
       partner.update(elapsed, reduced);
     }
-    const nextRoom = areaAt(position.x, position.z);
-    if (room !== nextRoom) { room = nextRoom; environment.area(room); }
     if (portrait && player && updatePortraitTarget) {
       player.head.getWorldPosition(portraitTarget);
       portraitTarget.y += .065;
       updatePortraitTarget = false;
     }
     if (portrait) lookTarget.copy(portraitTarget);
-    else lookTarget.set(position.x, room === 'garden' ? 1.25 : 1.05, position.z);
+    else lookTarget.set(position.x, 1.25, position.z);
     target.lerp(lookTarget, reduced ? 1 : 1 - Math.exp(-dt * 10));
     const bearing = portrait ? portraitYaw : cameraYaw, incline = portrait ? .045 : pitch;
     offset.set(Math.sin(bearing) * Math.cos(incline), Math.sin(incline), Math.cos(bearing) * Math.cos(incline))
-      .multiplyScalar(portrait ? 1.25 : room === 'garden' ? 4.8 : 2.25);
+      .multiplyScalar(portrait ? 1.25 : 4.8);
     nextEye.copy(target).add(offset); constrainCamera(nextEye);
     nextEye.y = Math.max(1.1, nextEye.y); eye.lerp(nextEye, reduced || directLook ? 1 : 1 - Math.exp(-dt * 12));
     constrainCamera(eye);
@@ -226,21 +213,25 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       faceFill.position.set(eye.x - .65, eye.y + .35, eye.z);
       faceFill.target.position.copy(lookTarget);
     }
-    const lift = !portrait && room === 'garden' ? OUTDOOR_LOOK_LIFT : 0;
+    const lift = !portrait ? OUTDOOR_LOOK_LIFT : 0;
     skylineLift = reduced ? lift : T.MathUtils.lerp(skylineLift, lift, 1 - Math.exp(-dt * 9));
     aim.copy(target);
     aim.y += skylineLift;
     directLook = false; camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
     environment.follow(eye); environment.focus(position.x, position.z);
     if (!reduced) environment.advance(elapsed);
-    placeLabel(0, player); placeLabel(1, partner);
+    const signals = environment.traffic(Date.now());
+    canvas.dataset.signal = signals.ew + ':' + signals.ns; canvas.dataset.crossing = signals.crossing;
+    if (!trafficTimer) trafficTimer = window.setTimeout(() => { trafficTimer = 0; wake(); }, signals.next + 1);
     renderer.info.reset();
     try { finish.render(); } catch { fail(); return; }
+    if (player && buildingsReady) painted = true;
+    canvas.dataset.frameWidth = String(size.w); canvas.dataset.frameHeight = String(size.h);
     canvas.dataset.finish = finish.kind; canvas.dataset.dpr = String(dpr);
     rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode; canvas.dataset.pace = pace || '';
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
     const onTrack = environment.train(); canvas.dataset.train = `${onTrack.x.toFixed(2)},${onTrack.z.toFixed(1)}`;
-    canvas.dataset.area = room;
+    canvas.dataset.area = 'garden';
     canvas.dataset.peerX = peerPosition.x.toFixed(3); canvas.dataset.peerZ = peerPosition.z.toFixed(3); canvas.dataset.peer = livePeer ? 'live' : 'resting'; canvas.dataset.peerPace = livePeer?.pace || '';
     canvas.dataset.drawCalls = String(renderer.info.render.calls); canvas.dataset.triangles = String(renderer.info.render.triangles);
     report(); settling = Math.max(0, settling - dt);
@@ -253,7 +244,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   function wake() { if (!frame && !gone && active && inViewport && !document.hidden) frame = requestAnimationFrame(tick); }
   invalidate = () => { settling = .1; wake(); };
-  function resize(nw: number, nh: number) { size = { w: Math.max(1, nw), h: Math.max(1, nh) }; renderer.setPixelRatio(dpr); renderer.setSize(size.w, size.h, false); finish.setSize(size.w, size.h, dpr); camera.aspect = size.w / size.h; camera.fov = fov(size.w, size.h); camera.updateProjectionMatrix(); wake(); }
+  function resize(nw: number, nh: number) {
+    size = { w: Math.max(1, nw), h: Math.max(1, nh) }; resizePending = true;
+    delete canvas.dataset.frameWidth; delete canvas.dataset.frameHeight;
+    wake();
+  }
   const lost = (event: Event) => { event.preventDefault(); fail(); };
   canvas.addEventListener('webglcontextlost', lost);
   const visibility = () => { if (document.hidden) stop(); else { settling = .3; touched(); wake(); } };
@@ -287,10 +282,8 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       const dx = position.x - livePeer.x, dz = position.z - livePeer.z;
       const distance = Math.hypot(dx, dz);
       if (distance < .95) return;
-      const sameRoom = room === areaAt(livePeer.x, livePeer.z);
-      travel(sameRoom ? { x: livePeer.x + dx / distance * .8, z: livePeer.z + dz / distance * .8 } : livePeer);
+      travel({ x: livePeer.x + dx / distance * .8, z: livePeer.z + dz / distance * .8 });
     },
-    bench() { travel(PLACES.partner); },
     visit(place) { travel(DESTINATIONS[place]); },
     viewAvatar() { if (!player) return; portrait = !portrait; updatePortraitTarget = portrait; portraitYaw = yaw; path = []; settling = .35; touched(); report(); wake(); },
     peer(p) {
@@ -300,7 +293,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     },
     active(on) { active = on; if (!on) stop(); else { settling = .4; touched(); wake(); } },
     resize,
-    photos(values) { if (!gone) environment.photos(values, () => { settling = .1; wake(); }); },
     outfits(ids) {
       if (gone || ids.join() === wearing.join()) return;
       wearing = ids;

@@ -1,34 +1,48 @@
 {
-  "goal": "replace_city_buildings_with_supplied_glbs",
+  "goal": "simplify_explore_and_unify_mobile_ui",
   "done": [
-    "downloaded_four_owner_glbs",
-    "prepared_and_verified_eight_uv_aware_assets",
-    "removed_legacy_exterior_generators",
-    "preserved_room_routes_characters_outfits_and_data",
-    "final_production_and_offline_builds_passed",
-    "unit_and_security_regressions_passed",
-    "all_23_browser_files_attempted",
-    "character_and_building_targeted_reruns_passed",
-    "reviewed_and_shared_phone_captures",
-    "draft_pr_73_opened"
+    "read_latest_main_and_rules",
+    "confirmed_pr_73_merged",
+    "identified_old_lot_building_scale_cause",
+    "documented_rendering_and_presence_decisions",
+    "street_world_implemented",
+    "collision_and_character_tests_pass",
+    "safe_traffic_and_light_budget_tests_pass",
+    "production_build_pass",
+    "browser_building_test_24_pass",
+    "home_settings_targeted_test_26_pass",
+    "surfaces_targeted_test_25_pass",
+    "all_three_topics_committed",
+    "review_stack_created",
+    "hidden_home_thumbnail_renderers_released",
+    "avatar_initial_contrast_5_08_min"
   ],
   "state": {
-    "branch": "feat/imported-city-models",
-    "base": "d5a0360",
-    "worktree": "/workspace/twodo-city-models",
-    "assets_bytes": 15810756,
-    "browser_passed": 19,
-    "browser_failed": [
-      11,
-      15,
-      21,
-      23
-    ],
-    "browser_logs": "/tmp/twodo-city-tests",
-    "review_images": "docs/reviews/buildings",
-    "physical_iphone": "unverified",
-    "pr": "https://github.com/Abilash-SH/twodo/pull/73",
-    "draft": true
+    "base": "d6b516c",
+    "worktree": "/workspace/twodo-streets",
+    "branch": "feat/explore-streets",
+    "phases": {
+      "explore": "in_progress",
+      "edge_to_edge_surfaces": "pending",
+      "home_and_settings": "pending"
+    },
+    "browser_tests": "running",
+    "browser_logs": "/tmp/twodo-streets-tests",
+    "ui_worktrees": {
+      "surfaces": "/workspace/twodo-surfaces",
+      "personal": "/workspace/twodo-personal"
+    },
+    "pending": "finish_broad_browser_runs_fix_live_presence_test_and_capture_final_night_lighting",
+    "validation_controller": "/tmp/twodo-review-validation.py",
+    "validation_progress": "/tmp/twodo-review-validation-progress.log",
+    "validation_results": "/tmp/twodo-review-validation/results.json",
+    "broad_progress": "/tmp/twodo-streets-tests/progress.log",
+    "standalone_diagnostic": "stopped_to_avoid_gpu_contention",
+    "review_order": [
+      "feat/explore-streets",
+      "feat/mobile-surfaces",
+      "feat/home-settings"
+    ]
   },
-  "next": "owner_review_physical_iphone_validation_and_investigate_browser_failures_11_15_21_23"
+  "next": "finish_sequential_qa_then_final_screenshots_and_three_prs_no_main_push"
 }

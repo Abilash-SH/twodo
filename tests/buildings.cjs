@@ -1,4 +1,4 @@
-/* Validate the shipped GLBs and exercise real Three.js geometry, LODs, room portals and disposal. */
+/* Validate the shipped GLBs and exercise real Three.js geometry, uniform scale, LODs and disposal. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { strict: assert } = require('node:assert'), { createHash } = require('node:crypto');
 const ts = require('typescript');
@@ -8,7 +8,7 @@ function load(file, dependencies) {
     { exports, require: name => { assert(name in dependencies, name); return dependencies[name]; }, AbortController });
   return exports;
 }
-const state = load('src/lib/courtyard/state.ts', {});
+const plan = load('src/lib/courtyard/building-plan.ts', {});
 (async () => {
   const T = await import('three'), { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const tracked = [];
@@ -49,7 +49,7 @@ const state = load('src/lib/courtyard/state.ts', {});
       return result;
     }
   }
-  const api = load('src/lib/courtyard/buildings.ts', { three: T, 'three/examples/jsm/loaders/GLTFLoader.js': { GLTFLoader: Loader }, '../config': { asset: p => p }, './state': state });
+  const api = load('src/lib/courtyard/buildings.ts', { three: T, 'three/examples/jsm/loaders/GLTFLoader.js': { GLTFLoader: Loader }, '../config': { asset: p => p }, './building-plan': plan });
   const scene = new T.Scene(), controller = await api.loadBuildings(scene, new AbortController().signal, 4);
   assert.equal(controller.count, api.buildingPlacements().length);
   const placements = api.buildingPlacements(), group = scene.getObjectByName('supplied-buildings');
@@ -61,12 +61,13 @@ const state = load('src/lib/courtyard/state.ts', {});
     assert(bounds.min.z >= p.z - p.d / 2 - .001 && bounds.max.z <= p.z + p.d / 2 + .001, 'fits collision depth');
     assert(bounds.max.y <= p.h + .001, 'fits camera height');
     const lod = root.children[0];
-    if (p.room) lod.traverse(n => { if (n.isMesh && !n.geometry.groups.length) assert(!Array.isArray(n.material), 'a single-primitive shell must keep a single material to draw'); });
+    assert.equal(root.scale.x, root.scale.y); assert.equal(root.scale.y, root.scale.z, 'uniform scale preserves proportions');
+    assert(Math.abs(bounds.max.y - p.h) < .001, 'physical height matches planned floors');
     const camera = new T.PerspectiveCamera(); camera.position.copy(root.position).add(new T.Vector3(0, 3, 150)); camera.updateMatrixWorld(); lod.update(camera);
     assert(!lod.levels[0].object.visible && lod.levels[1].object.visible, 'distant scenery uses light geometry');
   }
-  controller.area('villa'); assert(!group.children[placements.findIndex(p => p.room === 'villa')].visible, 'occupied exterior hides');
-  controller.area('garden'); assert(group.children.every(r => r.visible), 'exterior returns after exit');
+  assert.equal(placements.length, 38);
+  for (const size of Object.values(plan.BUILDING_SIZES)) assert(size.h / size.floors >= 2.8, 'human-scale storeys');
   controller.dispose(); controller.dispose(); assert.equal(scene.children.length, 0);
   assert(tracked.every(x => x.geometry === 1 && x.material === 1), 'shared source resources disposed exactly once');
   tracked.length = 0; rejectFar = true;
@@ -87,5 +88,5 @@ const state = load('src/lib/courtyard/state.ts', {});
   let response;
   events.fetch({ request: new Request('https://twodo.test/city/buildings/villa-near.glb'), respondWith: p => { response = p; } });
   assert.equal(await (await response).text(), 'building bytes', 'cache quota does not block rendering');
-  console.log('PASS: eight local assets, budgets, UVs, fitted bounds, LODs, room visibility, cancellation, failure cleanup and lazy shell.');
+  console.log('PASS: eight local assets, budgets, UVs, fitted bounds, LODs, physical scale, cancellation, failure cleanup and lazy shell.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

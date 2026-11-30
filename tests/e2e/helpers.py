@@ -53,7 +53,8 @@ async def wait_world_frame(page, previous_frames, timeout=30000):
             if(!c || !s) return false;
             const r=s.getBoundingClientRect();
             return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1
-              && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous;
+              && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous
+              && Math.abs(+c.dataset.frameWidth-r.width)<1 && Math.abs(+c.dataset.frameHeight-r.height)<1;
         }""", arg=previous_frames, timeout=timeout)
     except Exception:
         print('World frame diagnostics:', await page.evaluate("""() => {
@@ -62,3 +63,14 @@ async def wait_world_frame(page, previous_frames, timeout=30000):
                 vvh:document.documentElement.style.getPropertyValue('--vvh'),keyboard:document.body.classList.contains('kb'),fallback:document.querySelector('.world-fallback')?.textContent};
         }"""), flush=True)
         raise
+
+
+def state_for_url(file, url):
+    """Reuse local test accounts on an alternate preview port, including their IndexedDB keys."""
+    import json
+    from pathlib import Path
+    state = json.loads(Path(file).read_text())
+    for item in state['origins']:
+        if item['origin'] == 'http://localhost:8003':
+            item['origin'] = url.rstrip('/')
+    return state

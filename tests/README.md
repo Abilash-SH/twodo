@@ -26,16 +26,13 @@ swipes, and text contrast for every palette pair. Test 6 refreshes bubble geomet
 after reply dismissal because the reply bar changes the available message area.
 Set `CHROME=/usr/bin/chromium` if Chromium is installed instead of Google Chrome.
 
-Test 21 covers the opt-in courtyard after test 1: simultaneous two-finger movement/look, live partner positions
-and a clap, entering and leaving the villa and garage, opening Journal and the workbench, the avatar close-up,
-collision-safe travel to the bench, sitting/standing, expired presence after a sheet opens, rendering pause,
-Chat keyboard retention, task completion, camera preview/send, feature doors, landscape, Reduce Motion and
-context loss/retry and no-WebGL fallback. It uses `/tmp/mo/sunset.jpg`, as test 18 does. `tests/courtyard.cjs`
-checks indoor routes, movement on delayed frames and protocol bounds, actual AES-GCM payload privacy, stale sequences, coalesced serialized writes,
-heartbeat expiry, denied channels and cleanup. `test_courtyard_rules.py` tests the hand-translated mock rules;
-it is not a substitute for publishing/testing the production Firebase rules. See `docs/courtyard.md`.
-The courtyard checks also load the two Explore face GLBs with Three.js and verify the new vertex attributes,
-skin weights, expression curves, neutral Reduce Motion, import priority and fallback to the original models.
+Test 21 covers the roaming streets after test 1: the floating joystick, independent second-finger look,
+encrypted partner positions and run pace, options-menu pause, avatar close-up, portrait/landscape,
+keyboard focus after leaving, and recoverable WebGL failure. Old indoor/task/photo controls are deliberately
+absent. `tests/courtyard.cjs` checks full-size plots, routes, movement on delayed frames, validated legacy
+presence packets, real AES-GCM privacy, stale sequences, write coalescing and cleanup. It also loads both
+supplied character GLBs and checks their embedded idle/walk/run, ground alignment and independent rigs.
+`test_courtyard_rules.py` tests the mock access rules; production rules are unchanged.
 
 Where Turbopack's CSS-worker IPC port is blocked by the execution environment, use Next's webpack test selector:
 `IS_WEBPACK_TEST=1 sh scripts/build-test.sh` (or `IS_WEBPACK_TEST=1 npm run build`). The repository's default build
@@ -121,6 +118,8 @@ fully on screen), simulated keyboard sizing, and Reduce Motion.
 ## Supplied city buildings
 
 `node tests/buildings.cjs` checks the eight asset hashes, embedded resources, UVs, triangle budgets,
-actual Three.js geometry bounds/LODs, room-shell material type, partial/cancelled loading cleanup and
+actual Three.js geometry bounds/LODs, uniform physical scale, partial/cancelled loading cleanup and
 the generated service worker shell. Run after a build. `test_24_buildings.py` (after test 1) checks local
-lazy loading, portrait/landscape rendering and the Loft Journal and Garage workbench routes.
+lazy loading, portrait/landscape rendering and the uncluttered HUD, night rendering and failure recovery.
+
+`node tests/streets.cjs` verifies the non-conflicting clock-driven signals and three-light street-light budget.
