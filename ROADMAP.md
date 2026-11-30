@@ -39,6 +39,14 @@ Relevant files: src/styles/57-mobile-surfaces.css; src/ui/sheet.ts; SheetHost.ts
 
 Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
 
+## Current Home and Settings hierarchy review
+
+🔎 Home has one joint profile control and one chat entry in the dock. Settings uses six native disclosure groups, with no new navigation/history state and no duplicated controls.
+
+Relevant files: BoardView.tsx; Settings.tsx; src/styles/58-home-settings.css.
+
+Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
+
 ## Phases
 
 | Phase | What | Status |

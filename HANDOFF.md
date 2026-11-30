@@ -3,6 +3,16 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Home / Settings follow-up
+
+Home now has one joint profile button (photos or readable initials) and one chat action in the dock.
+Settings has six native disclosure groups; account, vault, backup and destructive confirmations are
+preserved. Test 26 passes portrait, landscape, narrow layout, theme and account access, with one Back.
+The profile initials retain at least 5.08:1 contrast across every shipped palette colour/theme.
+
+Review base: surface follow-up. Merge streets, retarget/merge surfaces, then retarget this PR to main.
+Do not merge follow-ups into feature branches. Wider browser checks and final screenshots remain pending.
+
 ## Surface follow-up
 
 The surface topic adds continuous page-edge paint, a full-screen Moments presentation and a matching

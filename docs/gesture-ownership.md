@@ -61,3 +61,5 @@ without the system gesture, Back with a menu or sheet open, the chat's edge vers
 To-dos over the chat, and asking for the chat from a deeper screen. `tests/e2e/test_13_board_home.py` covers Home's
 cards (the swipe, the dots, each card's screen) and buttons. `tests/e2e/test_7_native_regressions.py` covers the
 overlay swipes and the reply swipe.
+
+Settings categories use native `<details>` disclosure controls. A tap/Enter expands one group without adding history. The existing sheet owner handles dismissal; one Back closes Settings. Sub-page sheets such as account forms keep their existing Back owner.

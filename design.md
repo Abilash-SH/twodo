@@ -433,3 +433,11 @@ Places where the app does not yet meet this file. Fix them when touching the are
 Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
 
 Preserve readable contrast, 44 px controls, landscape safe areas, keyboard focus and Reduce Motion.
+
+## Current Home and Settings hierarchy refinement
+
+Home has one joint profile control and one chat entry in the dock. Settings uses six native disclosure
+groups, with no new navigation/history state and no duplicated controls. The profile control uses photos
+or dark initials on each person's colour (at least 5.08:1 for the shipped palette).
+
+Preserve 44 px controls, landscape safe areas, keyboard focus, existing confirmations and Reduce Motion.

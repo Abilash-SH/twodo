@@ -388,3 +388,9 @@ from the same checked people records; nothing new is stored or sent.
 ## Companion app-surface review
 
 Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport. No city geometry, world controls or presence data change in this topic.
+
+## Home / Settings companion review
+
+The ordinary Home replaces its duplicate identity/chat chips with one joint profile control; the dock
+keeps Chat. Settings categories are native disclosures with one sheet/back owner. This topic changes
+no city geometry, world controls or presence data.

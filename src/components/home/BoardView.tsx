@@ -9,7 +9,7 @@
    (content, titles, counts) can appear, and the character never mentions one. It never shows a message's text. */
 import { memo, useEffect, useState } from 'react';
 import { Chat, type Msg } from '@/lib/chat';
-import { avatarOf, dayLine, lines, roleOf, type Facts } from '@/lib/characters';
+import { dayLine, lines, roleOf, type Facts } from '@/lib/characters';
 import { haptic } from '@/lib/feedback';
 import { wroteOn } from '@/lib/journal';
 import { renderNow } from '@/lib/render';
@@ -26,9 +26,8 @@ import { ChatCtl } from '../chat/chatCtl';
 import { openInviteSheet } from '../settings/AccountSheets';
 import { openSettings } from '../settings/Settings';
 import { AreaBoundary } from '../ui/AreaBoundary';
-import { colorVar } from '../ui/Avatar';
+import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
-import { Portrait } from './Character';
 import { HomeMoments } from './Moments';
 import { HomePeople } from './People';
 import { CourtyardHome } from './CourtyardHome';
@@ -93,7 +92,6 @@ export function boardData(): Board {
 }
 
 /* ---------- pieces ---------- */
-const color = (k: PersonKey) => person(k).color;
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const paired = () => !!(L.pair && L.pair.status === 'paired');
 const unreadNow = () => (paired() && Chat.ready() ? Chat.unread() : 0);
@@ -158,16 +156,12 @@ export function BoardView({ entry, cls }: { entry: Entry; cls: string }) {
     <section className={`${cls} boardview home-v2${adding ? ' adding' : ''}${exploring ? ' courtyard-on' : ''}`} data-vid={entry.id}>
       {!exploring ? <header className="home-top">
         <h1 className="board-title">Home</h1>
+        <span className="home-wordmark" aria-hidden="true">twodo<span>our little place</span></span>
         <AreaBoundary area="Home’s top" compact>
-        <button className="fab-btn home-me" type="button" aria-label="Settings" onClick={() => openSettings()} style={colorVar(color(me))}>
-          <Portrait look={avatarOf(me)} who={me} size={46} /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
-        </button>
-        <span className="home-me-txt"><b>{firstWord(person(me).name)}</b><span>{ok ? `with ${pt}` : 'Just you, for now'}</span></span>
-        <button className="home-pt" type="button" style={colorVar(color(pk))} onClick={toPartner}
-          aria-label={ok ? `${pt}${unread ? `, ${unread} new` : ''}. Open your chat` : 'Add your partner'}>
-          <Portrait look={avatarOf(pk)} who={pk} size={32} /><span className="home-pt-name">{ok ? pt : 'Add partner'}</span>
-          {unread ? <b className="home-n" aria-hidden="true">{unread > 9 ? '9+' : unread}</b> : null}
-        </button>
+          <button className="fab-btn home-profile" type="button" aria-label="Settings" onClick={() => openSettings()}>
+            <span className="home-profile-faces" aria-hidden="true"><Avatar k={me} eager />{ok ? <Avatar k={pk} eager /> : null}</span>
+            <Icon name="gear" /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
+          </button>
         </AreaBoundary>
       </header> : null}
       {exploring ? <AreaBoundary area="Our place"><CourtyardHome v={v} leave={() => setExploring(false)} /></AreaBoundary> : <>

@@ -5,19 +5,6 @@
 
 /* ---------- top: you (Settings) and your partner (the chat) ---------- */
 .home-v2 .home-top { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; }
-.boardview .home-me.fab-btn { width: 50px; height: 50px; flex: none; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.home-me .meshy-portrait { box-shadow: 0 0 0 2px var(--bg2), 0 6px 16px -8px rgba(27,23,48,.5); }
-.home-me .fab-dot { top: 1px; right: 1px; }
-.home-me-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.home-me-txt b { font: 700 17px/22px var(--round); color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-me-txt span { font-size: 13px; line-height: 18px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-pt { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 999px;
-  background: var(--bg2); color: var(--label); box-shadow: var(--card-sh); font: inherit; font-size: 15px; line-height: 20px; font-weight: 700;
-  transition: transform var(--dur-quick) var(--ease-out); -webkit-tap-highlight-color: transparent; }
-.home-pt:active { transform: scale(.96); }
-.home-pt-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-n { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; background: var(--c); color: var(--on-color);
-  font-size: 12px; line-height: 22px; font-weight: 800; text-align: center; }
 
 /* ---------- hello, and what today holds in your character's voice ---------- */
 .home-v2 .board.home { gap: 6px; }

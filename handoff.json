@@ -19,8 +19,8 @@
   ],
   "state": {
     "base": "d6b516c",
-    "worktree": "/workspace/twodo-surfaces",
-    "branch": "feat/mobile-surfaces",
+    "worktree": "/workspace/twodo-personal",
+    "branch": "feat/home-settings",
     "phases": {
       "explore": "in_progress",
       "edge_to_edge_surfaces": "pending",
@@ -43,7 +43,7 @@
       "feat/mobile-surfaces",
       "feat/home-settings"
     ],
-    "review_base": "feat/explore-streets"
+    "review_base": "feat/mobile-surfaces"
   },
   "next": "finish_sequential_qa_then_final_screenshots_and_three_prs_no_main_push"
 }
