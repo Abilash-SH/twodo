@@ -36,8 +36,8 @@ for (const f of files.filter(f => f.endsWith('.html'))) {
 }
 
 const rel = p => relative(OUT, p).split(sep).join('/');
-// the supplied character models (public/characters) are not part of the shell: only the two you use are downloaded, then kept (sw.js)
-const shell = files.map(rel).filter(p => p !== 'sw.js' && !p.endsWith('.txt') && !p.endsWith('.map') && p !== '.nojekyll' && !p.startsWith('characters/') && !p.startsWith('world/'))
+// Supplied character/building models are not part of the shell: download on feature entry, then keep (sw.js).
+const shell = files.map(rel).filter(p => p !== 'sw.js' && !p.endsWith('.txt') && !p.endsWith('.map') && p !== '.nojekyll' && !p.startsWith('characters/') && !p.startsWith('world/') && !p.startsWith('city/'))
   .sort().map(p => (p === 'index.html' ? './' : p));
 const h = createHash('sha256');
 for (const f of files.filter(f => rel(f) !== 'sw.js').sort()) h.update(rel(f)).update(readFileSync(f));

@@ -14,12 +14,41 @@ Explore uses the owner-supplied male and female Meshy GLBs with their Walking, R
 (standing plays the idle). There is no sitting clip; sitting, facial actions and reactions have been removed
 from the PWA. See [character assets](characters.md).
 
-## Building import status
+## Supplied building replacement — 2026-11-29
 
-The next building replacement is blocked until its three supplied GLBs are accessible: each
-attachment exceeds the transfer limit. Existing map geometry and collision routes remain in place.
-Character renderer maintenance preserves the current models, movement and outfits while releasing
-resources after cancelled or failed loads; see `tests/character-lifecycle.cjs`.
+All exterior building geometry now comes from the four owner-supplied GLBs, including the skyline.
+The original procedural towers, shop block, night-kitchen facade and cottage facades, and their unused
+texture painters, are removed. Ground, furniture, the railway, water and character systems remain.
+`buildings.ts` fits the supplied models inside the existing collision envelopes, sharing geometry and
+materials between placements. Close models have 48,000 triangles; distant models use 16,000–27,480
+with a UV/normal-aware error limit and distance hysteresis. Preserve texture islands rather than blindly
+forcing every building to a low polygon target.
+
+Four 100–150 MB sources (513,998,036 bytes total) become eight GLBs totalling 15,810,756 bytes.
+Colour atlases are 1024 px; normal and metallic/roughness maps are 512 px. Far geometry shares the near
+material, avoiding duplicate GPU texture sets. Everything is embedded and served locally. Assets load
+only on Explore entry and are cached after first use; installation does not prefetch them. Cancellation
+and partial-load failures dispose instance resources and decoded image bitmaps. Optional cache-quota
+failures do not discard a successful online model response.
+
+The Loft and Garage keep their existing doors, destinations and furniture. A doorway cut in each
+supplied shell matches the existing opening. The occupied exterior hides to reveal a neutral interior
+lining. Its shadow is refreshed on entry/exit. No world pose fields, routes or sync formats change.
+See `public/city/buildings/SOURCES.md` and `manifest.json` for provenance, preparation and hashes;
+`tests/buildings.cjs` and `tests/e2e/test_24_buildings.py` cover assets, lifecycle and feature access.
+
+### Review and iPhone checks
+
+See `docs/reviews/buildings` for actual portrait/landscape browser captures and rendering counts.
+The building and character regressions passed, including a rendered frame after each orientation change,
+Loft→Journal, Garage→workbench, unavailable-model recovery and all eight model files cached after first use.
+The wider browser run has four unresolved failures, detailed in `HANDOFF.md`; physical iPhone performance
+has not been measured. This is a more detailed scene than the previous procedural city.
+
+On an iPhone: walk around the plaza and toward the lake; inspect nearby/distant facades in daylight and
+at night. Enter/leave both rooms and open their features. Rotate both ways, enable Reduce Motion, cover
+the world with Chat/a sheet and return. After one online visit, reopen Explore offline. Finally, check
+movement/outfits with the partner on a second physical phone, including leaving and reopening Explore.
 
 ## Waterfront clouds
 

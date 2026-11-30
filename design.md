@@ -186,6 +186,19 @@ selected characters. Refine the eyelids, lips and cheeks and use small, distinct
 and Cheer. The smile fades back to neutral with the gesture. Reduce Motion holds the neutral face. Use the
 selected original model if the prototype cannot load and give a person's imported avatar priority.
 
+### Supplied building exteriors — 2026-11-29
+
+Use only the four owner-supplied Meshy building meshes for building exteriors, including the skyline.
+Keep their blue glazing, warm timber, light plaster and roof colours from the supplied texture atlases.
+No legacy procedural towers, cottages, facade textures or billboard-mounted building fronts remain.
+Use shared local materials/geometry, two distance levels and bounded texture resolutions; keep them out
+of the initial offline shell. Preserve the plaza, streets, water, railway, furniture and feature controls.
+
+Loft and Garage retain their collision-tested rooms and destinations. Their supplied shells have a
+matched ground-floor doorway and hide while occupied, revealing the functional interior. Refresh
+shadows when changing rooms. No character, outfit or animation design changes belong to this work.
+Browser captures are required in portrait and landscape; physical iPhone performance remains a separate check.
+
 ### Explore at night — approved 2026-11-28
 
 The user chose a neon city for Explore. The first view is a pedestrian plaza framed by layered towers, warm

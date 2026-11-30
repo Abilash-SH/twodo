@@ -1,37 +1,34 @@
 {
-  "goal": "import_supplied_buildings_and_audit_characters",
+  "goal": "replace_city_buildings_with_supplied_glbs",
   "done": [
-    "read_claude_character_updates",
-    "confirmed_main_through_pr_71",
-    "attempted_three_building_downloads",
-    "fixed_character_resource_cleanup",
-    "targeted_failure_tests_passed",
-    "character_lifecycle_regressions_passed",
-    "production_and_offline_builds",
-    "pairing_and_character_browser_tests_passed",
-    "all_22_browser_test_files_attempted",
-    "draft_cleanup_pr_opened"
+    "downloaded_four_owner_glbs",
+    "prepared_and_verified_eight_uv_aware_assets",
+    "removed_legacy_exterior_generators",
+    "preserved_room_routes_characters_outfits_and_data",
+    "final_production_and_offline_builds_passed",
+    "unit_and_security_regressions_passed",
+    "all_23_browser_files_attempted",
+    "character_and_building_targeted_reruns_passed",
+    "reviewed_and_shared_phone_captures",
+    "draft_pr_73_opened"
   ],
   "state": {
-    "branch": "fix/character-resource-cleanup",
-    "base": "673913f",
-    "worktree": "/workspace/twodo-buildings",
-    "building_import": "blocked_each_asset_exceeds_32_MiB_transfer_limit",
-    "browser_logs": "/tmp/twodo-character-cleanup-tests",
-    "outfit_test": "synced_profile_then_timed_out_opening_explore_closeup",
-    "browser_results": {
-      "passed": 17,
-      "failed": [
-        23,
-        21,
-        11,
-        17
-      ],
-      "harness_timeout": [
-        13
-      ]
-    },
-    "pr": "https://github.com/Abilash-SH/twodo/pull/72"
+    "branch": "feat/imported-city-models",
+    "base": "d5a0360",
+    "worktree": "/workspace/twodo-city-models",
+    "assets_bytes": 15810756,
+    "browser_passed": 19,
+    "browser_failed": [
+      11,
+      15,
+      21,
+      23
+    ],
+    "browser_logs": "/tmp/twodo-city-tests",
+    "review_images": "docs/reviews/buildings",
+    "physical_iphone": "unverified",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/73",
+    "draft": true
   },
-  "next": "review_draft_cleanup_failures_and_obtain_accessible_building_assets"
+  "next": "owner_review_physical_iphone_validation_and_investigate_browser_failures_11_15_21_23"
 }

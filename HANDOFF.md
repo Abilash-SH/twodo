@@ -3,19 +3,53 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-29 (character resource cleanup).
+Last updated for the supplied-building review.
+
+## Supplied building replacement — draft PR #73
+
+PR: https://github.com/Abilash-SH/twodo/pull/73 (draft; owner merges).
+
+Branch `feat/imported-city-models` starts at `d5a0360` after the owner merged #72. Four supplied
+building GLBs remain in `/workspace/building-sources` (514 MB), outside Git. Eight UV-aware derivatives
+in `public/city/buildings` total 15,810,756 bytes and replace all procedural exterior buildings.
+`buildings.ts` shares textures/geometry, fits existing collision envelopes and provides occupied-room
+shells/doors. No world coordinates, character assets, outfits, profiles, crypto, protected keys or sync
+fields change. Sources/hashes and preparation are in `public/city/buildings/SOURCES.md`.
+
+Install with scripts disabled (offline npm cache), typecheck, production Turbopack build, webpack test
+and offline exports, and building/courtyard/character/velocity/performance/rules checks passed.
+All 23 available browser files ran. After correcting the character test's building-asset classification
+and waiting for rendered viewport changes, targeted tests 19 and 24 passed: effective results are
+19 passed and 4 failed. App code was unchanged for those test corrections.
+
+Unresolved browser failures:
+- 11: offline restart after applying an update (same assertion as the earlier baseline).
+- 15: timed out finding `.jd-ta` after returning from a prior-week Journal page; earlier save/sync/draft
+  checks passed. Investigate the test's calendar-open/Go-to-today sequence as well as the product state.
+- 21: timed out waiting for the second simulated world's ready canvas.
+- 23: outfit selection and partner sync completed, then Explore readiness timed out.
+
+Test 24 passed all building loading, portrait→landscape→portrait frame sizing, room feature access,
+failed-download recovery and first-use offline caching checks. Test 19 passed character previews,
+Explore/close-up, landscape and Reduce Motion. Captures were reviewed and shown in chat; copies are
+in `docs/reviews/buildings`. Browser logs: `/tmp/twodo-city-tests`; captures:
+`/workspace/twodo-preview/city-models`. The scene draws more geometry than the old procedural city;
+software-rendered Chromium is not physical iPhone performance evidence.
+
+Next: review PR #73 and verify two physical phones, Safari performance, rotation, doorways and
+offline reuse. Keep the PR in draft pending those checks and investigation of the four failures.
 
 ## Character resource cleanup
 
-Draft PR [#72](https://github.com/Abilash-SH/twodo/pull/72), branch `fix/character-resource-cleanup`, starts at `673913f`, including the idle, faster run
+Merged PR [#72](https://github.com/Abilash-SH/twodo/pull/72), branch `fix/character-resource-cleanup`, starts at `673913f`, including the idle, faster run
 and outfit work. Aborted wardrobe initialization and a thumbnail renderer creation failure
 now release their cloned materials and skeletons. A partial preview load releases the
 successful models too. Late outfit completions cannot update destroyed actors. Home previews apply their covered
 state as soon as an asynchronous model load finishes.
 `tests/character-lifecycle.cjs` covers these failure paths.
 
-The building replacement is pending access to three large supplied GLBs. All three exceed
-the attachment transfer limit. Obtain accessible source assets before replacing map geometry.
+The attachment transfer limit was bypassed using owner-provided Drive downloads; the building work
+is on its own branch above.
 
 ### Verification for resource cleanup
 

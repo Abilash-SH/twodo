@@ -14,6 +14,18 @@ remain readable for compatibility and never start an action in this renderer. Ne
 poses retain version 1 and the existing idle/walk and optional run-pace fields.
 See `docs/characters.md`.
 
+## Supplied building runtime
+
+Four owner-supplied static Meshy building models replace all legacy procedural exterior buildings.
+See `docs/explore-city.md`, "Supplied building replacement", for budgets, provenance and room treatment.
+Their fitted bounds stay inside the existing camera/collision envelopes; room doors and destinations
+are unchanged. The two occupied shells hide and their doorway material preserves single-primitive
+meshes as single-material meshes, so their surfaces remain drawable.
+
+Data decision: no presence, record, storage-key, coordinate-bound or encryption changes. A player still
+walks the same routes and enters the same Loft/Garage rooms. Materials, textures and model detail levels
+are local rendering concerns and never appear in synced records.
+
 ## First build
 
 An explicit **Explore our place · preview** button on the existing Home opens the courtyard in place. Leave preview
