@@ -26,7 +26,7 @@ import { ChatCtl } from '../chat/chatCtl';
 import { openInviteSheet } from '../settings/AccountSheets';
 import { openSettings } from '../settings/Settings';
 import { AreaBoundary } from '../ui/AreaBoundary';
-import { colorVar } from '../ui/Avatar';
+import { Avatar, colorVar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
 import { Portrait } from './Character';
 import { HomeMoments } from './Moments';
@@ -158,16 +158,12 @@ export function BoardView({ entry, cls }: { entry: Entry; cls: string }) {
     <section className={`${cls} boardview home-v2${adding ? ' adding' : ''}${exploring ? ' courtyard-on' : ''}`} data-vid={entry.id}>
       <header className="home-top">
         <h1 className="board-title">Home</h1>
+        <span className="home-wordmark" aria-hidden="true">twodo<span>our little place</span></span>
         <AreaBoundary area="Home’s top" compact>
-        <button className="fab-btn home-me" type="button" aria-label="Settings" onClick={() => openSettings()} style={colorVar(color(me))}>
-          <Portrait look={avatarOf(me)} who={me} size={46} /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
-        </button>
-        <span className="home-me-txt"><b>{firstWord(person(me).name)}</b><span>{ok ? `with ${pt}` : 'Just you, for now'}</span></span>
-        <button className="home-pt" type="button" style={colorVar(color(pk))} onClick={toPartner}
-          aria-label={ok ? `${pt}${unread ? `, ${unread} new` : ''}. Open your chat` : 'Add your partner'}>
-          <Portrait look={avatarOf(pk)} who={pk} size={32} /><span className="home-pt-name">{ok ? pt : 'Add partner'}</span>
-          {unread ? <b className="home-n" aria-hidden="true">{unread > 9 ? '9+' : unread}</b> : null}
-        </button>
+          <button className="fab-btn home-profile" type="button" aria-label="Settings" onClick={() => openSettings()}>
+            <span className="home-profile-faces" aria-hidden="true"><Avatar k={me} eager />{ok ? <Avatar k={pk} eager /> : null}</span>
+            <Icon name="gear" /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
+          </button>
         </AreaBoundary>
       </header>
       {exploring ? <AreaBoundary area="Our place"><CourtyardHome v={v} leave={() => setExploring(false)} /></AreaBoundary> : <>

@@ -62,6 +62,8 @@ async def main():
         # sign out → sign-in gate → sign back in
         print('home again', await q(TITLES))
         await A.click('.boardview .fab-btn[aria-label=Settings]'); await A.wait_for_timeout(800)
+        if not await A.locator('.settings-section', has=A.get_by_text('Backup & account', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Backup & account').click()
         await A.click('.sheet.open .group.danger .cell:has-text("Sign out")'); await A.wait_for_timeout(500)
         await A.click('.alert button[data-r="1"]'); await A.wait_for_timeout(1500)
         print('gate', await q("[!!document.getElementById('ob'), (document.querySelector('#ob h1')||{}).textContent, (document.querySelector('#gEmail')||{}).value]"))

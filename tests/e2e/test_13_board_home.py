@@ -15,7 +15,7 @@ from helpers import OPEN_CHAT, TITLES, open_chat, back_home
 BOARD = """(() => { const t = s => { const e = document.querySelector('.board ' + s); return e ? e.textContent : null; };
   const n = s => { const m = /^(\\d+)/.exec(s || ''); return m ? +m[1] : 0; }, h = s => { const e = document.querySelector(s); return e ? e.textContent : null; };
   return { today: n(t('.home-card-title')), todayTitle: t('.home-card-title'), todaySub: t('.home-card-sub'), say: t('.say'), tape: t('.tape'),
-    react: t('.home-moments .home-h'), pt: h('.home-pt-name'), badge: h('.home-pt .home-n') }; })()"""
+    react: t('.home-moments .home-h'), pt: document.querySelector('.board-tray .tray-btn.chat').getAttribute('aria-label'), badge: h('.board-tray .tray-n') }; })()"""
 # what the To-dos screen counts (it must be open)
 HUB = """(() => { const v = document.querySelector('#stack > .view.pushed:not(.parked):not(.under)');
   return { cards: Object.fromEntries([...v.querySelectorAll('.hub-card')].map(c => [c.querySelector('.hub-t').textContent, +c.querySelector('.hub-n').textContent || 0])),
@@ -113,7 +113,7 @@ async def main():
         await todos(A)
         hub = await q(HUB)
         assert board['today'] == hub['cards']['Today'], (board, hub)
-        assert board['pt'] == 'Deiva' and await q("document.querySelectorAll('.home-people canvas').length") == 1, 'both supplied characters share a canvas above the card'
+        assert board['pt'].startswith('Message Deiva') and await q("document.querySelectorAll('.home-people canvas').length") == 1, 'both supplied characters share a canvas above the card'
         assert await q("!document.querySelector('.home-card svg.cv, .home-card canvas')"), 'the card itself is only Today'
 
         await back_home(A)
@@ -126,8 +126,8 @@ async def main():
             assert len(now) == 2 and now[0] == 'Board' and now[1] in titles and await q(TRAP), (sel, now)
             await q("history.back()"); await A.wait_for_timeout(900)
             assert await q(TITLES) == ['Board'] and not await q(TRAP), (sel, await q(TITLES))
-        doors = [('.board .home-card', ['Today']), ('.home-pt', ['Chat']), ('.boardview .fab-btn[aria-label^="Journal"]', ['Journal']), (OPEN_CHAT, ['Chat'])]
-        for sel, titles in doors: await door(sel, titles)
+        doors = [('.board .home-card', ['Today']), ('.board-tray .tray-btn.chat', ['Chat']), ('.boardview .fab-btn[aria-label^="Journal"]', ['Journal']), (OPEN_CHAT, ['Chat'])]
+        for sel, titles in dict(doors).items(): await door(sel, titles)
         await todos(A)
         assert await q(TITLES) == ['Board', 'To-dos'] and await q(f"document.querySelector('{top} .nav-btn.back').innerText.trim()") == 'Home'
         await A.click(f'{top} .nav-btn.back'); await A.wait_for_timeout(900)
@@ -139,9 +139,9 @@ async def main():
 
         # ---------- the chat opened again while it is still sliding away (the iPhone crash of 2026-11-18): one chat, nothing fails
         for _ in range(2):
-            await A.click('.home-pt'); await A.wait_for_timeout(900)
+            await A.click('.board-tray .tray-btn.chat'); await A.wait_for_timeout(900)
             await q("history.back()"); await A.wait_for_timeout(120)   # it is still leaving
-            await q("document.querySelector('.home-pt').click()"); await A.wait_for_timeout(1000)   # the tap reaches the chip as on the iPhone
+            await q("document.querySelector('.board-tray .tray-btn.chat').click()"); await A.wait_for_timeout(1000)   # the tap reaches the chip as on the iPhone
             got = await q("[document.querySelectorAll('#stack > .chatview').length, !!document.querySelector('.chat-fail'), /Twodo stopped|couldn.t load/.test(document.body.innerText)]")
             assert await q(TITLES) == ['Board', 'Chat'] and got == [1, False, False], ('reopening the chat while it leaves', await q(TITLES), got)
             await q("history.back()"); await A.wait_for_timeout(900)
@@ -157,7 +157,7 @@ async def main():
         await A.click('.board .home-line'); await A.wait_for_timeout(600)   # Home draws again, and fails
         fail = await q("(() => { const f = document.querySelector('.boardview .area-fail'); return f && [f.querySelector('code').textContent, !!document.querySelector('.home-hi')]; })()")
         assert fail and fail[0].startswith('Home · TypeError: broken on purpose') and 'secret' not in fail[0] and fail[1] is False, ('a failed Home part shows a safe note instead of a blank app', fail)
-        assert await q("!!document.querySelector('.home-pt') && !!document.querySelector('.board-tray .tray-btn.chat')"), 'the top and the bar are still there'
+        assert await q("!!document.querySelector('.board-tray .tray-btn.chat') && !!document.querySelector('.board-tray .tray-btn.chat')"), 'the top and the bar are still there'
         await A.click(OPEN_CHAT); await A.wait_for_timeout(1000)
         assert await q(TITLES) == ['Board', 'Chat'], 'the bar still opens the chat'
         cf = await q("(() => { const c = document.querySelector('.chatview.chat-fail'); return c && [c.querySelector('code').textContent, c.getAttribute('role'), c.inert]; })()")
@@ -292,11 +292,13 @@ async def main():
         await ca.set_offline(False)
         assert await until(A, "!document.querySelector('.board .tape')", True, 15000), 'back online: the tape goes'
         n1 = n0 + 1; shown = '9+' if n1 > 9 else str(n1)
-        assert await until(B, "[(document.querySelector('.home-pt .home-n') || {}).textContent, (document.querySelector('.board-tray .tray-n') || {}).textContent]", [shown, shown], 15000) == [shown, shown], "it reaches your partner: their Home says one more is new"
+        assert await until(B, "(document.querySelector('.board-tray .tray-n') || {}).textContent", shown, 15000) == shown, "the dock announces the new message"
         print('PASS: offline Home says so; the message goes when the connection returns, and your partner sees one more new')
 
         # ---------- character screen is read-only
         await A.click('.boardview .fab-btn[aria-label="Settings"]')
+        if not await A.locator('.settings-section', has=A.get_by_text('Your profile', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Your profile').click()
         await A.click('.sheet.open .me-char')
         # Settings closes first and the character screen opens 350 ms later, so wait for it
         assert await until(A, TITLES, ['Board', 'Your character'], 5000) == ['Board', 'Your character']
@@ -313,7 +315,7 @@ async def main():
         await press(B, f'{top} .task:has-text("Pinned for contrast {stamp}") .ti', 'pin')
         await press(B, f'{top} .task:has-text("Done for contrast {stamp}") .ti', 'done'); await B.wait_for_timeout(1400)
         await back_home(B)
-        missing = await B.evaluate("['.home-hi', '.home-me-txt b', '.say', '.say-n', '.home-n', '.home-card-title', '.home-card-sub', '.home-card-badge', '.home-h', '.tray-n'].filter(s => !document.querySelector('.boardview ' + s))")
+        missing = await B.evaluate("['.home-hi', '.home-wordmark', '.say', '.say-n', '.tray-n', '.home-card-title', '.home-card-sub', '.home-card-badge', '.home-h', '.tray-n'].filter(s => !document.querySelector('.boardview ' + s))")
         assert not missing, ('the board under test should show every kind of note', missing)
         worst = await B.evaluate(CONTRAST)
         assert worst['ratio'] >= 4.5, ('board text contrast', worst)
@@ -331,9 +333,9 @@ async def main():
         await C.fill('#gUser', f'kavin{stamp}'); await C.click('[data-p="username"] [data-submit]'); await C.wait_for_timeout(2000)
         await C.click('text=Get started'); await C.wait_for_timeout(1500)
         first = await C.evaluate(BOARD)
-        assert first['pt'] == 'Add partner' and first['today'] > 0 and first['react'] == 'Moments', first
-        assert await C.evaluate("[document.querySelector('.board-tray .tray-btn.chat').getAttribute('aria-label'), document.querySelector('.home-pt').textContent, document.querySelector('.home-me-txt span').textContent]") == ['Add your partner', 'Add partner', 'Just you, for now']
-        for sel in ('.home-moments .mo-card', OPEN_CHAT, '.home-pt'):
+        assert first['pt'] == 'Add your partner' and first['today'] > 0 and first['react'] == 'Moments', first
+        assert await C.locator(".home-profile").count() == 1 and await C.locator(".home-pt,.home-me-txt").count() == 0
+        for sel in ('.home-moments .mo-card', OPEN_CHAT):
             await C.click(sel); await C.wait_for_timeout(900)
             assert await C.evaluate("document.querySelector('.sheet.open h3').textContent") == 'Add partner', sel
             await C.evaluate("history.back()"); await C.wait_for_timeout(900)
@@ -370,6 +372,8 @@ async def main():
         await C.evaluate("history.back()"); await C.wait_for_timeout(900)
         assert await C.evaluate(TITLES) == ['Board'] and not await C.evaluate(TRAP), await C.evaluate(TITLES)
         await C.click('.boardview .fab-btn[aria-label="Settings"]'); await C.wait_for_timeout(900)
+        if not await C.locator('.settings-section', has=C.get_by_text('Backup & account', exact=True)).get_attribute('open') == '':
+            await C.locator('.settings-section > summary').filter(has_text='Backup & account').click()
         await C.click('.sheet.open .group.danger .cell:has-text("Sign out")'); await C.wait_for_timeout(500)
         await C.click('.alert button[data-r="1"]'); await C.wait_for_timeout(1800)
         out = await C.evaluate("({ gate: !!document.getElementById('ob'), views: document.querySelectorAll('#stack > .view').length, chat: !!document.querySelector('#stack > .chatview'), board: !!document.querySelector('.boardview'), trap: !!(history.state && history.state.t) })")

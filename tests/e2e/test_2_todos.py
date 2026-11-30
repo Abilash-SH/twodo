@@ -93,9 +93,13 @@ async def main():
         # settings: theme to dark, then focus timer from a task
         await A.click('.boardview .fab-btn[aria-label=Settings]'); await A.wait_for_timeout(800)
         print('settings', await q("({ name: document.querySelector('.me-name').value, handle: document.querySelector('.me-handle').textContent, paired: [...document.querySelectorAll('#syncWrap .cell')].map(c => c.innerText.replace(/\\n/g,' ')).slice(0,4) })"))
+        if not await A.locator('.settings-section', has=A.get_by_text('Appearance', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Appearance').click()
         await A.click('[data-seg=theme] button:has-text("Dark")'); await A.wait_for_timeout(400)
         print('theme', await q("document.documentElement.dataset.theme"))
         await A.screenshot(path='/tmp/twodo-settings.png')
+        if not await A.locator('.settings-section', has=A.get_by_text('Appearance', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Appearance').click()
         await A.click('[data-seg=theme] button:has-text("Light")'); await A.wait_for_timeout(300)
         await A.click('.sheet.open [data-s="done"]'); await A.wait_for_timeout(700)
         # photo viewer on the partner's picture (in the chat's header)

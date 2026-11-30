@@ -3,6 +3,13 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Current Home and Settings hierarchy review
+
+Home has one joint profile control and one chat entry in the dock. Settings uses six native disclosure groups, with no new navigation/history state and no duplicated controls.
+
+Branched independently from merged #73 (`d6b516c`). Validation and screenshots are in progress;
+no production push or merge has been made. Physical iPhone checks remain unverified.
+
 Last updated for the supplied-building review.
 
 ## Supplied building replacement — draft PR #73

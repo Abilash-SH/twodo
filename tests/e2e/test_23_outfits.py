@@ -24,6 +24,8 @@ async def main():
         cb, B = await phone('/tmp/twodo-B.json')
         me = await A.evaluate("() => JSON.parse(localStorage.getItem('twodo:local')).me")
         await A.locator('.boardview .fab-btn[aria-label="Settings"]').click()
+        if not await A.locator('.settings-section', has=A.get_by_text('Your profile', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Your profile').click()
         await A.locator('.sheet.open .me-char').click()
         await A.locator('.person-preview canvas').wait_for()
         await A.wait_for_function("() => !document.querySelector('.person-preview [role=status]')", timeout=60000)
@@ -57,6 +59,8 @@ async def main():
         await A.get_by_role('button', name='Leave Explore', exact=True).click()
         # put the supplied clothes back on (the picker is the only way to change it)
         await A.locator('.boardview .fab-btn[aria-label="Settings"]').click()
+        if not await A.locator('.settings-section', has=A.get_by_text('Your profile', exact=True)).get_attribute('open') == '':
+            await A.locator('.settings-section > summary').filter(has_text='Your profile').click()
         await A.locator('.sheet.open .me-char').click()
         await A.locator('.chv-outfit[data-outfit="original"]').click()
         assert await A.evaluate(OUTFIT, me) == 'original'

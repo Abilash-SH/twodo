@@ -20,6 +20,8 @@ async def main():
   assert len(models)==2 and all('/characters/meshy/' in url for url in models),models
   assert await page.locator('svg.cv,.hp-draw,.chv-faces').count()==0
   await page.locator('.boardview .fab-btn[aria-label="Settings"]').click()
+  if not await page.locator('.settings-section', has=page.get_by_text('Your profile', exact=True)).get_attribute('open') == '':
+      await page.locator('.settings-section > summary').filter(has_text='Your profile').click()
   await page.locator('.sheet.open .me-char').click()
   await page.locator('.person-preview canvas').wait_for()
   assert await page.locator('.chv-own,.chv-pick,.chv-face').count()==0

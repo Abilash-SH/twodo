@@ -1,0 +1,33 @@
+/* One identity control; chatting stays in the main dock. */
+.home-top { justify-content: space-between; gap: 16px; }
+.home-wordmark { font: 800 28px/30px var(--round); letter-spacing: -1px; color: var(--label); }
+.home-wordmark > span { display: block; font: 500 12px/18px var(--round); letter-spacing: .15px; color: var(--soft); }
+.home-v2 .fab-btn.home-profile { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: auto; min-width: 76px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: 26px; background: var(--bg2); border: 1px solid var(--sep); box-shadow: none; }
+.home-profile-faces { display: flex; padding-right: 1px; }
+.home-profile-faces .av { color: var(--on-color, #1b1730); width: 34px; height: 34px; line-height: 34px; font-size: 15px; border: 2px solid var(--bg2); }
+.home-profile-faces .av + .av { margin-left: -9px; }
+.home-profile > .i { width: 18px; height: 18px; color: var(--soft); }
+.home-profile .fab-dot { top: 0; right: 0; }
+.settings-intro, .settings-sections { --soft: color-mix(in srgb, var(--label) 68%, var(--bg2)); }
+.sheet:has(.settings-sections) .foot { opacity: 1; color: color-mix(in srgb, var(--label) 68%, var(--bg2)); }
+/* Native disclosure controls keep a single sheet/back owner; no duplicated settings controls. */
+.settings-intro { max-width: 560px; margin: 8px auto 24px; padding-inline: 20px; }
+.settings-intro h2 { margin: 0 0 6px; font: 750 28px/34px var(--round); letter-spacing: -.5px; }
+.settings-intro p { margin: 0; color: var(--soft); font-size: 15px; line-height: 21px; }
+.settings-sections { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+.settings-section { border-bottom: 1px solid var(--sep); }
+.settings-section > summary { display: flex; align-items: center; gap: 14px; list-style: none; min-height: 76px; padding: 12px 4px; cursor: pointer; }
+.settings-section > summary::-webkit-details-marker { display: none; }
+.settings-section > summary > .i:first-child { width: 22px; height: 22px; flex: none; color: var(--soft); }
+.settings-section > summary > span { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.settings-section summary b { font: 650 16px/22px var(--round); color: var(--label); }
+.settings-section summary small { font-size: 13px; line-height: 18px; color: var(--soft); }
+.settings-chevron { width: 18px; height: 18px; color: var(--soft); }
+.settings-section[open] > summary .settings-chevron { transform: rotate(90deg); }
+.settings-section-body { padding: 8px 0 20px; }
+.settings-section-body > .group, .settings-section-body .me-prof { margin-inline: 0; }
+.settings-section .me-colors { grid-template-columns: repeat(5, 1fr); gap: 12px 4px; padding-inline: 4px; }
+.settings-section .me-colors button { width: 44px; height: 44px; }
+.settings-account-heading { margin: 24px 12px 8px; font: 600 13px/18px var(--round); color: var(--soft); }
+.settings-section summary:focus-visible, .home-profile:focus-visible { outline: 3px solid var(--label); outline-offset: 3px; border-radius: 12px; }
+@media (max-width: 359px) { .settings-sections { padding-inline: 12px; } .settings-section .me-colors { gap: 10px 0; } }

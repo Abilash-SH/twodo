@@ -1,7 +1,7 @@
 'use client';
 import { clearRetiredCharacterCache } from '@/lib/retired-character-cache';
 /* Twodo · Settings: your profile (only yours), Together (account, pairing, push), appearance, feel, backup */
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { signOut } from '@/lib/account';
 import { cloudReady } from '@/lib/config';
 import { KeyStore } from '@/lib/crypto';
@@ -53,7 +53,7 @@ function Profile() {
         }} />
       {u && u.username ? <div className="me-handle">@{u.username}</div> : null}
       <div className="colors me-colors" role="radiogroup" aria-label="Your colour">{PALETTE.slice(0, 10).map(c => (
-        <button key={c} type="button" style={colorVar(c)} className={c === p.color ? 'on' : ''} aria-label={c} onClick={() => {
+        <button key={c} type="button" style={colorVar(c)} className={c === p.color ? 'on' : ''} role="radio" aria-checked={c === p.color} aria-label={c} onClick={() => {
           if (!D.people) setPeopleRec({ kind: 'people', id: 'people', a: person('a'), b: person('b'), updatedAt: 0 });
           D.people![L.me] = { ...person(L.me), color: c }; commit(D.people!);
           L.settings.accent = 'me'; save(); applyTheme(); renderNow(); haptic('light');
@@ -151,6 +151,10 @@ function Switch({ k, label, c, i }: { k: 'haptics' | 'sounds' | 'confetti' | 'no
   );
 }
 
+function SettingsSection({ title, note, icon, children }: { title: string; note: string; icon: string; children: ReactNode }) {
+  return <details className="settings-section"><summary><Icon name={icon} /><span><b>{title}</b><small>{note}</small></span><Icon name="chevR" cls="settings-chevron" /></summary><div className="settings-section-body">{children}</div></details>;
+}
+
 function SettingsBody() {
   useApp();
   const update = useStore(updateStore);
@@ -162,19 +166,23 @@ function SettingsBody() {
         <Sq c="blue" i="download" /><span className="grow">{update.applying ? 'Updating…' : 'Update now'}</span><span className="val">New version ready</span></button></div>
       <p className="note-s">Takes a second. Everything is saved first and what you’re typing comes back. Secret lists lock, as they do whenever the app restarts.</p>
     </> : null}
+    <div className="settings-intro"><h2>Make it yours</h2><p>A few things that keep our place feeling right.</p></div>
+    <div className="settings-sections">
+    <SettingsSection title="Your profile" note="Photo, name, colour & character" icon="person">
     <Profile />
     {Auth.user() ? null : <div className="group"><div className="cell"><Sq c="gray" i="phone" /><span className="grow">I am</span>
       <Segmented name="me" opts={[['a', shortName(person('a').name)], ['b', shortName(person('b').name)]]} value={L.me} onChange={v => { L.me = v as PersonKey; save(); applyTheme(); renderNow(); }} /></div></div>}
-    <div className="sec-h sub">Together</div>
-    <Together />
-    <div className="sec-h sub">Appearance</div>
+    </SettingsSection>
+    <SettingsSection title="Together" note="Partner, account & sync" icon="heart"><Together /></SettingsSection>
+    <SettingsSection title="Appearance" note="Theme & dates" icon="sun">
     <div className="group">
       <div className="cell"><Sq c="indigo" i="sun" /><span className="grow">Theme</span>
         <Segmented name="theme" opts={[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} value={s.theme} onChange={v => { L.settings.theme = v as typeof s.theme; save(); applyTheme(); }} /></div>
       <div className="cell"><Sq c="blue" i="cal" /><span className="grow">5/12 is</span>
         <Segmented name="dmy" opts={[['dmy', '5 Dec'], ['mdy', 'May 12']]} value={s.dmy ? 'dmy' : 'mdy'} onChange={v => { L.settings.dmy = v === 'dmy'; save(); renderNow(); }} /></div>
     </div>
-    <div className="sec-h sub">Feel</div>
+    </SettingsSection>
+    <SettingsSection title="Feedback & reminders" note="Sounds, haptics & notifications" icon="bell">
     <div className="group">
       <Switch k="haptics" label="Haptics" c="pink" i="hand" />
       <Switch k="sounds" label="Sounds" c="orange" i="bell" />
@@ -182,8 +190,9 @@ function SettingsBody() {
       <Switch k="notify" label="In-app reminders" c="red" i="clock" />
     </div>
     <p className="note-s">{notifyNote}</p>
-    <VaultSettings />
-    <div className="sec-h sub">Backup &amp; help</div>
+    </SettingsSection>
+    <SettingsSection title="Secret lists" note="Passcode, biometrics & auto-lock" icon="key"><VaultSettings /></SettingsSection>
+    <SettingsSection title="Backup & account" note="Backup, help & account actions" icon="download">
     <div className="group">
       <button className="cell" type="button" onClick={() => {
         // secret lists never leave this phone, not even in a backup file
@@ -193,7 +202,9 @@ function SettingsBody() {
       <button className="cell" type="button" onClick={() => document.getElementById('importFile')?.click()}><Sq c="blue" i="upload" /><span className="grow">Import backup</span></button>
       <button className="cell" type="button" onClick={() => { closeSheet(); setTimeout(() => openTips(), 350); }}><Sq c="yellow" i="bulb" /><span className="grow">Tips &amp; tricks</span><Icon name="chevR" cls="chev" /></button>
     </div>
-    <DangerZone />
+    <div className="settings-account-heading">Account actions</div><DangerZone />
+    </SettingsSection>
+    </div>
     <div className="foot">Version 5.0 · two souls, one space 💞</div>
   </>);
 }

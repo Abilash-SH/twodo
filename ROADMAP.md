@@ -20,6 +20,14 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 - Character cancellation and failed WebGL setup release allocated instance resources.
 - 🔎 Imported buildings ([draft #73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
 
+## Current Home and Settings hierarchy review
+
+🔎 Home has one joint profile control and one chat entry in the dock. Settings uses six native disclosure groups, with no new navigation/history state and no duplicated controls.
+
+Relevant files: BoardView.tsx; Settings.tsx; src/styles/58-home-settings.css.
+
+Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
+
 ## Phases
 
 | Phase | What | Status |

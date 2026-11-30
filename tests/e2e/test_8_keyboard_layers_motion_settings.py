@@ -73,7 +73,7 @@ async def main():
         await q("document.querySelector('.view:not(.under) .nav-btn.back').click()"); await P.wait_for_timeout(900)
         await P.click('.boardview .fab-btn[aria-label="Settings"]'); await P.wait_for_timeout(1000)
         print('settings', await q("""(() => {
-          const groups = [...document.querySelectorAll('.sheet.open .sheet-body > .group')];
+          const groups = [...document.querySelectorAll('.sheet.open .settings-section-body > .group')];
           const segs = [...document.querySelectorAll('.sheet.open .cell .seg')].map(s => Math.round(s.getBoundingClientRect().height));
           const last = groups[groups.length - 1];
           return { cards: groups.every(g => getComputedStyle(g).backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(getComputedStyle(g).borderTopLeftRadius) >= 12),

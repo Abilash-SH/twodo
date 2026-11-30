@@ -411,3 +411,9 @@ Places where the app does not yet meet this file. Fix them when touching the are
   Measured while building Moments (test 18 measures the moments sheet without its header for this reason).
 - Complete, pin and delete on a task are easiest to find by swiping or holding. Roadmap item 8.
 - Phone layouts are stretched on tablets in several screens. Roadmap item 10.
+
+## Current Home and Settings hierarchy refinement
+
+Home has one joint profile control and one chat entry in the dock. Settings uses six native disclosure groups, with no new navigation/history state and no duplicated controls.
+
+Preserve readable contrast, 44 px controls, landscape safe areas, keyboard focus and Reduce Motion.
