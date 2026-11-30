@@ -1,0 +1,16 @@
+/* One continuous page surface, including the OS-sampled edge. Content still fits VisualViewport. */
+:root { --app-surface: color-mix(in srgb, var(--me-c) 5%, var(--bg)); }
+html:not([data-explore-edge]):not(:has(body.launching)),
+html:not([data-explore-edge]) body:not(.launching) { background-color: var(--app-surface); }
+html:not([data-explore-edge]) #app { background-color: var(--app-surface); }
+#app { max-width: none; box-shadow: none; }
+.view:not(.courtyard-on), .view.boardview { background-color: var(--app-surface); }
+/* Paint a short installed-iOS screen gap without stretching pages, the composer or keyboard overlays. */
+body.ios-fullscreen::before { content: ''; position: fixed; inset: 0 0 calc(-1 * var(--explore-screen-gap, 0px)); background: var(--app-surface); pointer-events: none; }
+html[data-explore-edge] body::before { display: none; }
+/* Moments is a destination, with the same page edges instead of an inset card surrounded by a white strip. */
+.sheet.full-page { inset: 0; width: 100%; max-width: none; max-height: none; height: auto; border-radius: 0; background: var(--app-surface); box-shadow: none; }
+.sheet.full-page .sheet-head { padding-top: var(--safe-top); padding-inline: var(--safe-left) var(--safe-right); background: var(--app-surface); }
+.sheet.full-page .grab { display: none; }
+.sheet.full-page .sheet-body { padding: 0 max(16px, var(--safe-right)) calc(24px + var(--safe-bottom)) max(16px, var(--safe-left)); }
+.sheet.full-page .mo-list { max-width: 720px; margin-inline: auto; }

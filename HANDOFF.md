@@ -3,6 +3,13 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Surface follow-up
+
+The surface topic adds continuous page-edge paint, a full-screen Moments presentation and a matching
+browser-chrome colour. It leaves the measured keyboard viewport and navigation owners unchanged.
+Targeted browser test 25 passes. This branch includes the street topic as its review base; merge the
+street PR first, then retarget this PR to main. Do not merge this follow-up into a feature branch.
+
 ## Current refinement: streets, mobile surfaces, Home and Settings
 
 Base: latest main `d6b516c` (owner merged #73). Worktrees: `/workspace/twodo-streets`,

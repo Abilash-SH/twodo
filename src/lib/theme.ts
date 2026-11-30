@@ -14,7 +14,7 @@ export function applyTheme(): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   // Keep browser chrome in sync too; installed iOS builds may instead sample the actual painted page edge.
   const bg = root.style.getPropertyValue('--world-edge-tint').trim()
-    || getComputedStyle(root).getPropertyValue('--bg').trim();
+    || getComputedStyle(root).backgroundColor;
   if (meta) meta.content = document.body.classList.contains('launching') ? '#E98BB1' : bg || (dark ? '#000000' : '#F2F2F7');
 }
 if (typeof window !== 'undefined') matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);

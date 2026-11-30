@@ -31,6 +31,14 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 Decision: keep these three topics independently reviewable. Do not make Explore the main navigation or
 remove ordinary app features as part of street cleanup. Physical-iPhone checks remain required.
 
+## Current edge-to-edge surfaces review
+
+🔎 Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
+
+Relevant files: src/styles/57-mobile-surfaces.css; src/ui/sheet.ts; SheetHost.tsx; Moments.tsx; theme.ts.
+
+Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
+
 ## Phases
 
 | Phase | What | Status |

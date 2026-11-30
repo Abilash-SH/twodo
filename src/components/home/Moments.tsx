@@ -87,7 +87,7 @@ function MomentList() {
     </div>
   );
 }
-export const openMoments = () => openSheet({ title: 'Moments', right: 'Done', tall: true, body: <MomentList /> });
+export const openMoments = () => openSheet({ title: 'Moments', right: 'Done', fullPage: true, body: <MomentList /> });
 
 // your partner's moment arrives while the app is open: a line on the island
 momentEvents.onArrive = (m: Moment) => {
