@@ -2,7 +2,7 @@
 import asyncio, os
 from pathlib import Path
 from playwright.async_api import async_playwright
-from helpers import back_home
+from helpers import back_home, wait_world_frame
 SHOTS=Path(os.environ.get('COURTYARD_SHOTS','/tmp'))
 async def main():
  async with async_playwright() as p:
@@ -34,15 +34,18 @@ async def main():
   first=int(await cv.get_attribute('data-frames'))
   await page.wait_for_function("first => Number(document.querySelector('.world-canvas').dataset.frames)>first+1",arg=first)
   await page.screenshot(path=SHOTS/'meshy-closeup.png')
-  await page.set_viewport_size({'width':844,'height':390})
   first=int(await cv.get_attribute('data-frames'))
-  await page.wait_for_function("first => Number(document.querySelector('.world-canvas').dataset.frames)>first+1",arg=first)
+  await page.set_viewport_size({'width':844,'height':390})
+  await wait_world_frame(page, first)
   await page.screenshot(path=SHOTS/'meshy-landscape.png')
   await page.emulate_media(reduced_motion='reduce')
+  first=int(await cv.get_attribute('data-frames'))
   await page.get_by_role('button',name='Back to explore',exact=True).click()
+  await wait_world_frame(page, first)
   await page.get_by_role('button',name='Leave Explore',exact=True).click()
-  assert all('/characters/meshy/' in url for url in models)
+  characters={url for url in models if '/city/buildings/' not in url}
+  assert len(characters)==2 and all('/characters/meshy/' in url for url in characters),characters
   assert not errors,errors
   await browser.close()
-  print('PASS: only supplied models on Home and Explore, customization/reactions absent, closeup, landscape and Reduce Motion.')
+  print('PASS: only supplied models on Home and Explore, legacy face/body controls and reactions absent, closeup, landscape and Reduce Motion.')
 asyncio.run(main())

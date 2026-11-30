@@ -1,8 +1,9 @@
 # Supplied building review
 
 Actual Chromium renders with the two local test accounts, 390×844 portrait and 844×390 landscape,
-DPR 1, Reduce Motion enabled, fixed daylight at 16:00 India time on 29 November 2026.
-Landscape starts in a fresh session; live rotation is checked separately. These are not iPhone captures.
+DPR 1, Reduce Motion enabled, clock initialized to 16:00 India time on 29 November 2026.
+The final building regression waits for a rendered frame after portrait→landscape→portrait resizing.
+A separate fresh landscape session was also checked. These are not iPhone captures.
 
 ![Portrait](portrait.png)
 

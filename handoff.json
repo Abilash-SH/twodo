@@ -1,29 +1,31 @@
 {
   "goal": "replace_city_buildings_with_supplied_glbs",
   "done": [
-    "downloaded_four_owner_building_glbs",
-    "preserved_main_after_character_pr_72",
-    "prepared_uv_aware_embedded_models",
+    "downloaded_four_owner_glbs",
+    "prepared_and_verified_eight_uv_aware_assets",
     "removed_legacy_exterior_generators",
-    "preserved_room_routes_and_character_system",
-    "added_asset_lifecycle_and_cache_quota_regressions",
-    "pairing_chat_passed"
+    "preserved_room_routes_characters_outfits_and_data",
+    "final_production_and_offline_builds_passed",
+    "unit_and_security_regressions_passed",
+    "all_23_browser_files_attempted",
+    "character_and_building_targeted_reruns_passed",
+    "reviewed_and_shared_phone_captures"
   ],
   "state": {
     "branch": "feat/imported-city-models",
     "base": "d5a0360",
     "worktree": "/workspace/twodo-city-models",
-    "sources": "/workspace/building-sources",
     "assets_bytes": 15810756,
+    "browser_passed": 19,
+    "browser_failed": [
+      11,
+      15,
+      21,
+      23
+    ],
     "browser_logs": "/tmp/twodo-city-tests",
-    "screenshots": "/workspace/twodo-preview/city-models",
-    "verification": "final_builds_passed_portrait_reviewed_landscape_review_pending",
-    "browser_results": {
-      "test_1_pair_and_chat": 0,
-      "test_21_courtyard": 1,
-      "test_24_buildings": 0,
-      "test_2_todos": 0
-    }
+    "review_images": "docs/reviews/buildings",
+    "physical_iphone": "unverified"
   },
-  "next": "fresh_landscape_capture_then_resume_remaining_browser_tests"
+  "next": "open_draft_pr_then_physical_iphone_review_and_investigate_remaining_failures"
 }

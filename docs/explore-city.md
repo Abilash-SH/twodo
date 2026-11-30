@@ -37,6 +37,19 @@ lining. Its shadow is refreshed on entry/exit. No world pose fields, routes or s
 See `public/city/buildings/SOURCES.md` and `manifest.json` for provenance, preparation and hashes;
 `tests/buildings.cjs` and `tests/e2e/test_24_buildings.py` cover assets, lifecycle and feature access.
 
+### Review and iPhone checks
+
+See `docs/reviews/buildings` for actual portrait/landscape browser captures and rendering counts.
+The building and character regressions passed, including a rendered frame after each orientation change,
+Loft→Journal, Garage→workbench, unavailable-model recovery and all eight model files cached after first use.
+The wider browser run has four unresolved failures, detailed in `HANDOFF.md`; physical iPhone performance
+has not been measured. This is a more detailed scene than the previous procedural city.
+
+On an iPhone: walk around the plaza and toward the lake; inspect nearby/distant facades in daylight and
+at night. Enter/leave both rooms and open their features. Rotate both ways, enable Reduce Motion, cover
+the world with Chat/a sheet and return. After one online visit, reopen Explore offline. Finally, check
+movement/outfits with the partner on a second physical phone, including leaving and reopening Explore.
+
 ## Waterfront clouds
 
 Two horizontal cloud layers appear at different apparent scales above the city. A thicker

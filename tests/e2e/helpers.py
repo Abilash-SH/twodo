@@ -43,3 +43,22 @@ def contrast_js(root):
   if (was[0] === undefined) delete root.dataset.theme; else root.dataset.theme = was[0];
   if (was[1] === null) root.removeAttribute('style'); else root.setAttribute('style', was[1]);
   return { ...worst, measured: texts.length }; })()""".replace('ROOT', root)
+
+
+async def wait_world_frame(page, previous_frames, timeout=30000):
+    """Wait for a rendered frame at the new viewport size, not just a CSS resize or a timer."""
+    try:
+        await page.wait_for_function("""previous => {
+            const c=document.querySelector('.world-canvas'), s=document.querySelector('.world-stage');
+            if(!c || !s) return false;
+            const r=s.getBoundingClientRect();
+            return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1
+              && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous;
+        }""", arg=previous_frames, timeout=timeout)
+    except Exception:
+        print('World frame diagnostics:', await page.evaluate("""() => {
+            const c=document.querySelector('.world-canvas'), s=document.querySelector('.world-stage'), r=s?.getBoundingClientRect();
+            return {viewport:[innerWidth,innerHeight],stage:r&&[r.width,r.height],buffer:c&&[c.width,c.height],frames:c?.dataset.frames,
+                vvh:document.documentElement.style.getPropertyValue('--vvh'),keyboard:document.body.classList.contains('kb'),fallback:document.querySelector('.world-fallback')?.textContent};
+        }"""), flush=True)
+        raise

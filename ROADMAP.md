@@ -18,7 +18,7 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.
-- Imported buildings: four supplied models prepared, exteriors replaced, room access and final browser review in progress. See `docs/explore-city.md`.
+- 🔎 Imported buildings: four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
 
 ## Phases
 
