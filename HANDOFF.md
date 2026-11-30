@@ -3,20 +3,29 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-## Explore partner collision — baseline blocked (2026-11-30)
+## Explore partner collision — implementation and validation in progress (2026-11-30)
 
-Branch `fix/explore-partner-collision` starts from latest main `b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd` (both #77 and #78 merged). This checkpoint changes only this handoff; no implementation, test edits, PR, main push or merge. GitHub connector can read/write repository metadata and text but cannot perform a local git checkout; local `git ls-remote https://github.com/Abilash-SH/twodo.git HEAD` failed with `Could not resolve host: github.com`. No previous worktree or npm cache is present. Fetching the male GLB as base64 through the connector returned zero content bytes. Do not invent a measured radius or claim a runtime reproduction.
+Branch `fix/explore-partner-collision`, base main `b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd`.
+Recoverable checkpoint: `checkpoint/partner-collision-baseline-b3eedcf`. The earlier DNS/model blockers
+are resolved. Fresh npm install, typecheck, production build and all required core Node/Python checks
+pass. Baseline browser test 1 passes; 21 reaches both ready scenes but times out on live presence
+(Connecting on both), before any collision implementation. The full frozen-baseline suite is running.
+Logs: `/tmp/twodo-collision-baseline`; immutable source/export there under `source`.
 
-Resume attempt: verified main has not moved and local Git still fails DNS resolution; registry.npmjs.org also fails resolution, npm cache is empty, no model files or checkout found. Direct GitHub blob retrieval of the male GLB fails with UnicodeDecodeError, and the repository archive could not be retrieved. No new baseline, radius measurement, implementation, or runtime test was performed. Resume from this branch in a full Codex checkout with dependencies/model access; do not bypass the baseline.
+Actual skinned GLB vertices at 120 Hz measured in `docs/character-collision-radii.json`; replay script
+`scripts/people/measure-collision.mjs`. Idle radii .45/.41 m; conservative all-clip radii .73/.70 m,
+including 35 mm margin and cm rounding. Before Find capture shows 0.2245 m centre separation,
+well below the combined 1.43 m. Portrait/landscape and 100 samples at 33 ms:
+`/workspace/twodo-preview/collision-before`. Captures visually reviewed: bodies intersect.
 
-Baseline evidence: existing GitHub Pages run https://github.com/Abilash-SH/twodo/actions/runs/46403028807, exact main SHA above, build job 141794280240, shows successful Install (`npm ci --ignore-scripts --no-audit --no-fund`), Type-check (`npm run typecheck`), Build (`npm run build`, production Pages base path) and deployment. This is prior hosted evidence, not a newly run local baseline. None of the Node tests, fresh mock-Firebase E2E tests or model measurements were run in this session. Earlier handoff reports test 21 second-scene readiness/live presence timeout, test 11 offline update and test 15 Journal failure, plus test 23 Explore readiness; they are historical, not confirmed on this SHA.
+Implemented `collision.ts`, dynamic routing in `state.ts`, Find/overlap/render protection in `scene.ts`.
+New geometry and real-scene-loop tests cover both model orders, same-model radii, walls, tangent
+sliding, valid live/resting transitions, safe rendered targets and reroute timing. No network format,
+validation, storage, crypto, speed, assets or UI changes. See courtyard docs for the precise decisions.
 
-Source-level cause: state.ts moveWithin and followRoute check only static walkable ground, while scene.ts updates the partner holder independently by interpolation, and Find for a resting partner targets PLACES.partner itself. Canvas data-peer-x/z currently report the target peerPosition, not the interpolated holder. No runtime reproduction yet. WALK_SPEED=2.2 and RUN_SPEED=4.5 must remain; cleanPose and presence remain unchanged, including legacy sit handling.
-
-Resume in a real checkout with npm/GLB access. Read AGENTS.md, design.md, docs/courtyard.md, ROADMAP.md, model.ts, state.ts, scene.ts, tests/courtyard.cjs and test_21_courtyard.py. Fetch latest main before starting; if main moved, branch from the new tip. Run the full baseline: npm ci --ignore-scripts; npm run typecheck; npm run build; node tests/velocity.cjs; node tests/performance.cjs; node tests/courtyard.cjs; node tests/character-lifecycle.cjs; node tests/buildings.cjs; node tests/streets.cjs; python3 tests/test_courtyard_rules.py; then freshly start python3 tests/mock_firebase.py, sh scripts/build-test.sh, python3 -m http.server 8003 --directory .test-out, test_1_pair_and_chat.py first, followed by test_21_courtyard.py and other related tests. Record exact exit codes and failures.
-
-Measure the two embedded Idle clips using actual skinned mesh vertices in holder coordinates sampled through the idle cycle, including shoulder/arm extent in XZ and a small documented margin. Assets: male.glb (13,180,036 bytes, blob 88f1fda0e90e3267577c234dc0e080754c1f9260); female.glb (13,720,908 bytes, blob 61da86f0ef7b527105b30974bcb0968042c5750a). Then reproduce and measure collision, implement local dynamic swept-circle sliding in 0.1 m substeps with per-axis wall checks, bounded overlap escape, temporary blocked-grid rerouting after 0.6 s, Find stand-off/facing, and separate collision-safe drawn peer projection. Check both model orders (including same model selections), live/resting transitions, exact coincidence, narrow passages and wall-constrained overlap; never reject valid incoming poses or alter the network target. Expose actual rendered peer coordinates for frame assertions without changing presence payloads. Add regression cases and run all baseline-passing tests, capture matching 390x844 before/after and portrait motion at 33 ms steps, plus landscape when relevant. No screenshots or measurements exist from this session. Update ROADMAP, design and courtyard docs when implementation is validated. Owner merges; no bypassing checks.
-
+Next: finish after screenshots/motion and all baseline/regression checks; record exact wider failures;
+open a focused collision PR for owner review, never merge. Then a separate optional walk/run/nature
+audio PR, silent until an explicit user gesture, with lifecycle cleanup and no new storage fields.
 ## Ordinary full-screen surfaces (2026-11-30)
 
 Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.

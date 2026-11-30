@@ -15,6 +15,10 @@ The PWA now uses the two supplied Meshy models with Walking, Running and Idle (f
 files). Standing plays the idle. There is no Sit clip, so sitting controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
 Reactions are removed. Customization is colour outfits only (2026-11-29: eight outfits, synced on your profile). See `docs/characters.md`, "Outfits".
 
+## Explore partner collision
+
+🚧 `fix/explore-partner-collision`: measured animated GLB radii, swept tangent sliding, bounded overlap recovery, temporary partner-aware routing, safe Find/facing and independent rendered-peer protection. Geometry/scene regressions added. Browser evidence and final validation in progress; optional audio follows as a separate topic.
+
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.
