@@ -1,3 +1,5 @@
+import { SIGNAL_POSTS } from './traffic';
+import { CITY_BUILDINGS, WEST_CITY_BUILDINGS } from './building-plan';
 /** Virtual metres only. This module has no React, storage or network dependencies. */
 export interface Point { x: number; z: number }
 export type PoseMode = 'idle' | 'walk' | 'sit' | 'wave';
@@ -6,51 +8,16 @@ export const GESTURES = ['wave', 'clap', 'cheer', 'kiss', 'heart', 'laugh', 'dan
 export type WorldGesture = typeof GESTURES[number];
 export interface WorldPose extends Point { v: 1; session: string; seq: number; t: number; yaw: number; mode: PoseMode; gesture?: WorldGesture; pace?: 'run' }
 /** metres a second: walking, and running (docs/courtyard.md, "Running") */
-export const WALK_SPEED = 1.45, RUN_SPEED = 4.5;
+export const WALK_SPEED = 2.2, RUN_SPEED = 4.5;
 export interface WorldEnvelope { u: number; d: string }
 export const LEASE_MS = 12000;
 export const SPAWN: Point = { x: 0, z: 5.4 };
 export const BENCH: Point = { x: 4.2, z: 2.6 };
-/** the plaza bench's two places, hip to hip (0.46 m apart) with your backs to the backrest: [slot 0, slot 1] */
+/** Legacy sit-packet compatibility only; there is no seating action. The two places are hip to hip (0.46 m apart) with your backs to the backrest: [slot 0, slot 1] */
 export const SEATS = [{ x: 3.97, z: 2.47 }, { x: 4.43, z: 2.47 }];
-export const FOUNTAIN = { x: .2, z: -.6, rx: 2.05, rz: 1.6 };
-/** the two Moments pillars, one each, at the gate where the plaza meets the street to the water: they face each
- *  other across it, [person a, person b] (slot 0, slot 1) */
-export const MOMENTS_PILLARS: readonly [Point, Point] = [{ x: -10.5, z: -4.4 }, { x: -10.5, z: 4.4 }];
-export const TASK_TERMINAL = { x: -7.5, z: 5.3 };
-export const PLAZA_FIXTURES: Point[] = [{ x: -7.6, z: 1 }, TASK_TERMINAL, { x: 6.9, z: 5.8 }, { x: -.5, z: -7 }, { x: 8.4, z: -6.8 }];
 export interface Solid extends Point { w: number; d: number; h: number }
-export interface Room { minX: number; maxX: number; back: number; front: number; doorLeft: number; doorRight: number }
-export const ROOMS = {
-  villa: { minX: -7.65, maxX: -2.45, back: -7.1, front: -2.55, doorLeft: -5.95, doorRight: -4.25 },
-  garage: { minX: 2.4, maxX: 7.45, back: -7.25, front: -3.65, doorLeft: 3.25, doorRight: 6.6 },
-} satisfies Record<string, Room>;
-export type RoomName = keyof typeof ROOMS;
-export const WALL_HEIGHT = 2.8;
-const wall = (x: number, z: number, w: number, d: number): Solid => ({ x, z, w, d, h: WALL_HEIGHT });
-export function walls(room: Room): Solid[] {
-  const { minX, maxX, back, front, doorLeft, doorRight } = room;
-  return [
-    wall((minX + maxX) / 2, back, maxX - minX, .18),
-    wall(minX, (back + front) / 2, .18, front - back),
-    wall(maxX, (back + front) / 2, .18, front - back),
-    wall((minX + doorLeft) / 2, front, doorLeft - minX, .18),
-    wall((doorRight + maxX) / 2, front, maxX - doorRight, .18),
-  ];
-}
-export function areaAt(x: number, z: number): RoomName | 'garden' {
-  for (const [name, room] of Object.entries(ROOMS) as [RoomName, Room][]) {
-    if (x > room.minX && x < room.maxX && z > room.back && z < room.front) return name;
-  }
-  return 'garden';
-}
-export const PLACES = {
-  partner: { x: 4.2, z: 3.9 }, tasks: { x: -4.6, z: 3.5 }, pillarA: { x: -10.5, z: -3.3 }, pillarB: { x: -10.5, z: 3.3 },
-  journal: { x: -3.7, z: -5.8 }, workbench: { x: 5.55, z: -5.8 },
-};
-export const DESTINATIONS = {
-  garden: SPAWN, villa: { x: -5.1, z: -4.7 }, garage: { x: 4.9, z: -5.05 }, lake: { x: -85.4, z: 1.6 },
-};
+export const PLACES = { partner: { x: 4.2, z: 5.1 } };
+export const DESTINATIONS = { garden: SPAWN, lake: { x: -85.4, z: 1.6 } };
 /** The waterfront (2026-11-29): from the plaza's west gate a street runs to the water. It passes under the railway
  *  (on the street that runs north–south beside the plaza), crosses the shore road and meets the promenade. Along the
  *  water to the south, a running inlet comes in from the city; a path on its north bank leads back to the railway
@@ -85,49 +52,20 @@ export const BENCH_SEATS: { at: Point; seats: readonly [Point, Point]; yaw: numb
   { at: BENCH, seats: [SEATS[0], SEATS[1]], yaw: 0 },
   ...LAKE_BENCHES.map(b => ({ at: b, seats: [{ x: b.x + .1, z: b.z - .23 }, { x: b.x + .1, z: b.z + .23 }] as const, yaw: -Math.PI / 2 })),
 ];
-/** the bench you can sit on from here (within 2.2 m of its middle), if any */
-export function benchNear(p: Point): typeof BENCH_SEATS[number] | null {
-  let best: typeof BENCH_SEATS[number] | null = null, distance = 2.2;
-  for (const bench of BENCH_SEATS) { const d = Math.hypot(p.x - bench.at.x, p.z - bench.at.z); if (d < distance) { best = bench; distance = d; } }
-  return best;
-}
 /** street lamps, and which way their heads lean out over the walk: x or z, towards + or −, or both ways along x */
 export interface Lamp extends Point { lean: 'x+' | 'x-' | 'z+' | 'z-' | 'x' }
 export const STREET_LAMPS: Lamp[] = [
+  { x: -7.8, z: -5.7, lean: 'z+' }, { x: 7.8, z: -5.7, lean: 'z+' },
+  { x: -7.8, z: 6.6, lean: 'z-' }, { x: 7.8, z: 6.6, lean: 'z-' },
   ...[-34, -22, -10, 15, 27, 46].map(z => ({ x: -80.1, z, lean: 'x-' as const })),
   ...[-61, -47, -33].map(x => ({ x, z: -4.05, lean: 'z+' as const })), ...[-54, -40, -26].map(x => ({ x, z: 4.05, lean: 'z-' as const })),
   { x: -10.1, z: -7, lean: 'x-' }, { x: -20.9, z: 9, lean: 'x+' }, { x: -20.9, z: 24, lean: 'x+' },
   { x: -10.4, z: 12.9, lean: 'z-' }, { x: -2.5, z: 12.9, lean: 'z-' }, { x: 4.5, z: 12.9, lean: 'z-' }, { x: 11.9, z: 12.9, lean: 'z-' },
   { x: 11.9, z: -1.8, lean: 'x-' },
 ];
-/** buildings around the walks: only the camera uses them (it never ends up inside one) */
-export const BUILDINGS: Solid[] = [
-  { x: -4.6, z: -13.9, w: 3.7, d: 4.4, h: 8.5 },
-  { x: .15, z: -17.5, w: 4.7, d: 5, h: 16.2 }, { x: 4.85, z: -14.8, w: 4, d: 4.8, h: 10.6 }, { x: 10, z: -14.2, w: 4.6, d: 4.9, h: 13 },
-  { x: 19, z: -11, w: 5, d: 5, h: 14 }, { x: 19.2, z: -3, w: 5, d: 5.5, h: 10 }, { x: 19.5, z: 5, w: 5, d: 5, h: 16 }, { x: 19, z: 13, w: 5, d: 4.5, h: 11 },
-  { x: -6.7, z: 20, w: 4.2, d: 4.1, h: 11.3 }, { x: -1, z: 21.5, w: 4.4, d: 5, h: 8.6 }, { x: 6, z: 20.5, w: 5.5, d: 4.7, h: 12.5 },
-  { x: 13, z: 21, w: 4.8, d: 4.4, h: 15 },
-];
-/** The blocks between the shore road and the railway street: buildings face the streets on every side (none on a
- *  walk, none over the inlet). Fixed sizes from a fixed sequence, so every phone builds the same city. */
-export const WEST_BUILDINGS: Solid[] = (() => {
-  let seed = 20261129;
-  const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  const out: Solid[] = [];
-  const row = (from: number, to: number, place: (at: number, size: number) => Solid) => {
-    for (let at = from; at < to - 5;) { const size = Math.min(8 + next() * 6, to - at); out.push(place(at + size / 2, size - .4)); at += size; }
-  };
-  const height = () => 9 + next() * 15;
-  // facing the shore road, north of the street, between the street and the bank path, and south of the inlet
-  for (const [a, b] of [[-90, -6.5], [6.5, 29.5], [42, 90]]) row(a, b, (z, d) => ({ x: -62, z, w: 8, d, h: height() }));
-  // facing the railway street, the same stretches
-  for (const [a, b] of [[-90, -6.5], [6.5, 29.5], [42, 90]]) row(a, b, (z, d) => ({ x: -25.5, z, w: 7, d, h: height() }));
-  // along the street to the water, both sides
-  for (const z of [-10.5, 10.5]) row(-57.6, -29.4, (x, w) => ({ x, z, w, d: 9, h: height() }));
-  // and a few taller ones inside the blocks, seen over the rooftops
-  for (const [x, z] of [[-44, -38], [-40, -72], [-46, 21], [-42, 64]]) out.push({ x, z, w: 10, d: 10, h: 26 + next() * 16 });
-  return out;
-})();
+/** The same full-size footprints are used by rendering and camera collision. */
+export const BUILDINGS: Solid[] = CITY_BUILDINGS;
+export const WEST_BUILDINGS: Solid[] = WEST_CITY_BUILDINGS;
 export type Outdoor = 'plaza' | 'lake' | 'street' | 'railway' | 'inlet' | 'south' | 'east';
 /** which part of the city a point outdoors is in */
 export function outdoorAt(x: number, z: number): Outdoor {
@@ -137,12 +75,6 @@ export function outdoorAt(x: number, z: number): Outdoor {
   if (x > 9.2 && z < 8.2) return 'east';
   return z > 8.2 ? 'south' : 'plaza';
 }
-export const FURNITURE = {
-  sofa: { x: -6.8, z: -5.85, w: .89, d: 1.9, h: .85 },
-  desk: { x: -3.22, z: -6.48, w: 1.15, d: .76, h: .82 },
-  workbench: { x: 5.55, z: -6.73, w: 2.3, d: .72, h: .94 },
-  boxes: { x: 3.14, z: -6.5, w: .8, d: .8, h: .8 },
-} satisfies Record<string, Solid>;
 /** the railway's piers under the street beside the plaza: one every 18 m, and a pair at the edges of each street that
  *  crosses under it (the street to the water, the south street) */
 export const RAIL_PIERS: Point[] = [
@@ -150,9 +82,6 @@ export const RAIL_PIERS: Point[] = [
   -5.5, 5.5, 12.6, 18.7,
 ].map(z => ({ x: WATERFRONT.rail, z }));
 export const SOLIDS: Solid[] = [
-  ...Object.values(ROOMS).flatMap(walls),
-  ...Object.values(FURNITURE),
-  { ...BENCH, w: 2.7, d: .85, h: 1.1 },
   ...LAKE_BENCHES.map(b => ({ ...b, w: .7, d: 1.9, h: .9 })),
   ...RAIL_PIERS.filter(p => p.z > -12 && p.z < 40).map(p => ({ ...p, w: 1.2, d: 1.2, h: 6.2 })),
 ];
@@ -160,9 +89,7 @@ export function walkable(x: number, z: number): boolean {
   return Number.isFinite(x) && Number.isFinite(z)
     && REGIONS.some(r => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ)
     && !SOLIDS.some(b => Math.abs(x - b.x) < b.w / 2 + .25 && Math.abs(z - b.z) < b.d / 2 + .25)
-    && ((x - FOUNTAIN.x) / FOUNTAIN.rx) ** 2 + ((z - FOUNTAIN.z) / FOUNTAIN.rz) ** 2 > 1
-    && !PLAZA_FIXTURES.some(t => Math.hypot(x - t.x, z - t.z) < .6)
-    && !MOMENTS_PILLARS.some(t => Math.hypot(x - t.x, z - t.z) < .6)
+    && !SIGNAL_POSTS.some(t => Math.hypot(x - t.x, z - t.z) < .24)
     && !STREET_LAMPS.some(t => Math.hypot(x - t.x, z - t.z) < .4);
 }
 export const angleDelta = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));

@@ -117,3 +117,13 @@ Both paired browser sessions see movement; stopping or disconnecting expires the
 An outsider/non-member cannot read, members cannot move the other's avatar, hostile packets are ignored and no
 plaintext coordinate appears in Firebase. Chat and Journal still open once; keyboard drafts and the vault survive.
 Exercise WebGL failure/context loss, Reduce Motion, portrait/landscape, small phone, tablet and desktop.
+
+## Streets refinement data decision
+
+The Loft/Garage, fountain, Moments pillars and their Explore-only shortcuts are removed. Existing
+virtual coordinate bounds and version-1 presence remain; no new wire fields, actions, storage keys or
+record types. Removed obstacles become ordinary outdoor space inside the existing regions. Old sit
+pose validation remains solely for older clients, without seating controls. Street-signal state is
+derived locally from UTC epoch time, never synced or stored. Walking becomes 2.2 m/s; the existing
+run flag/speed and clip-speed matching remain. Actual light selection and building scale are local
+rendering concerns. Older versions may still draw former fixtures; both users should update together.
