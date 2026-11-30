@@ -3,6 +3,10 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Ordinary full-screen surfaces (2026-11-30)
+
+Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.
+
 ## Current refinement: streets, mobile surfaces, Home and Settings
 
 Base: latest main `d6b516c` (owner merged #73). Worktrees: `/workspace/twodo-streets`,
