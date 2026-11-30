@@ -156,7 +156,7 @@ export function BoardView({ entry, cls }: { entry: Entry; cls: string }) {
   }, []);
   return (
     <section className={`${cls} boardview home-v2${adding ? ' adding' : ''}${exploring ? ' courtyard-on' : ''}`} data-vid={entry.id}>
-      <header className="home-top">
+      {!exploring ? <header className="home-top">
         <h1 className="board-title">Home</h1>
         <span className="home-wordmark" aria-hidden="true">twodo<span>our little place</span></span>
         <AreaBoundary area="Home’s top" compact>
@@ -165,7 +165,7 @@ export function BoardView({ entry, cls }: { entry: Entry; cls: string }) {
             <Icon name="gear" /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
           </button>
         </AreaBoundary>
-      </header>
+      </header> : null}
       {exploring ? <AreaBoundary area="Our place"><CourtyardHome v={v} leave={() => setExploring(false)} /></AreaBoundary> : <>
         <button type="button" className="world-enter" onClick={() => setExploring(true)}>Explore our place <span>Lakeside city</span></button>
         <AreaBoundary area="Home"><Notes v={v} online={typeof navigator === 'undefined' || navigator.onLine} /></AreaBoundary>
