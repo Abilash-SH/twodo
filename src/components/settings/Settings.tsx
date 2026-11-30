@@ -52,8 +52,8 @@ function Profile() {
           const av = photoBtn.current?.querySelector('.av'); if (av && !person(L.me).photo) av.textContent = initial(name);
         }} />
       {u && u.username ? <div className="me-handle">@{u.username}</div> : null}
-      <div className="colors me-colors" role="radiogroup" aria-label="Your colour">{PALETTE.slice(0, 10).map(c => (
-        <button key={c} type="button" style={colorVar(c)} className={c === p.color ? 'on' : ''} role="radio" aria-checked={c === p.color} aria-label={c} onClick={() => {
+      <div className="colors me-colors" role="group" aria-label="Your colour">{PALETTE.slice(0, 10).map(c => (
+        <button key={c} type="button" style={colorVar(c)} className={c === p.color ? 'on' : ''} aria-pressed={c === p.color} aria-label={c} onClick={() => {
           if (!D.people) setPeopleRec({ kind: 'people', id: 'people', a: person('a'), b: person('b'), updatedAt: 0 });
           D.people![L.me] = { ...person(L.me), color: c }; commit(D.people!);
           L.settings.accent = 'me'; save(); applyTheme(); renderNow(); haptic('light');

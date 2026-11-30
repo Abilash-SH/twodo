@@ -27,7 +27,7 @@ async def main():
         await summaries.filter(has_text='Your profile').click()
         for b in await page.locator('.me-colors button').all():
             r=await b.bounding_box();assert r and r['width']>=44 and r['height']>=44
-        assert await page.get_by_role('radio',checked=True).count()==1
+        assert await page.get_by_role('button',pressed=True).count()==1
         await summaries.filter(has_text='Your profile').click()
         await summaries.filter(has_text='Appearance').click()
         await page.locator('[data-seg=theme] button').filter(has_text='Dark').click()
