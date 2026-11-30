@@ -36,6 +36,7 @@ async def main():
                 print('Presence diagnostics:',await pg.evaluate("()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,body:document.body.className})"),flush=True)
             raise
         assert not await A.locator('.home-dock').is_visible()
+        assert await A.locator('.home-top canvas').count()==0, 'no hidden thumbnail renderers beside the city'
         assert await A.locator('.world-stick,.world-doors,.world-toolbar,.world-destination,.world-couple').count()==0
         for label in ['Task patch','Moments','Take a photo','Gallery','React','Sit together','Bench']:
             assert await A.get_by_role('button',name=label,exact=True).count()==0,label
