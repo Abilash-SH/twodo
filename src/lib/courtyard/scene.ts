@@ -54,7 +54,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
-  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false;
+  let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false, painted = false;
   // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
   const startDpr = Math.min(2, devicePixelRatio || 1);
   const finish = makeFinish(renderer, scene, camera, w, h, startDpr);
@@ -117,7 +117,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   function report() {
     const value: SceneReport = {
       near: nearest(), area: 'garden', portrait,
-      ready: !!player && buildingsReady, partnerReady: !!partner, where: outdoorAt(position.x, position.z), crossing: environment.traffic(Date.now()).crossing, tint, phase,
+      ready: !!player && buildingsReady && painted, partnerReady: !!partner, where: outdoorAt(position.x, position.z), crossing: environment.traffic(Date.now()).crossing, tint, phase,
     }, key = JSON.stringify(value);
     if (key !== lastReport) { lastReport = key; o.report(value); }
   }
@@ -220,6 +220,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     if (!trafficTimer) trafficTimer = window.setTimeout(() => { trafficTimer = 0; wake(); }, signals.next + 1);
     renderer.info.reset();
     try { finish.render(); } catch { fail(); return; }
+    if (player && buildingsReady) painted = true;
     canvas.dataset.finish = finish.kind; canvas.dataset.dpr = String(dpr);
     rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode; canvas.dataset.pace = pace || '';
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
