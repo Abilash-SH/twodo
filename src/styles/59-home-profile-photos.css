@@ -1,0 +1,5 @@
+/* Profile identity uses the existing synced photo, never a 3D portrait. */
+.home-me .av, .home-pt .av { display: block; flex: none; color: var(--on-color, #1b1730); text-align: center; }
+.home-me .av { width: 46px; height: 46px; line-height: 46px; font-size: 20px; box-shadow: 0 0 0 2px var(--bg2); }
+.home-pt .av { width: 32px; height: 32px; line-height: 32px; font-size: 15px; }
+.home-pt > .i { width: 22px; height: 22px; }

@@ -7,6 +7,10 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.
 
+## Home profile-photo correction (2026-11-30)
+
+The `fix/home-profile-photos` change now also appears in the combined `fix/ordinary-fullscreen-pages` branch. The named controls reuse `Avatar` for saved photos and initials; the Home stage and Explore stay intact. Test 27 checks distinct synthetic profile photos on both paired accounts. An isolated Chromium CSS geometry smoke test of the page extension passed (62px gap, unchanged input and overlay position, 500px keyboard viewport); it was not a full-app browser run. Full install/typecheck/build, test 27/28 and physical iPhone review remain required before opening PRs. The two commits can be reviewed in order: profile first, then the combined branch after profile is merged.
+
 ## Current refinement: streets, mobile surfaces, Home and Settings
 
 Base: latest main `d6b516c` (owner merged #73). Worktrees: `/workspace/twodo-streets`,

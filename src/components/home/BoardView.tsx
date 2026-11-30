@@ -9,7 +9,7 @@
    (content, titles, counts) can appear, and the character never mentions one. It never shows a message's text. */
 import { memo, useEffect, useState } from 'react';
 import { Chat, type Msg } from '@/lib/chat';
-import { avatarOf, dayLine, lines, roleOf, type Facts } from '@/lib/characters';
+import { dayLine, lines, roleOf, type Facts } from '@/lib/characters';
 import { haptic } from '@/lib/feedback';
 import { wroteOn } from '@/lib/journal';
 import { renderNow } from '@/lib/render';
@@ -26,9 +26,8 @@ import { ChatCtl } from '../chat/chatCtl';
 import { openInviteSheet } from '../settings/AccountSheets';
 import { openSettings } from '../settings/Settings';
 import { AreaBoundary } from '../ui/AreaBoundary';
-import { colorVar } from '../ui/Avatar';
+import { Avatar, colorVar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
-import { Portrait } from './Character';
 import { HomeMoments } from './Moments';
 import { HomePeople } from './People';
 import { CourtyardHome } from './CourtyardHome';
@@ -160,12 +159,12 @@ export function BoardView({ entry, cls }: { entry: Entry; cls: string }) {
         <h1 className="board-title">Home</h1>
         <AreaBoundary area="Home’s top" compact>
         <button className="fab-btn home-me" type="button" aria-label="Settings" onClick={() => openSettings()} style={colorVar(color(me))}>
-          <Portrait look={avatarOf(me)} who={me} size={46} /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
+          <Avatar k={me} eager /><i className={`fab-dot${warn ? ' warn' : ''}`} hidden={!warn && !update} />
         </button>
         <span className="home-me-txt"><b>{firstWord(person(me).name)}</b><span>{ok ? `with ${pt}` : 'Just you, for now'}</span></span>
         <button className="home-pt" type="button" style={colorVar(color(pk))} onClick={toPartner}
           aria-label={ok ? `${pt}${unread ? `, ${unread} new` : ''}. Open your chat` : 'Add your partner'}>
-          <Portrait look={avatarOf(pk)} who={pk} size={32} /><span className="home-pt-name">{ok ? pt : 'Add partner'}</span>
+          {ok ? <Avatar k={pk} eager /> : <Icon name="plus" />}<span className="home-pt-name">{ok ? pt : 'Add partner'}</span>
           {unread ? <b className="home-n" aria-hidden="true">{unread > 9 ? '9+' : unread}</b> : null}
         </button>
         </AreaBoundary>

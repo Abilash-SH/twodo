@@ -430,3 +430,6 @@ Places where the app does not yet meet this file. Fix them when touching the are
 
 ## Installed-iOS ordinary screen extent
 At rest To-dos, Chat and Journal use the same bounded physical-screen extension as Explore, with extra bottom clearance so controls remain inside the measured viewport. No extension during keyboard use, focus or zoom. OS-owned chrome may still clip the surface; confirm on the target iPhone.
+
+## Home profile identity correction
+The two named Home header controls use the saved profile photos (initials when absent), not rendered character portraits. Keep their names, actions and unread badge. The animated characters in the Home stage and Explore remain unchanged.
