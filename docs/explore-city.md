@@ -1,12 +1,41 @@
 # The city in Explore
 
-Explore is a modern city by a lake, lit by the phone's own clock. You arrive on a granite plaza with a fountain, a
-bench, the night kitchen behind the houses, a photo kiosk and towers of glass, concrete and charcoal. From the
-plaza's west gate, between the two Moments pillars, a street runs to the water: under the elevated railway, across
-the shore road, onto a wooden promenade with benches and street lamps. Walks follow the streets to the south and
-east. The **Loft** keeps the Journal desk and the **Garage** the workbench (it opens the task patch).
-**Walk to** lists Plaza, Lakeside, Loft and Garage. The bench, Moments, Chat, the avatar close-up and paired
-reactions use their existing controls.
+Explore is an opt-in roaming city beside the water. It has a two-lane crossing through the plaza,
+clock-driven traffic signals, taller street lamps and supplied buildings at human scale. The interactive
+Loft/Garage interiors, fountain, Moments pillars and in-world task/photo shortcuts are removed.
+Journal, tasks and Moments remain available in the ordinary app.
+
+The only persistent controls are Leave, Find partner and an options menu. The movement stick appears
+at the finger only while dragging the lower-left area; drag elsewhere to look. Push farther to run.
+The menu contains Plaza, Waterfront, Walk/Run and View avatar. A chat icon appears only near your partner.
+
+## Street refinement — current
+
+- `building-plan.ts` sets physical heights (7.1–18 m, 2–6 storeys) and rotated collision footprints.
+  `buildings.ts` uses one uniform scale per model, preserving its shape. There are 38 placements,
+  compared with 90 small plots before. The old interior-shell visibility/shader code is removed.
+- The road is 6 m wide, with a dashed centre, zebra crossings and stop lines. `traffic.ts` has a
+  deterministic 46-second UTC-clock cycle: green, amber and all-red clearance; opposing greens
+  never overlap. No traffic state is stored or synced. Signals still change with Reduce Motion,
+  with one scheduled render at each boundary even while the scenery rests. Hidden/covered scenes stop.
+- Lamps are 5.8 m tall. `street-lights.ts` moves three real downward spot lights to the nearest lamp
+  heads as you walk; decorative poles add no extra lights. The old painted light pools are removed.
+  Night sky fill is stronger so ground, buildings and clothes remain readable between lamps.
+- Walking is 2.2 m/s; running remains 4.5 m/s. The embedded clips follow actual movement speed.
+- No presence fields, record schema, encryption, protected keys, world bounds or assets change.
+  Legacy sitting/gesture packets are accepted for older clients but expose no actions here.
+- Regression coverage: `tests/courtyard.cjs`, `tests/streets.cjs`, `tests/buildings.cjs`, browser tests
+  19, 21, 23 and 24. Browser captures are not physical iPhone performance measurements.
+
+### iPhone review
+
+1. Enter Explore: no dock or task/photo shortcut row. Drag lower-left to move; lift to hide the stick.
+2. Move and look with two fingers; cancel a touch; open the menu. Movement must stop when covered.
+3. Walk to the waterfront, find your partner, run and leave. Check portrait and landscape safe areas.
+4. Check both signal directions through green/amber/all-red. Poles must not obstruct the zebra.
+5. At night, inspect pavement and clothes beneath a lamp and between lamps. Buildings should tower
+   above the 1.7 m characters; no plot should cut into a pavement.
+6. Leave Explore and verify chat, tasks, Journal and Moments still work in the normal app.
 
 ## Supplied characters
 
@@ -19,7 +48,7 @@ from the PWA. See [character assets](characters.md).
 All exterior building geometry now comes from the four owner-supplied GLBs, including the skyline.
 The original procedural towers, shop block, night-kitchen facade and cottage facades, and their unused
 texture painters, are removed. Ground, furniture, the railway, water and character systems remain.
-`buildings.ts` fits the supplied models inside the existing collision envelopes, sharing geometry and
+`buildings.ts` now uses the physical building plan instead of the old collision envelopes, sharing geometry and
 materials between placements. Close models have 48,000 triangles; distant models use 16,000–27,480
 with a UV/normal-aware error limit and distance hysteresis. Preserve texture islands rather than blindly
 forcing every building to a low polygon target.
@@ -31,8 +60,7 @@ only on Explore entry and are cached after first use; installation does not pref
 and partial-load failures dispose instance resources and decoded image bitmaps. Optional cache-quota
 failures do not discard a successful online model response.
 
-The Loft and Garage keep their existing doors, destinations and furniture. A doorway cut in each
-supplied shell matches the existing opening. The occupied exterior hides to reveal a neutral interior
+The earlier Loft/Garage shells, destinations and furniture are removed by the street refinement. The supplied models are exterior scenery
 lining. Its shadow is refreshed on entry/exit. No world pose fields, routes or sync formats change.
 See `public/city/buildings/SOURCES.md` and `manifest.json` for provenance, preparation and hashes;
 `tests/buildings.cjs` and `tests/e2e/test_24_buildings.py` cover assets, lifecycle and feature access.
@@ -49,6 +77,10 @@ On an iPhone: walk around the plaza and toward the lake; inspect nearby/distant 
 at night. Enter/leave both rooms and open their features. Rotate both ways, enable Reduce Motion, cover
 the world with Chat/a sheet and return. After one online visit, reopen Explore offline. Finally, check
 movement/outfits with the partner on a second physical phone, including leaving and reopening Explore.
+
+## Retained environment and historical decisions
+
+Descriptions below record earlier iterations; the current street refinement above takes precedence.
 
 ## Waterfront clouds
 

@@ -45,14 +45,14 @@
 @import './44-moments.css';
 @import './45-people.css';
 @import './46-courtyard.css';
-@import './47-explore-villa.css';
 @import './48-routines.css';
 @import './49-explore-city.css';
 @import './50-neon-city.css';
 @import './51-real-city.css';
 @import './52-explore-edge.css';
 @import './53-explore-screen-fit.css';
-@import './54-explore-run.css';
 @import './55-outfits.css';
+
+@import './56-explore-streets.css';
 
 @import "./57-mobile-surfaces.css";

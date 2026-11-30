@@ -29,6 +29,7 @@ async def main():
   await page.screenshot(path=SHOTS/'meshy-explore-portrait.png')
   assert await page.get_by_role('button',name='React',exact=True).count()==0
   assert await page.get_by_role('button',name='Sit together',exact=True).count()==0
+  await page.get_by_role('button', name='Explore options', exact=True).click()
   await page.get_by_role('button',name='View avatar',exact=True).click()
   cv=page.locator('.world-canvas')
   first=int(await cv.get_attribute('data-frames'))
@@ -40,7 +41,8 @@ async def main():
   await page.screenshot(path=SHOTS/'meshy-landscape.png')
   await page.emulate_media(reduced_motion='reduce')
   first=int(await cv.get_attribute('data-frames'))
-  await page.get_by_role('button',name='Back to explore',exact=True).click()
+  await page.get_by_role('button', name='Explore options', exact=True).click()
+  await page.get_by_role('button',name='Back to street',exact=True).click()
   await wait_world_frame(page, first)
   await page.get_by_role('button',name='Leave Explore',exact=True).click()
   characters={url for url in models if '/city/buildings/' not in url}
