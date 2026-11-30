@@ -15,6 +15,10 @@ The PWA now uses the two supplied Meshy models with Walking, Running and Idle (f
 files). Standing plays the idle. There is no Sit clip, so sitting controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
 Reactions are removed. Customization is colour outfits only (2026-11-29: eight outfits, synced on your profile). See `docs/characters.md`, "Outfits".
 
+## Explore optional audio
+
+🚧 `feat/explore-local-sounds`: explicit session-only sound toggle, original local wind/water and walk/run footfalls; lifecycle regressions pass. Final browser/build validation in progress.
+
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.

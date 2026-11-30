@@ -3,6 +3,17 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Explore optional audio — validation in progress (2026-11-30)
+
+Separate branch `feat/explore-local-sounds` from main `b3eedcf`, independent of partner collision.
+Adds only an opt-in Sounds toggle in Explore options, original locally synthesised wind/water and
+actual-distance walk/run footsteps. No audio assets, dependencies, requests, storage or data changes.
+Context unlock happens in the tap even while the options menu closes; hidden/covered/keyboard/
+viewport state pauses it. Exit/failure disposes it. `tests/world-audio.cjs` covers no autoplay, cadence,
+coverage, delayed promises, denial and cleanup. Browser test 30 and mandatory checks remain in progress.
+Logs `/tmp/twodo-sounds-checks`. Collision implementation lives in `/workspace/twodo-collision` and
+must remain a separate PR. Never merge either PR; the owner reviews and merges.
+
 ## Ordinary full-screen surfaces (2026-11-30)
 
 Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.
