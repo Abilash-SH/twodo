@@ -8,7 +8,8 @@ function load(path, dependencies = {}, extras = {}) {
     { exports, require: name => { assert(name in dependencies, 'Unmocked dependency ' + name); return dependencies[name]; }, TextEncoder, TextDecoder, crypto: webcrypto, btoa, atob, Uint8Array, ...extras });
   return exports;
 }
-const state = load('src/lib/courtyard/state.ts');
+const plan = load('src/lib/courtyard/building-plan.ts'), traffic = load('src/lib/courtyard/traffic.ts');
+const state = load('src/lib/courtyard/state.ts', { './building-plan': plan, './traffic': traffic });
 const store = load('src/lib/store.ts', { './characters/outfits': load('src/lib/characters/outfits.ts'), './courtyard/state': state, './render': { scheduleRender() {} }, './util': { PALETTE: ['blue', 'pink'], REPEATS: {} } });
 const points = [...Object.values(state.DESTINATIONS), ...Object.values(state.PLACES)];
 for (const from of points) for (const to of points) {
@@ -27,21 +28,10 @@ for (const from of points) for (const to of points) {
 // Outfits ride on the profile: a known outfit is kept, anything else is dropped when read (never shown)
 assert.equal(store.cleanPerson({ name: 'A', color: 'blue', outfit: 'navy' }, { name: 'Me', color: 'blue' }).outfit, 'navy');
 for (const bad of ['plaid', '__proto__', 7, { id: 'navy' }, null]) assert.equal('outfit' in store.cleanPerson({ name: 'A', color: 'blue', outfit: bad }, { name: 'Me', color: 'blue' }), false, `outfit ${String(bad)} is dropped`);
-for (const [name, room] of Object.entries(state.ROOMS)) {
-  const through = state.moveWithin({ x: (room.doorLeft + room.doorRight) / 2, z: room.front + .8 }, 0, -2);
-  assert.equal(state.areaAt(through.x, through.z), name, 'can walk through the open doorway');
-  const blocked = state.moveWithin({ x: room.minX + .4, z: room.front + .8 }, 0, -12);
-  assert(blocked.z > room.front, 'cannot tunnel through the front wall');
-  const back = state.moveWithin(through, 0, 2);
-  assert.equal(state.areaAt(back.x, back.z), 'garden', 'can leave through the same opening');
-}
+// Removed destinations and fixtures leave the plaza open. Legacy sit packets still validate below.
 assert.equal(state.route(state.SPAWN, { x: NaN, z: 0 }).length, 0);
-// Two Moments pillars, one each, apart on the plaza: not walkable themselves, each with a place in front of it
-assert.equal(state.MOMENTS_PILLARS.length, 2);
-assert(Math.hypot(state.MOMENTS_PILLARS[0].x - state.MOMENTS_PILLARS[1].x, state.MOMENTS_PILLARS[0].z - state.MOMENTS_PILLARS[1].z) > 1.5);
-for (const [p, place] of [[state.MOMENTS_PILLARS[0], state.PLACES.pillarA], [state.MOMENTS_PILLARS[1], state.PLACES.pillarB]]) {
-  assert(!state.walkable(p.x, p.z) && state.walkable(place.x, place.z) && Math.hypot(place.x - p.x, place.z - p.z) < 1.2);
-}
+for (const p of [{x:0,z:0},{x:.2,z:-.6},{x:4.2,z:2.6}]) assert(state.walkable(p.x,p.z));
+assert.deepEqual(Object.keys(state.DESTINATIONS).sort(), ['garden','lake']);
 // The waterfront: the street to the water (under the railway, across the shore road), the promenade with its
 // footbridge over the inlet, the bank path and the railway street are walkable, as are the south and east walks.
 // The lake, the inlet, the blocks, the railway's piers and the streets elsewhere are not.
@@ -105,8 +95,8 @@ const pose = { v: 1, session: '0123456789abcdef', seq: 1, t: 100000, x: 0, z: 5,
 assert(state.cleanPose(pose));
 assert(store.cleanRecord(pose, 'courtyard'));
 assert.equal(store.cleanRecord({ ...pose, kind: 'courtyard', id: 'presence' }), null, 'poses never become saved/synced records');
-for (const bad of [{ x: Infinity }, { x: -7.65, z: -4.5 }, { x: .2, z: -.6 }, { yaw: 20 }, { seq: 0 }, { session: '../a' }, { mode: 'dance' }, { mode: 'sit' }, { t: '100' }]) assert.equal(state.cleanPose({ ...pose, ...bad }), null);
-assert.equal(state.cleanPose({ ...pose, ...state.DESTINATIONS.villa, mode: 'wave', gesture: 'clap' }).gesture, 'clap');
+for (const bad of [{ x: Infinity }, { x: -7.8, z: -5.7 }, { x: 13, z: 0 }, { yaw: 20 }, { seq: 0 }, { session: '../a' }, { mode: 'dance' }, { mode: 'sit' }, { t: '100' }]) assert.equal(state.cleanPose({ ...pose, ...bad }), null);
+assert.equal(state.cleanPose({ ...pose, ...state.SPAWN, mode: 'wave', gesture: 'clap' }).gesture, 'clap');
 assert(state.cleanPose({ ...pose, ...state.DESTINATIONS.lake }), 'a pose on the promenade');
 assert.equal(state.cleanPose({ ...pose, x: -95, z: 2 }), null, 'never in the lake');
 assert.equal(state.cleanPose({ ...pose, mode: 'wave', gesture: 'unrecognized' }).gesture, undefined);
@@ -185,7 +175,7 @@ async function main() {
   network.dbReq = async () => { const e = new Error('denied'); e.status = 403; throw e; };
   const stopDenied = presence.joinWorld({ space: 'a'.repeat(40), uid: 'alice', peer: 'deiva', key, pose: () => current, partner() {}, status: s => statuses.push(s) });
   await settle(); assert.equal(statuses.at(-1), 'unavailable'); assert.equal(stream.closed, true); stopDenied.close();
-  console.log('PASS: indoor routes and thresholds, walls, gesture bounds, ciphertext, sequencing, heartbeat, coalescing, cleanup.');
+  console.log('PASS: outdoor routes, full-size plots, removed fixtures, gesture bounds, ciphertext, sequencing, heartbeat, coalescing, cleanup.');
 }
 async function models() {
   const three = await import('three');

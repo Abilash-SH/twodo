@@ -18,7 +18,26 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.
-- 🔎 Imported buildings ([draft #73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
+- ✅ Imported buildings ([#73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Merged; physical iPhone checks and four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
+
+## Current requested refinement
+
+| Topic | Status | Acceptance / files |
+| --- | --- | --- |
+| Roaming streets | 🔎 Browser review in progress | No interactive Loft/Garage, fountain, pillars or shortcut row; human-scale buildings; real lamp cones, readable nights, safe traffic signals, floating stick; `courtyard/{state,building-plan,traffic,street-lights,environment,scene}.ts`, `CourtyardHome.tsx` |
+| Edge-to-edge app surfaces | 🚧 Separate branch | Home, tasks, chat and Moments paint the whole page while keyboard controls stay within VisualViewport |
+| Home identity / Settings | 🚧 Separate branch | One profile control and a clear grouped Settings hierarchy; preserve every account/vault/backup action |
+
+Decision: keep these three topics independently reviewable. Do not make Explore the main navigation or
+remove ordinary app features as part of street cleanup. Physical-iPhone checks remain required.
+
+## Current edge-to-edge surfaces review
+
+🔎 Home, tasks and chat share a continuous painted surface; Moments opens as a full-page destination. Content and the chat composer remain constrained to the measured visible viewport.
+
+Relevant files: src/styles/57-mobile-surfaces.css; src/ui/sheet.ts; SheetHost.tsx; Moments.tsx; theme.ts.
+
+Acceptance: portrait, landscape and narrow-phone review, one Back action, keyboard and existing feature regressions.
 
 ## Current Home and Settings hierarchy review
 

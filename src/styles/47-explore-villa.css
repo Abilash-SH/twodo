@@ -1,6 +1,0 @@
-.world-travel { max-width: calc(100% - 16px); }
-.world-find { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.world-destination {
-  min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px;
-  color: var(--label); background: var(--bg2); font: 600 16px/20px var(--round);
-}

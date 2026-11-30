@@ -1,20 +1,35 @@
 {
   "goal": "simplify_explore_and_unify_mobile_ui",
   "done": [
+    "read_latest_main_and_rules",
+    "confirmed_pr_73_merged",
+    "identified_old_lot_building_scale_cause",
+    "documented_rendering_and_presence_decisions",
+    "street_world_implemented",
+    "collision_and_character_tests_pass",
+    "safe_traffic_and_light_budget_tests_pass",
     "production_build_pass",
-    "typecheck_pass",
-    "implementation_Home_and_Settings_hierarchy"
+    "browser_building_test_24_pass",
+    "home_settings_targeted_test_26_pass",
+    "surfaces_targeted_test_25_pass"
   ],
   "state": {
     "base": "d6b516c",
     "worktree": "/workspace/twodo-personal",
-    "topic": "Home and Settings hierarchy",
-    "browser_tests": "pending",
-    "other_topics": [
-      "explore_streets",
-      "app_surfaces",
-      "home_settings"
-    ]
+    "branch": "feat/home-settings",
+    "phases": {
+      "explore": "in_progress",
+      "edge_to_edge_surfaces": "pending",
+      "home_and_settings": "pending"
+    },
+    "browser_tests": "running",
+    "browser_logs": "/tmp/twodo-streets-tests",
+    "ui_worktrees": {
+      "surfaces": "/workspace/twodo-surfaces",
+      "personal": "/workspace/twodo-personal"
+    },
+    "pending": "finish_broad_browser_runs_fix_live_presence_test_and_capture_final_night_lighting",
+    "review_base": "feat/mobile-surfaces"
   },
-  "next": "browser_validation_and_screenshots_before_pr"
+  "next": "validate_home_settings_then_pr_merge_ancestors_first_and_retarget_to_main"
 }

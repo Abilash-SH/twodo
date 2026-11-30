@@ -1,4 +1,4 @@
-"""Supplied building meshes: local loading, phone layouts, functional room doors and clean re-entry.
+"""Supplied building meshes: local loading, phone layouts, human scale and failure recovery.
 Run test 1 first. Uses the local mock only. Screenshots are browser renders, not physical iPhone measurements.
 """
 import asyncio, os
@@ -28,7 +28,7 @@ async def main():
         await canvas.wait_for(timeout=90000)
         await page.wait_for_function("() => +document.querySelector('.world-canvas').dataset.frames > 2", timeout=30000)
         assert len(models) == 8, models
-        assert int(await canvas.get_attribute('data-buildings')) > 50
+        assert int(await canvas.get_attribute('data-buildings')) == 38
         print('PASS: four supplied building types, two detail levels each, load locally only on entering Explore', flush=True)
         await page.screenshot(path=SHOTS/'buildings-portrait.png')
         previous = int(await canvas.get_attribute('data-frames'))
@@ -40,26 +40,23 @@ async def main():
         previous = int(await canvas.get_attribute('data-frames'))
         await page.set_viewport_size({'width':390,'height':844})
         await wait_world_frame(page, previous)
-        run = page.get_by_role('button', name='Run', exact=True)
-        if await run.get_attribute('aria-pressed') != 'true': await run.click()
-        await page.locator('.world-destination').select_option('villa')
-        await page.locator('.world-canvas[data-area="villa"]').wait_for(timeout=90000)
-        journal = page.get_by_role('button', name='Open journal', exact=True)
-        await journal.wait_for(timeout=30000)
-        await page.screenshot(path=SHOTS/'buildings-loft.png')
-        await journal.click(); await page.locator('.jd').wait_for(); await back_home(page)
-        print('PASS: Loft doorway remains walkable and its desk opens Journal', flush=True)
-        await page.locator('.world-destination').select_option('garage')
-        await page.locator('.world-canvas[data-area="garage"]').wait_for(timeout=90000)
-        bench = page.get_by_role('button', name='Use workbench', exact=True)
-        await bench.wait_for(timeout=30000)
-        await page.screenshot(path=SHOTS/'buildings-garage.png')
-        await bench.click(); await page.locator('.sheet.open [data-s="done"]').click()
-        print('PASS: Garage doorway and workbench task panel remain usable', flush=True)
+        assert await page.locator('.world-doors,.world-destination,.world-task-patch').count() == 0
+        assert await page.get_by_role('button', name='Open journal', exact=True).count() == 0
+        await page.clock.set_system_time(datetime(2026,11,29,16,30,tzinfo=timezone.utc))
+        previous = int(await canvas.get_attribute('data-frames'))
+        await page.clock.fast_forward(61000)
+        await wait_world_frame(page, previous)
+        assert float(await canvas.get_attribute('data-sun')) < -10
+        await page.screenshot(path=SHOTS/'streets-night-portrait.png')
+        previous = int(await canvas.get_attribute('data-frames'))
+        await page.set_viewport_size({'width':844,'height':390})
+        await wait_world_frame(page, previous)
+        await page.screenshot(path=SHOTS/'streets-night-landscape.png')
+        print('PASS: 38 human-scale buildings, no Loft/Garage controls, night portrait and landscape', flush=True)
         assert not errors, errors
         print('PASS: portrait/landscape fill the screen; no runtime or shader errors', flush=True)
         await ctx.close()
-        # An incomplete model download uses the existing failure UI, with feature controls still usable.
+        # An incomplete model download uses the existing failure UI, with the ordinary app still reachable.
         failed = await browser.new_context(storage_state='/tmp/twodo-A.json', viewport={'width':390,'height':844}, device_scale_factor=1, reduced_motion='reduce', service_workers='block', bypass_csp=True)
         missing = await failed.new_page(); fatal = []
         missing.on('pageerror', lambda e: fatal.append(str(e)))
@@ -67,11 +64,12 @@ async def main():
         await missing.goto('http://localhost:8003/')
         await missing.locator('.world-enter').click()
         await missing.get_by_role('button', name='Try 3D again', exact=True).wait_for(timeout=90000)
-        await missing.get_by_role('button', name='Task patch', exact=True).click()
-        await missing.locator('.sheet.open [data-s="done"]').click()
+        await missing.get_by_role('button', name='Leave Explore', exact=True).click()
+        await missing.locator('.board-tray .tray-btn.chat').click()
+        await missing.locator('.cb-in').wait_for()
         assert not fatal, fatal
         await failed.close()
-        print('PASS: failed model download shows a recoverable state and keeps task controls usable', flush=True)
+        print('PASS: failed model download shows a recoverable state and keeps the ordinary app reachable', flush=True)
         # Verify the actual service worker's allowlist, without spending GPU work on another world.
         cached = await browser.new_context(bypass_csp=True)
         offline = await cached.new_page()
