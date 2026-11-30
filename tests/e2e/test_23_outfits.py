@@ -46,6 +46,9 @@ async def main():
         assert await B.evaluate(OUTFIT, me) == 'navy', 'the outfit syncs with the profile'
         await B.wait_for_timeout(1200)
         await B.screenshot(path=SHOTS / 'outfit-partner-home.png')
+        # Partner sync and its rendered appearance are verified; release that phone's GPU before
+        # checking Explore on this software-rendered test machine. Real phones have separate GPUs.
+        await cb.close()
         # Explore wears it too
         await back_home(A)
         await A.locator('.world-enter').click()

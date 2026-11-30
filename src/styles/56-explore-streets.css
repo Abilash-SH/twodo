@@ -23,3 +23,5 @@
 .explore-thumb-knob { position: absolute; inset: 32px; background: rgb(255 255 255 / .7); border-radius: 50%; }
 .explore-chat { position: absolute; right: calc(var(--safe-right) + 16px); bottom: calc(var(--safe-bottom) + 20px); z-index: var(--z-header); width: 48px; height: 48px; border-radius: 50%; }
 .explore-chrome button:focus-visible, .explore-chat:focus-visible, .world-stage:focus-visible { outline: 3px solid var(--world-signal-amber); outline-offset: 3px; }
+
+.explore-chrome button:disabled { opacity: .5; }

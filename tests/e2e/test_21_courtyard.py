@@ -20,8 +20,9 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--enable-unsafe-swiftshader'])
         errors=[]
-        async def phone(state):
-            ctx=await browser.new_context(storage_state=state_for_url(state,URL), viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce', timezone_id='Asia/Kolkata')
+        peer_browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--enable-unsafe-swiftshader'])
+        async def phone(state, engine):
+            ctx=await engine.new_context(storage_state=state_for_url(state,URL), viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce', timezone_id='Asia/Kolkata')
             pg=await ctx.new_page()
             # Each context stands for a separate foreground phone, not competing tabs in one window.
             device=await ctx.new_cdp_session(pg)
@@ -41,8 +42,8 @@ async def main():
                 raise
             await wait_world_frame(pg, 0)
             return ctx,pg
-        ca,A=await phone('/tmp/twodo-A.json')
-        cb,B=await phone('/tmp/twodo-B.json')
+        ca,A=await phone('/tmp/twodo-A.json',browser)
+        cb,B=await phone('/tmp/twodo-B.json',peer_browser)
         canvas=A.locator('.world-canvas')
         try:
             await A.locator('[data-presence="live"]').wait_for(timeout=20000)
@@ -110,7 +111,7 @@ async def main():
         assert await A.locator('.cb-in').evaluate('(e)=>document.activeElement===e')
         await back_home(A)
         assert not errors,errors
-        await ca.close();await cb.close();await browser.close()
+        await ca.close();await cb.close();await peer_browser.close();await browser.close()
         print('PASS: exit restores Home and chat keeps keyboard focus; no page errors',flush=True)
         fallback=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--disable-3d-apis'])
         ctx=await fallback.new_context(storage_state=state_for_url('/tmp/twodo-A.json',URL),viewport={'width':390,'height':844},service_workers='block')
