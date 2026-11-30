@@ -138,25 +138,3 @@ export function paintBoardwalk(context: CanvasRenderingContext2D) {
     context.fillStyle = '#3b2c22'; context.fillRect(seam, y + 2, 2, 28);
   }
 }
-
-/** A shop or street sign: a charcoal panel, a coloured bar and white letters. By day it reads as a printed sign; the
- *  scene lights it from behind after sunset. */
-export function paintSign(context: CanvasRenderingContext2D, title: string, subtitle: string, hue: string) {
-  const background = context.createLinearGradient(0, 0, 0, 152);
-  background.addColorStop(0, '#2a2d33');
-  background.addColorStop(1, '#1b1d22');
-  context.fillStyle = background;
-  context.fillRect(0, 0, 512, 152);
-  context.strokeStyle = 'rgba(255,255,255,.18)';
-  context.lineWidth = 3;
-  context.strokeRect(5, 5, 502, 142);
-  context.fillStyle = hue;
-  context.fillRect(20, 27, 7, 94);
-  context.textBaseline = 'middle';
-  context.fillStyle = '#ffffff';
-  context.font = '800 50px system-ui, sans-serif';
-  context.fillText(title, 44, 58, 431);
-  context.fillStyle = hue;
-  context.font = '700 21px system-ui, sans-serif';
-  context.fillText(subtitle, 46, 110, 429);
-}
