@@ -9,7 +9,7 @@
    (content, titles, counts) can appear, and the character never mentions one. It never shows a message's text. */
 import { memo, useEffect, useState } from 'react';
 import { Chat, type Msg } from '@/lib/chat';
-import { avatarOf, dayLine, lines, roleOf, type Facts } from '@/lib/characters';
+import { dayLine, lines, roleOf, type Facts } from '@/lib/characters';
 import { haptic } from '@/lib/feedback';
 import { wroteOn } from '@/lib/journal';
 import { renderNow } from '@/lib/render';
@@ -26,9 +26,8 @@ import { ChatCtl } from '../chat/chatCtl';
 import { openInviteSheet } from '../settings/AccountSheets';
 import { openSettings } from '../settings/Settings';
 import { AreaBoundary } from '../ui/AreaBoundary';
-import { Avatar, colorVar } from '../ui/Avatar';
+import { Avatar } from '../ui/Avatar';
 import { Icon } from '../ui/Icon';
-import { Portrait } from './Character';
 import { HomeMoments } from './Moments';
 import { HomePeople } from './People';
 import { CourtyardHome } from './CourtyardHome';
@@ -93,7 +92,6 @@ export function boardData(): Board {
 }
 
 /* ---------- pieces ---------- */
-const color = (k: PersonKey) => person(k).color;
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const paired = () => !!(L.pair && L.pair.status === 'paired');
 const unreadNow = () => (paired() && Chat.ready() ? Chat.unread() : 0);
