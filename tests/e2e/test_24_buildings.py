@@ -41,6 +41,18 @@ async def main():
         previous = int(await canvas.get_attribute('data-frames'))
         await page.set_viewport_size({'width':390,'height':844})
         await wait_world_frame(page, previous)
+        # A long partner name must not push Leave or More off a small phone.
+        await page.set_viewport_size({'width':320,'height':568})
+        label = page.locator('.explore-partner > span:not(.av):not(.sr)')
+        original = await label.text_content()
+        await label.evaluate("e => {e.textContent='Deiva-Deiva-Deiva-Deiva-';}")
+        for control in await page.locator('.explore-chrome button').all():
+            bounds = await control.bounding_box()
+            assert bounds and bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= 320.5, bounds
+        await label.evaluate('(e,text)=>{e.textContent=text;}',original)
+        previous = int(await canvas.get_attribute('data-frames'))
+        await page.set_viewport_size({'width':390,'height':844})
+        await wait_world_frame(page, previous)
         assert await page.locator('.world-doors,.world-destination,.world-task-patch').count() == 0
         assert await page.get_by_role('button', name='Open journal', exact=True).count() == 0
         await page.clock.set_system_time(datetime(2026,11,29,16,30,tzinfo=timezone.utc))
