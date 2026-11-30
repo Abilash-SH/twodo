@@ -80,7 +80,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   let movement = { x: 0, y: 0 }, path: Point[] = [], cameraYaw = 0, pitch = .14, size = { w, h };
   let running = false, sprint = false, pace: 'run' | undefined;
   let active = true, inViewport = true, gone = false, frame = 0, last = 0, settling = 0, mode: PoseMode = 'idle', lastReport = '', rendered = 0, dpr = startDpr;
-  let directLook = false, following = false, lookedAt = -1e9;
+  let directLook = false, following = false, lookedAt = -1e9, resizePending = true;
   // A phone that can't keep up draws with fewer pixels instead, a step at a time (2, 1.5, then 1): the neon and bloom stay.
   let slowFrames = 0, timedFrames = 0;
   let portrait = false, portraitYaw = 0;
@@ -148,6 +148,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     if (last && dpr > 1) {
       timedFrames++; if (elapsed > .045) slowFrames++;
       if (timedFrames >= 40) { if (slowFrames > 24) { dpr = dpr > 1.5 ? 1.5 : 1; resize(size.w, size.h); } timedFrames = slowFrames = 0; }
+    }
+    // Resize clears a WebGL buffer. Do it in the same frame as drawing, never one RAF earlier.
+    if (resizePending) {
+      renderer.setPixelRatio(dpr); renderer.setSize(size.w, size.h, false); finish.setSize(size.w, size.h, dpr);
+      camera.aspect = size.w / size.h; camera.fov = fov(size.w, size.h); camera.updateProjectionMatrix(); resizePending = false;
     }
     const dt = Math.min(.05, elapsed);
     last = now;
@@ -221,6 +226,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     renderer.info.reset();
     try { finish.render(); } catch { fail(); return; }
     if (player && buildingsReady) painted = true;
+    canvas.dataset.frameWidth = String(size.w); canvas.dataset.frameHeight = String(size.h);
     canvas.dataset.finish = finish.kind; canvas.dataset.dpr = String(dpr);
     rendered++; canvas.dataset.frames = String(rendered); canvas.dataset.x = position.x.toFixed(3); canvas.dataset.z = position.z.toFixed(3); canvas.dataset.mode = mode; canvas.dataset.pace = pace || '';
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
@@ -238,7 +244,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   function wake() { if (!frame && !gone && active && inViewport && !document.hidden) frame = requestAnimationFrame(tick); }
   invalidate = () => { settling = .1; wake(); };
-  function resize(nw: number, nh: number) { size = { w: Math.max(1, nw), h: Math.max(1, nh) }; renderer.setPixelRatio(dpr); renderer.setSize(size.w, size.h, false); finish.setSize(size.w, size.h, dpr); camera.aspect = size.w / size.h; camera.fov = fov(size.w, size.h); camera.updateProjectionMatrix(); wake(); }
+  function resize(nw: number, nh: number) {
+    size = { w: Math.max(1, nw), h: Math.max(1, nh) }; resizePending = true;
+    delete canvas.dataset.frameWidth; delete canvas.dataset.frameHeight;
+    wake();
+  }
   const lost = (event: Event) => { event.preventDefault(); fail(); };
   canvas.addEventListener('webglcontextlost', lost);
   const visibility = () => { if (document.hidden) stop(); else { settling = .3; touched(); wake(); } };
