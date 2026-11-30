@@ -24,7 +24,8 @@ async def main():
             await page.get_by_role('button', name='Settings', exact=True).click()
             button = page.get_by_role('button', name='Your photo', exact=True)
             await expect(button).to_be_visible()
-            if await button.locator('img').count():
+            old_src = await button.locator('img').get_attribute('src') if await button.locator('img').count() else None
+            if old_src:
                 await button.click()
                 change = page.get_by_role('button', name='Change', exact=True)
                 async with page.expect_file_chooser() as chooser:
@@ -35,6 +36,8 @@ async def main():
             await (await chooser.value).set_files({'name':'test-profile.png','mimeType':'image/png','buffer':png(rgb)})
             img = button.locator('img')
             await expect(img).to_be_visible(timeout=10000)
+            if old_src:
+                await expect(img).not_to_have_attribute('src',old_src,timeout=10000)
             await page.wait_for_function("document.querySelector('.pc-photo img')?.complete && document.querySelector('.pc-photo img')?.naturalWidth > 0")
             src = await img.get_attribute('src')
             await page.locator('.sheet.open [data-s=done]').click()

@@ -44,5 +44,25 @@
       "feat/home-settings"
     ]
   },
-  "next": "finish_sequential_qa_then_final_screenshots_and_three_prs_no_main_push"
+  "next": "finish_sequential_qa_then_final_screenshots_and_three_prs_no_main_push",
+  "latest_session": {
+    "goal": "home_profile_photos_and_ordinary_fullscreen",
+    "base": "f59d824eaba66a90ea3fa12054d47c14682bdba3",
+    "profile_branch": "fix/home-profile-photos",
+    "combined_branch": "fix/ordinary-fullscreen-pages",
+    "status": "committed_not_deployed",
+    "checks": [
+      "static_source_review",
+      "isolated_chromium_css_geometry_smoke_pass"
+    ],
+    "pending": [
+      "locked_install",
+      "typecheck",
+      "production_build",
+      "browser_tests_27_28_and_regressions",
+      "physical_iphone_validation",
+      "reconcile_older_feature_stack"
+    ],
+    "note": "No main push or PR opening in connector session; previous #75–76 remain on feature branches."
+  }
 }

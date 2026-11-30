@@ -38,7 +38,7 @@ export function useKeyboard(): void {
       const installedAtRest = isIOS() && standalone() && !covered && !focused;
       document.body.classList.toggle('ios-fullscreen', installedAtRest);
       // Some installed iPhones report a viewport one status-bar short of the physical screen.
-      // Only Explore's non-keyboard scenery may use this extra extent; never resize chat or overlays.
+      // Page surfaces may use this extra extent at rest; compensate bottom controls and never resize overlays.
       // Reject zoom, split-screen, transient keyboard geometry and implausibly large differences.
       const portrait = matchMedia('(orientation: portrait)').matches;
       const screenHeight = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);

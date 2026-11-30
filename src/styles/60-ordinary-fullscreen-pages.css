@@ -1,0 +1,23 @@
+/* Extend ordinary page surfaces into the same bounded installed-iOS gap as Explore.
+   The OS may still clip its own reserved chrome. Content controls stay in the measured visible area.
+   Overlays keep their original viewport. The keyboard hook rejects focus, zoom and implausible gaps. */
+html:not([data-explore-edge]):has(body.ios-fullscreen:not(.kb):not(.launching)),
+html:not([data-explore-edge]) body.ios-fullscreen:not(.kb):not(.launching) {
+  min-height: calc(var(--vvh, 100%) + var(--explore-screen-gap, 0px));
+}
+html:not([data-explore-edge]) body.ios-fullscreen:not(.kb):not(.launching) #app {
+  --ordinary-screen-gap: var(--explore-screen-gap, 0px);
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ordinary-screen-gap));
+  bottom: auto;
+  height: calc(var(--vvh, 100%) + var(--ordinary-screen-gap));
+}
+/* Regular pages reserve the extended strip in their scroll padding; Home and Chat already use
+   --safe-bottom in their dock/composer and Chat's ResizeObserver measures the entire bar. */
+html:not([data-explore-edge]) body.ios-fullscreen:not(.kb):not(.launching) #app .view:not(.boardview):not(.chatview) {
+  padding-bottom: calc(var(--composer-h) + 28px + var(--ordinary-screen-gap));
+}
+/* Match the actual bottom of the chat surface if iOS paints the reserved region itself. */
+html:not([data-explore-edge]):has(body.ios-fullscreen:not(.kb):not(.launching):not(.sheet-open) #stack > .chatview:not(.under):not(.offright):not(.parked)),
+html:not([data-explore-edge]) body.ios-fullscreen:not(.kb):not(.launching):not(.sheet-open):has(#stack > .chatview:not(.under):not(.offright):not(.parked)) {
+  background-color: color-mix(in srgb, var(--me-c) 11%, var(--bg));
+}
