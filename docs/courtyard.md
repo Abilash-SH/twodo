@@ -1,5 +1,11 @@
 # The shared courtyard — web preview
 
+> Current street refinement: Explore is roaming-only. The interactive Loft/Garage, fountain,
+> Moments pillars and in-world task/photo controls are retired. Historical sections below document
+> prior versions; the final “Streets refinement data decision” takes precedence. The encrypted
+> presence format and protected storage remain unchanged.
+
+
 Approved direction, 2026-11-26: a human-scale third-person 3D Home, realistic people and materials, walking,
 turning, sitting, and a camera controlled by touch. Both people move together while the courtyard is foregrounded;
 when someone leaves or loses their connection, their avatar rests. The generated concept art sets the
