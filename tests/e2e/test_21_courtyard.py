@@ -16,7 +16,11 @@ async def main():
         errors=[]
         async def phone(state):
             ctx=await browser.new_context(storage_state=state_for_url(state,URL), viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce', timezone_id='Asia/Kolkata')
-            pg=await ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)))
+            pg=await ctx.new_page()
+            # Each context stands for a separate foreground phone, not competing tabs in one window.
+            device=await ctx.new_cdp_session(pg)
+            await device.send('Emulation.setFocusEmulationEnabled',{'enabled':True})
+            pg.on('pageerror',lambda e:errors.append(str(e)))
             pg.on('console',lambda m: print('Renderer error:',m.text[:500],flush=True) if m.type=='error' else None)
             await pg.goto(URL);await pg.locator('.world-enter').click()
             try:
