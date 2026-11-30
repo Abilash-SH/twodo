@@ -4,7 +4,7 @@ Run account test 1 first against the local mock. Browser rendering is not physic
 import asyncio, os
 from pathlib import Path
 from playwright.async_api import async_playwright
-from helpers import wait_world_frame, back_home
+from helpers import wait_world_frame, back_home, state_for_url
 
 URL = os.environ.get('COURTYARD_TEST_URL', 'http://localhost:8003/')
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
@@ -15,7 +15,7 @@ async def main():
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox','--enable-unsafe-swiftshader'])
         errors=[]
         async def phone(state):
-            ctx=await browser.new_context(storage_state=state, viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce')
+            ctx=await browser.new_context(storage_state=state_for_url(state,URL), viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce', timezone_id='Asia/Kolkata')
             pg=await ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)))
             pg.on('console',lambda m: print('Renderer error:',m.text[:500],flush=True) if m.type=='error' else None)
             await pg.goto(URL);await pg.locator('.world-enter').click()
@@ -98,7 +98,7 @@ async def main():
         await ca.close();await cb.close();await browser.close()
         print('PASS: exit restores Home and chat keeps keyboard focus; no page errors',flush=True)
         fallback=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--disable-3d-apis'])
-        ctx=await fallback.new_context(storage_state='/tmp/twodo-A.json',viewport={'width':390,'height':844},service_workers='block')
+        ctx=await fallback.new_context(storage_state=state_for_url('/tmp/twodo-A.json',URL),viewport={'width':390,'height':844},service_workers='block')
         page=await ctx.new_page();await page.goto(URL);await page.locator('.world-enter').click()
         await page.get_by_role('button',name='Try 3D again',exact=True).wait_for(timeout=20000)
         await page.get_by_role('button',name='Leave Explore',exact=True).click()

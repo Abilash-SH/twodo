@@ -5,22 +5,23 @@ import asyncio, os
 from pathlib import Path
 from datetime import datetime, timezone
 from playwright.async_api import async_playwright
-from helpers import back_home, wait_world_frame
+from helpers import back_home, wait_world_frame, state_for_url
 
+URL = os.environ.get('COURTYARD_TEST_URL', 'http://localhost:8003/')
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
 
 async def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--enable-unsafe-swiftshader'])
-        ctx = await browser.new_context(storage_state='/tmp/twodo-A.json', viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion='reduce', service_workers='block', bypass_csp=True, timezone_id='Asia/Kolkata')
+        ctx = await browser.new_context(storage_state=state_for_url('/tmp/twodo-A.json', URL), viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, reduced_motion='reduce', service_workers='block', bypass_csp=True, timezone_id='Asia/Kolkata')
         page = await ctx.new_page()
         errors, models = [], set()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.on('response', lambda r: models.add(r.url.rsplit('/',1)[-1]) if '/city/buildings/' in r.url and r.status == 200 else None)
         await page.clock.install(time=datetime(2026,11,29,10,30,tzinfo=timezone.utc))
-        await page.goto('http://localhost:8003/')
+        await page.goto(URL)
         await page.locator('.world-enter').wait_for(timeout=30000)
         assert not models, 'building GLBs do not load before Explore opens'
         await page.locator('.world-enter').click()
@@ -57,11 +58,11 @@ async def main():
         print('PASS: portrait/landscape fill the screen; no runtime or shader errors', flush=True)
         await ctx.close()
         # An incomplete model download uses the existing failure UI, with the ordinary app still reachable.
-        failed = await browser.new_context(storage_state='/tmp/twodo-A.json', viewport={'width':390,'height':844}, device_scale_factor=1, reduced_motion='reduce', service_workers='block', bypass_csp=True)
+        failed = await browser.new_context(storage_state=state_for_url('/tmp/twodo-A.json', URL), viewport={'width':390,'height':844}, device_scale_factor=1, reduced_motion='reduce', service_workers='block', bypass_csp=True)
         missing = await failed.new_page(); fatal = []
         missing.on('pageerror', lambda e: fatal.append(str(e)))
         await missing.route('**/city/buildings/villa-near.glb', lambda route: route.abort())
-        await missing.goto('http://localhost:8003/')
+        await missing.goto(URL)
         await missing.locator('.world-enter').click()
         await missing.get_by_role('button', name='Try 3D again', exact=True).wait_for(timeout=90000)
         await missing.get_by_role('button', name='Leave Explore', exact=True).click()
