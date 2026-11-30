@@ -32,6 +32,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const earlyTint = useMemo(() => daylight(new Date()).zenith, []);
   const world = useRef<WorldScene | null>(null);
   const liveWorld = useRef<ReturnType<typeof joinWorld> | null>(null);
+  const [sceneVersion, setSceneVersion] = useState(0);
   const [report, setReport] = useState(INITIAL), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState<Connection>('connecting'), [here, setHere] = useState(false);
   const [running, setRunning] = useState(false), runningNow = useRef(running); runningNow.current = running;
@@ -65,7 +66,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
 
   useEffect(() => {
     const b = box.current, cv = canvas.current; if (!b || !cv) return;
-    let gone = false, starting = false, failedToLoad = false, resizeFrame = 0, width = 0, height = 0;
+    let gone = false, starting = false, failedToLoad = false, readyReported = false, resizeFrame = 0, width = 0, height = 0;
     setFailed(false); setReport(INITIAL);
     const fail = () => {
       if (gone || failedToLoad) return;
@@ -85,7 +86,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           me: mine.look,
           partner: theirs.look,
           outfits: wearing.current,
-          report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) clearTimeout(timeout); } }, failure: fail,
+          report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) { clearTimeout(timeout); if (!readyReported) { readyReported = true; setSceneVersion(n => n + 1); } } } }, failure: fail,
         });
         world.current = handle; handle.active(activity.current); handle.run(runningNow.current);
       }).catch(fail);
@@ -97,9 +98,9 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     }); ro.observe(b);
     return () => { gone = true; clearTimeout(timeout); cancelAnimationFrame(resizeFrame); ro.disconnect(); world.current?.destroy(); world.current = null; delete cv.dataset.ready; };
   }, [canvasKey, mine.look, theirs.look, me]);
-  useEffect(() => { world.current?.active(active); }, [active, report.ready]);
+  useEffect(() => { world.current?.active(active); }, [active, report.ready, sceneVersion]);
   // an outfit changed (yours, or your partner's from their phone): put it on in place
-  useEffect(() => { world.current?.outfits(outfits); }, [outfits[0], outfits[1], report.ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { world.current?.outfits(outfits); }, [outfits[0], outfits[1], report.ready, sceneVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const b = box.current; if (!b) return;
     const io = new IntersectionObserver(es => setInViewport(es[es.length - 1].isIntersecting)); io.observe(b);
@@ -113,7 +114,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     const session = joinWorld({ space, uid, peer, key, pose: () => w.pose(), partner: p => { w.peer(p); setHere(!!p); }, status: setConnection });
     liveWorld.current = session;
     return () => { liveWorld.current = null; session.close(); };
-  }, [active, report.ready, paired, key, space, uid, peer]);
+  }, [active, report.ready, sceneVersion, paired, key, space, uid, peer]);
 
   useEffect(() => {
     const b = box.current, s = stick.current, k = knob.current; if (!b || !s || !k) return;
@@ -164,7 +165,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   }, [report.ready, failed, active]);
 
   const toChat = () => paired ? ChatCtl.open() : openInviteSheet();
-  const controls = (event: ReactMouseEvent<HTMLElement>) => showMenu({ rect: event.currentTarget.getBoundingClientRect(), align: 'right',
+  const controls = (event: ReactMouseEvent<HTMLElement>) => showMenu({ rect: event.currentTarget.getBoundingClientRect(), align: 'right', fromTap: true,
     content: <>{[['plaza', 'Plaza'], ['lake', 'Waterfront'], ['run', running ? 'Walk' : 'Run'], ['avatar', report.portrait ? 'Back to street' : 'View avatar']].map(([id, label]) =>
       <button className="mi" type="button" key={id} data-m={id}>{label}</button>)}</>,
     onPick(id) {
