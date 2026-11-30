@@ -3,7 +3,7 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-Last updated: 2026-11-29 (character resource cleanup).
+Last updated: 2026-11-29 (supplied building exteriors).
 
 ## Supplied building replacement (in progress)
 
@@ -16,9 +16,12 @@ assets, outfits, profiles, crypto, storage keys or sync fields change.
 
 Asset/lifecycle checks (`tests/buildings.cjs`), courtyard/character, velocity, performance and rules
 checks passed. Pairing/chat passed against a fresh local mock after a workspace restart. Final
-production/test exports and corrected browser captures are being checked; do not treat earlier
-captures from this session as approved. Next: inspect corrected portrait/landscape, run test 21 then
-24 and the remaining e2e files, record failures and show screenshots before opening a PR.
+production/test exports passed. Corrected portrait and fresh landscape captures are reviewed and
+shown in chat; `docs/reviews/buildings` contains them. Test 24 passed model loading, doors/features,
+failure recovery and first-use offline caching. Test 21 timed out opening the second simulated world;
+test 2 passed. The environment stopped the suite, so tests 3 onward are resuming after recreating
+the account fixture. Test 24 now waits for an actual resized frame and needs a final targeted rerun.
+Next: finish regressions, record all failures and open a draft PR. Physical iPhone performance is unverified.
 See `docs/explore-city.md` and `public/city/buildings/SOURCES.md` for preparation and source hashes.
 
 ## Character resource cleanup

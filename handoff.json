@@ -17,7 +17,13 @@
     "assets_bytes": 15810756,
     "browser_logs": "/tmp/twodo-city-tests",
     "screenshots": "/workspace/twodo-preview/city-models",
-    "verification": "final_builds_and_visual_check_pending"
+    "verification": "final_builds_passed_portrait_reviewed_landscape_review_pending",
+    "browser_results": {
+      "test_1_pair_and_chat": 0,
+      "test_21_courtyard": 1,
+      "test_24_buildings": 0,
+      "test_2_todos": 0
+    }
   },
-  "next": "inspect_corrected_phone_captures_then_run_test_21_24_and_full_browser_suite"
+  "next": "fresh_landscape_capture_then_resume_remaining_browser_tests"
 }

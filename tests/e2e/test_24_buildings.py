@@ -9,6 +9,16 @@ from helpers import back_home
 
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
 
+async def fitted_after_resize(page, previous_frames):
+    # Wait for both viewport layout and the rendered backing buffer; a fixed delay can capture the old frame.
+    await page.wait_for_function("""previous => {
+        const c=document.querySelector('.world-canvas'), s=document.querySelector('.world-stage');
+        if(!c || !s) return false;
+        const r=s.getBoundingClientRect();
+        return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1
+          && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous;
+    }""", arg=previous_frames, timeout=30000)
+
 async def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
@@ -31,12 +41,15 @@ async def main():
         assert int(await canvas.get_attribute('data-buildings')) > 50
         print('PASS: four supplied building types, two detail levels each, load locally only on entering Explore', flush=True)
         await page.screenshot(path=SHOTS/'buildings-portrait.png')
+        previous = int(await canvas.get_attribute('data-frames'))
         await page.set_viewport_size({'width':844,'height':390})
-        await page.wait_for_timeout(900)
+        await fitted_after_resize(page, previous)
         await page.screenshot(path=SHOTS/'buildings-landscape.png')
         stage = await page.locator('.world-stage').bounding_box()
-        assert stage['width'] >= 843 and stage['height'] >= 389, stage
+        assert 843 <= stage['width'] <= 845 and 389 <= stage['height'] <= 391, stage
+        previous = int(await canvas.get_attribute('data-frames'))
         await page.set_viewport_size({'width':390,'height':844})
+        await fitted_after_resize(page, previous)
         run = page.get_by_role('button', name='Run', exact=True)
         if await run.get_attribute('aria-pressed') != 'true': await run.click()
         await page.locator('.world-destination').select_option('villa')
