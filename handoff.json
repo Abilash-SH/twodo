@@ -11,7 +11,11 @@
     "production_build_pass",
     "browser_building_test_24_pass",
     "home_settings_targeted_test_26_pass",
-    "surfaces_targeted_test_25_pass"
+    "surfaces_targeted_test_25_pass",
+    "all_three_topics_committed",
+    "review_stack_created",
+    "hidden_home_thumbnail_renderers_released",
+    "avatar_initial_contrast_5_08_min"
   ],
   "state": {
     "base": "d6b516c",
@@ -29,7 +33,17 @@
       "personal": "/workspace/twodo-personal"
     },
     "pending": "finish_broad_browser_runs_fix_live_presence_test_and_capture_final_night_lighting",
+    "validation_controller": "/tmp/twodo-review-validation.py",
+    "validation_progress": "/tmp/twodo-review-validation-progress.log",
+    "validation_results": "/tmp/twodo-review-validation/results.json",
+    "broad_progress": "/tmp/twodo-streets-tests/progress.log",
+    "standalone_diagnostic": "stopped_to_avoid_gpu_contention",
+    "review_order": [
+      "feat/explore-streets",
+      "feat/mobile-surfaces",
+      "feat/home-settings"
+    ],
     "review_base": "feat/explore-streets"
   },
-  "next": "validate_surface_topic_then_pr_merge_streets_first_and_retarget_to_main"
+  "next": "finish_sequential_qa_then_final_screenshots_and_three_prs_no_main_push"
 }

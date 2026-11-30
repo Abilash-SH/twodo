@@ -9,6 +9,12 @@ from helpers import wait_world_frame, back_home, state_for_url
 URL = os.environ.get('COURTYARD_TEST_URL', 'http://localhost:8003/')
 SHOTS = Path(os.environ.get('COURTYARD_SHOTS', '/tmp'))
 
+async def diagnostic(page, script):
+    try:
+        return await asyncio.wait_for(page.evaluate(script), timeout=5)
+    except Exception as error:
+        return {'diagnostic': type(error).__name__}
+
 async def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
@@ -22,11 +28,16 @@ async def main():
             await device.send('Emulation.setFocusEmulationEnabled',{'enabled':True})
             pg.on('pageerror',lambda e:errors.append(str(e)))
             pg.on('console',lambda m: print('Renderer error:',m.text[:500],flush=True) if m.type=='error' else None)
-            await pg.goto(URL);await pg.locator('.world-enter').click()
+            await pg.goto(URL)
+            try:
+                await pg.locator('.world-enter').click()
+            except Exception:
+                print('Entry diagnostics:',await diagnostic(pg,"()=>{const e=document.querySelector('.world-enter');return {hidden:document.hidden,body:document.body.className,splash:document.querySelector('#splash')?.hidden,button:e&&{rect:e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility},views:[...document.querySelectorAll('#stack>.view')].map(v=>({cls:v.className,opacity:getComputedStyle(v).opacity,visibility:getComputedStyle(v).visibility}))}}"),flush=True)
+                raise
             try:
                 await pg.locator('.world-canvas[data-ready="yes"]').wait_for(timeout=90000)
             except Exception:
-                print('Startup diagnostics:',await pg.evaluate("()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,fallback:document.querySelector('.world-fallback')?.textContent,body:document.body.className})"),flush=True)
+                print('Startup diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,fallback:document.querySelector('.world-fallback')?.textContent,body:document.body.className})"),flush=True)
                 raise
             await wait_world_frame(pg, 0)
             return ctx,pg
@@ -37,7 +48,7 @@ async def main():
             await A.locator('[data-presence="live"]').wait_for(timeout=20000)
         except Exception:
             for pg in [A,B]:
-                print('Presence diagnostics:',await pg.evaluate("()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,body:document.body.className})"),flush=True)
+                print('Presence diagnostics:',await diagnostic(pg,"()=>({hidden:document.hidden,status:document.querySelector('#explore-presence')?.textContent,canvas:document.querySelector('.world-canvas')?.dataset,body:document.body.className})"),flush=True)
             raise
         assert not await A.locator('.home-dock').is_visible()
         assert await A.locator('.home-top canvas').count()==0, 'no hidden thumbnail renderers beside the city'
