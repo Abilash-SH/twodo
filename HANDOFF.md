@@ -3,6 +3,10 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Home profile-photo correction (2026-11-30)
+
+Branch `fix/home-profile-photos` starts from deployed main `f59d824`. The named header controls now reuse `Avatar` for each saved profile photo, with initials when absent; Home stage and Explore characters stay intact. Added paired photo-sync browser test 27. Full install/build and browser QA are not run in this connector session; verify before opening a PR. Earlier surface and Home/Settings PRs #75–76 were merged into feature branches, not main; reconcile these branches before integrating them. Do not push main.
+
 ## Current refinement: streets, mobile surfaces, Home and Settings
 
 Base: latest main `d6b516c` (owner merged #73). Worktrees: `/workspace/twodo-streets`,
