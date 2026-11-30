@@ -427,3 +427,6 @@ Places where the app does not yet meet this file. Fix them when touching the are
   Measured while building Moments (test 18 measures the moments sheet without its header for this reason).
 - Complete, pin and delete on a task are easiest to find by swiping or holding. Roadmap item 8.
 - Phone layouts are stretched on tablets in several screens. Roadmap item 10.
+
+## Home profile identity correction
+The two named Home header controls use the saved profile photos (initials when absent), not rendered character portraits. Keep their names, actions and unread badge. The animated characters in the Home stage and Explore remain unchanged.
