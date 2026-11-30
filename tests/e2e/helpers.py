@@ -53,7 +53,8 @@ async def wait_world_frame(page, previous_frames, timeout=30000):
             if(!c || !s) return false;
             const r=s.getBoundingClientRect();
             return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1
-              && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous;
+              && Math.abs(c.width/c.height-innerWidth/innerHeight)<.01 && +c.dataset.frames>previous
+              && Math.abs(+c.dataset.frameWidth-r.width)<1 && Math.abs(+c.dataset.frameHeight-r.height)<1;
         }""", arg=previous_frames, timeout=timeout)
     except Exception:
         print('World frame diagnostics:', await page.evaluate("""() => {

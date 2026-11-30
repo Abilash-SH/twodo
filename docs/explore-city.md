@@ -22,6 +22,7 @@ The menu contains Plaza, Waterfront, Walk/Run and View avatar. A chat icon appea
   heads as you walk; decorative poles add no extra lights. The old painted light pools are removed.
   Night sky fill is stronger so ground, buildings and clothes remain readable between lamps.
 - The tap-opened options menu bypasses the long-press ghost-click delay; quick deliberate selections are not swallowed. Other long-press menus keep their guard.
+- Canvas buffer resizing is staged into the draw frame, preventing a clear-only frame during rotation. Browser checks wait for the dimensions of the actual rendered frame.
 - Ready means a complete city frame has rendered, not just that GLBs downloaded. Loading/failure states keep only Leave usable.
 - The hidden Home header unmounts while Explore is open, releasing its two thumbnail WebGL renderers instead of retaining them beside the city.
 - Walking is 2.2 m/s; running remains 4.5 m/s. The embedded clips follow actual movement speed.

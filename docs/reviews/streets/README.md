@@ -5,7 +5,7 @@ physical iPhone captures or frame-rate measurements. Test accounts and supplied 
 
 - [Day portrait](day-portrait.png)
 - [Night portrait](night-portrait.png)
-- [Night landscape](night-landscape.png)
+- Landscape recapture is pending after the canvas-resize fix; the earlier blank capture is removed.
 
 The final first-frame readiness and controller-lifecycle guards do not change the settled scene
 shown here. Review larger building proportions, the two-lane crossing, minimal controls and night fill.
