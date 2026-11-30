@@ -9,7 +9,8 @@
     "unit_and_security_regressions_passed",
     "all_23_browser_files_attempted",
     "character_and_building_targeted_reruns_passed",
-    "reviewed_and_shared_phone_captures"
+    "reviewed_and_shared_phone_captures",
+    "draft_pr_73_opened"
   ],
   "state": {
     "branch": "feat/imported-city-models",
@@ -25,7 +26,9 @@
     ],
     "browser_logs": "/tmp/twodo-city-tests",
     "review_images": "docs/reviews/buildings",
-    "physical_iphone": "unverified"
+    "physical_iphone": "unverified",
+    "pr": "https://github.com/Abilash-SH/twodo/pull/73",
+    "draft": true
   },
-  "next": "open_draft_pr_then_physical_iphone_review_and_investigate_remaining_failures"
+  "next": "owner_review_physical_iphone_validation_and_investigate_browser_failures_11_15_21_23"
 }

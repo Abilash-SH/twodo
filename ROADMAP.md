@@ -18,7 +18,7 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.
-- 🔎 Imported buildings: four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
+- 🔎 Imported buildings ([draft #73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Draft review and physical iPhone checks pending; four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
 
 ## Phases
 

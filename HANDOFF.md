@@ -5,7 +5,9 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 Last updated for the supplied-building review.
 
-## Supplied building replacement
+## Supplied building replacement — draft PR #73
+
+PR: https://github.com/Abilash-SH/twodo/pull/73 (draft; owner merges).
 
 Branch `feat/imported-city-models` starts at `d5a0360` after the owner merged #72. Four supplied
 building GLBs remain in `/workspace/building-sources` (514 MB), outside Git. Eight UV-aware derivatives
@@ -34,7 +36,7 @@ in `docs/reviews/buildings`. Browser logs: `/tmp/twodo-city-tests`; captures:
 `/workspace/twodo-preview/city-models`. The scene draws more geometry than the old procedural city;
 software-rendered Chromium is not physical iPhone performance evidence.
 
-Next: review the draft PR and verify two physical phones, Safari performance, rotation, doorways and
+Next: review PR #73 and verify two physical phones, Safari performance, rotation, doorways and
 offline reuse. Keep the PR in draft pending those checks and investigation of the four failures.
 
 ## Character resource cleanup
