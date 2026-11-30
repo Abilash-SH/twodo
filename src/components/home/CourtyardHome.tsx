@@ -179,9 +179,9 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
     <main className="world-home" aria-label="Our city, 3D Explore preview" style={{ ['--world-tint' as string]: tint }}>
       <header className="explore-chrome">
         <button type="button" className="explore-round" onClick={leave} aria-label="Leave Explore"><Icon name="chevL" /></button>
-        {paired ? <button type="button" className="explore-partner" onClick={() => world.current?.find()} aria-label={`Find ${name}`} aria-describedby="explore-presence">
+        {paired ? <button type="button" className="explore-partner" disabled={!report.ready || failed} onClick={() => world.current?.find()} aria-label={`Find ${name}`} aria-describedby="explore-presence">
           <Avatar k={pk} eager /><span>{name}</span><i data-presence={here && active ? 'live' : 'resting'} aria-hidden="true" /><span className="sr" id="explore-presence" role="status">{status}</span></button> : <span className="explore-title">Explore</span>}
-        <button type="button" className="explore-round" onClick={controls} aria-label="Explore options"><Icon name="more" /></button>
+        <button type="button" className="explore-round" disabled={!report.ready || failed} onClick={controls} aria-label="Explore options"><Icon name="more" /></button>
       </header>
       <div className="world-stage no-pan" ref={box} tabIndex={0} aria-label="Explore controls. Drag the lower left to move, the right to look. Arrow keys or W A S D move; Shift runs.">
         <canvas key={canvasKey} ref={canvas} className="world-canvas" aria-hidden="true" />
