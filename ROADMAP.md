@@ -17,7 +17,7 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 
 ## Explore partner collision
 
-🚧 `fix/explore-partner-collision`: measured animated GLB radii, swept tangent sliding, bounded overlap recovery, temporary partner-aware routing, safe Find/facing and independent rendered-peer protection. Geometry/scene regressions added. Browser evidence and final validation in progress; optional audio follows as a separate topic.
+🔎 `fix/explore-partner-collision`: measured animated GLB radii, swept tangent sliding, bounded overlap recovery, temporary partner-aware routing, safe Find/facing and independent rendered-peer protection. Geometry/scene regressions added. Browser Find evidence and mandatory core checks pass; software-rendered two-phone test 21 remains blocked, and physical iPhone verification remains. Optional audio follows as a separate topic.
 
 ## Current rendering maintenance
 

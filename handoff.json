@@ -12,7 +12,11 @@
     "temporary_partner_routes",
     "safe_find_facing",
     "rendered_peer_protection",
-    "geometry_and_scene_regressions_pass"
+    "geometry_and_scene_regressions_pass",
+    "after_find_100_frames_min_1.6016m",
+    "after_portrait_landscape_reviewed",
+    "required_core_checks_pass",
+    "pr_ready"
   ],
   "state": {
     "branch": "fix/explore-partner-collision",
@@ -20,7 +24,8 @@
     "measurement": "docs/character-collision-radii.json",
     "baseline": "/tmp/twodo-collision-baseline",
     "audio": "separate_focused_pr",
-    "after_logs": "/tmp/twodo-collision-after"
+    "after_logs": "/tmp/twodo-collision-after",
+    "evidence": "docs/reviews/partner-collision"
   },
-  "next": "after_motion_screenshots_full_browser_regressions_then_collision_pr"
+  "next": "owner_review_and_two_iphone_collision_validation"
 }
