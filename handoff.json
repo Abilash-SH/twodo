@@ -1,18 +1,16 @@
 {
-  "goal": "explore_collision_and_optional_sound",
+  "goal": "deploy_explore_sound_to_main",
   "done": [
-    "collision_pr_79_open",
-    "audio_implementation_and_unit_checks_pass",
-    "integrated_collision_audio_build_pass",
-    "audio_browser_test_30_pass",
-    "audio_portrait_landscape_reviewed"
+    "pr_79_merged_main",
+    "pr_80_merged_feature_branch_only",
+    "main_pages_success_for_79",
+    "pr_81_open_to_main"
   ],
   "state": {
+    "pr": 81,
     "branch": "feat/explore-local-sounds",
-    "pr_base": "fix/explore-partner-collision",
-    "collision_pr": 79,
-    "audio_logs": "/tmp/twodo-sounds-checks",
-    "evidence": "docs/reviews/explore-sounds"
+    "base": "main",
+    "live_site_last_modified": "2026-12-01T00:54:50Z"
   },
-  "next": "open_dependent_audio_pr_owner_reviews_then_physical_iphone_test"
+  "next": "owner_merges_81_then_verify_pages_and_pwa_update"
 }

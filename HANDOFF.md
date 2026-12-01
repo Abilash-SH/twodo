@@ -5,6 +5,8 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 ## Explore optional audio — ready for review (2026-11-30)
 
+PR #80 was merged into the collision feature branch after #79 had already merged into main, so it did not deploy. PR #81 targets main with the same sound-only diff. Main Pages run for #79 succeeded; live site sw.js was last modified at 2026-12-01 00:54 UTC, before audio merged into the feature branch. Owner needs to merge #81; then verify Pages and installed-app update. No main push or merge was performed by the agent.
+
 Separate branch `feat/explore-local-sounds` from main `b3eedcf`, now integrated locally with the collision branch. The audio PR targets that branch so its diff stays focused.
 Adds only an opt-in Sounds toggle in Explore options, original locally synthesised wind/water and
 actual-distance walk/run footsteps. No audio assets, dependencies, requests, storage or data changes.
