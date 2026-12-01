@@ -1,16 +1,15 @@
 {
   "goal": "explore_collision_and_optional_sound",
   "done": [
-    "collision_implementation_checkpoint_679a34c",
-    "audio_implementation_checkpoint_fed6d64",
-    "local_integration_resolved"
+    "collision_pr_79_open",
+    "audio_implementation_and_unit_checks_pass",
+    "integrated_collision_audio_build_pass"
   ],
   "state": {
     "branch": "feat/explore-local-sounds",
     "pr_base": "fix/explore-partner-collision",
-    "collision_worktree": "/workspace/twodo-collision",
-    "audio_logs": "/tmp/twodo-sounds-checks",
-    "collision_logs": "/tmp/twodo-collision-after"
+    "collision_pr": 79,
+    "audio_logs": "/tmp/twodo-sounds-checks"
   },
-  "next": "integrated_scene_tests_build_browser_screenshots_and_review_prs"
+  "next": "audio_browser_capture_and_review_pr"
 }
