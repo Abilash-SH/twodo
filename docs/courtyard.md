@@ -134,6 +134,21 @@ derived locally from UTC epoch time, never synced or stored. Walking becomes 2.2
 run flag/speed and clip-speed matching remain. Actual light selection and building scale are local
 rendering concerns. Older versions may still draw former fixtures; both users should update together.
 
+## Optional local sound — 2026-11-30
+
+Explore options contains one **Sounds on / Sounds off** toggle, off on every entry. Its explicit tap
+creates/unlocks Web Audio, including while the menu closes on iOS. No preference, presence field,
+record, protected storage key, audio download or origin is added. The wind/water noise and footstep
+buffers are generated locally by original code. Quiet nature loops do not request animation frames;
+water grows slightly nearer the promenade. Walk and run use different stride lengths and tones,
+driven by actual distance, so pushing against scenery produces no footsteps.
+
+Hidden, covered, out-of-viewport and keyboard-covered Explore suspends the context immediately,
+stops transient footsteps and drops accumulated distance. Leaving/failure destroys the graph and
+closes the context. A late resume cannot undo a disable or teardown. Unsupported/denied audio leaves
+Explore usable and the toggle off. Reduce Motion still allows expressly requested sound; no visual
+animation is added. Browser graph assertions do not establish acoustic quality on an iPhone.
+
 ## Partner collision — local geometry, 2026-11-30
 
 No data change: `cleanPose`, encrypted presence and legacy sit handling are unchanged. Valid poses

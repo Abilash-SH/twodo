@@ -1,31 +1,18 @@
 {
-  "goal": "explore_partner_collision_and_optional_audio",
+  "goal": "explore_collision_and_optional_sound",
   "done": [
-    "baseline_core_pass",
-    "baseline_e2e_1_pass",
-    "baseline_e2e_21_live_presence_failure_confirmed",
-    "glb_120hz_footprints_measured",
-    "before_find_reproduced_0.2245m",
-    "before_portrait_landscape_reviewed",
-    "swept_tangent_wall_movement",
-    "bounded_overlap_recovery",
-    "temporary_partner_routes",
-    "safe_find_facing",
-    "rendered_peer_protection",
-    "geometry_and_scene_regressions_pass",
-    "after_find_100_frames_min_1.6016m",
-    "after_portrait_landscape_reviewed",
-    "required_core_checks_pass",
-    "pr_ready"
+    "collision_pr_79_open",
+    "audio_implementation_and_unit_checks_pass",
+    "integrated_collision_audio_build_pass",
+    "audio_browser_test_30_pass",
+    "audio_portrait_landscape_reviewed"
   ],
   "state": {
-    "branch": "fix/explore-partner-collision",
-    "base": "b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd",
-    "measurement": "docs/character-collision-radii.json",
-    "baseline": "/tmp/twodo-collision-baseline",
-    "audio": "separate_focused_pr",
-    "after_logs": "/tmp/twodo-collision-after",
-    "evidence": "docs/reviews/partner-collision"
+    "branch": "feat/explore-local-sounds",
+    "pr_base": "fix/explore-partner-collision",
+    "collision_pr": 79,
+    "audio_logs": "/tmp/twodo-sounds-checks",
+    "evidence": "docs/reviews/explore-sounds"
   },
-  "next": "owner_review_and_two_iphone_collision_validation"
+  "next": "open_dependent_audio_pr_owner_reviews_then_physical_iphone_test"
 }
