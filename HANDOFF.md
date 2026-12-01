@@ -3,14 +3,14 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
-## Explore optional audio — validation in progress (2026-11-30)
+## Explore optional audio — ready for review (2026-11-30)
 
 Separate branch `feat/explore-local-sounds` from main `b3eedcf`, now integrated locally with the collision branch. The audio PR targets that branch so its diff stays focused.
 Adds only an opt-in Sounds toggle in Explore options, original locally synthesised wind/water and
 actual-distance walk/run footsteps. No audio assets, dependencies, requests, storage or data changes.
 Context unlock happens in the tap even while the options menu closes; hidden/covered/keyboard/
 viewport state pauses it. Exit/failure disposes it. `tests/world-audio.cjs` covers no autoplay, cadence,
-coverage, delayed promises, denial and cleanup. Browser test 30 and mandatory checks remain in progress.
+coverage, delayed promises, denial and cleanup. Browser test 30 passes: explicit tap, nature loops, walk/run footsteps, covered/disabled silence, landscape menu and disposal. Portrait and landscape captures reviewed in `docs/reviews/explore-sounds`. Mandatory install, typecheck, build, Node and Python checks pass. Physical iPhone listening remains unverified.
 Logs `/tmp/twodo-sounds-checks`. Collision implementation lives in `/workspace/twodo-collision` and
 must remain a separate PR. Never merge either PR; the owner reviews and merges.
 

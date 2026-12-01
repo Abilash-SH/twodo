@@ -3,13 +3,16 @@
   "done": [
     "collision_pr_79_open",
     "audio_implementation_and_unit_checks_pass",
-    "integrated_collision_audio_build_pass"
+    "integrated_collision_audio_build_pass",
+    "audio_browser_test_30_pass",
+    "audio_portrait_landscape_reviewed"
   ],
   "state": {
     "branch": "feat/explore-local-sounds",
     "pr_base": "fix/explore-partner-collision",
     "collision_pr": 79,
-    "audio_logs": "/tmp/twodo-sounds-checks"
+    "audio_logs": "/tmp/twodo-sounds-checks",
+    "evidence": "docs/reviews/explore-sounds"
   },
-  "next": "audio_browser_capture_and_review_pr"
+  "next": "open_dependent_audio_pr_owner_reviews_then_physical_iphone_test"
 }

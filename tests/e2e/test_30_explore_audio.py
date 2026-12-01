@@ -13,7 +13,7 @@ async def main():
     SHOTS.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/chromium'), args=['--no-sandbox', '--enable-unsafe-swiftshader'])
-        ctx = await browser.new_context(storage_state=state_for_url('/tmp/twodo-A.json', URL), viewport={'width':390, 'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', reduced_motion='reduce')
+        ctx = await browser.new_context(storage_state=state_for_url('/tmp/twodo-A.json', URL), viewport={'width':390, 'height':844}, is_mobile=True, has_touch=True, device_scale_factor=1, service_workers='block', bypass_csp=True, reduced_motion='reduce')
         await ctx.add_init_script("""(() => {
           const Original = window.AudioContext;
           window.audioProbe = { contexts:0, loops:0, steps:0, states:[] };

@@ -17,7 +17,7 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 
 ## Explore optional audio
 
-🚧 `feat/explore-local-sounds`: explicit session-only sound toggle, original local wind/water and walk/run footfalls; lifecycle regressions pass. Final browser/build validation in progress.
+🔎 `feat/explore-local-sounds`: explicit session-only sound toggle, original local wind/water and walk/run footfalls; lifecycle regressions pass. Browser test 30 and required core checks pass; physical iPhone listening remains.
 
 ## Explore partner collision
 
