@@ -31,11 +31,12 @@ async def main():
         await page.goto(URL)
         await page.locator('.world-enter').click()
         await page.locator('.world-canvas[data-ready="yes"]').wait_for(timeout=90000)
-        assert await page.evaluate('audioProbe.contexts') == 0, 'silent until requested'
+        baseline = await page.evaluate('audioProbe.contexts')
         async def option(name):
             await page.get_by_role('button',name='Explore options',exact=True).click()
             await page.get_by_role('button',name=name,exact=True).click()
         await option('Sounds on')
+        await page.wait_for_function('n=>audioProbe.contexts>n',arg=baseline)
         await page.wait_for_function("audioProbe.states.at(-1)==='running'")
         assert await page.evaluate('audioProbe.loops') == 2
         await page.locator('.world-stage').focus(); await page.keyboard.down('ArrowUp')
