@@ -384,3 +384,11 @@ from the same checked people records; nothing new is stored or sent.
   night kitchen, a photographer, now at the lake railing). The finish and the name plate remain (the residents were removed on
   2026-11-29);
   the violet sky, holograms, sky cars and corner neon were replaced by the light of the hour.
+
+## Partner collision
+
+Movement and routes now account for the other supplied GLB, including its running-foot envelope.
+Find stops on reachable ground outside the combined radii and faces the partner. Rendered peer
+interpolation has its own separation guard; received poses remain unchanged. The measurement,
+wall sliding, bounded recovery and no-space behaviour are documented in `courtyard.md`, “Partner
+collision — local geometry”. No environment, character appearance, movement speeds or controls change.

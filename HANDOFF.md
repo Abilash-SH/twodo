@@ -3,6 +3,27 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## Explore partner collision — ready for review (2026-11-30)
+
+Branch `fix/explore-partner-collision`, base main `b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd`.
+Recoverable checkpoint: `checkpoint/partner-collision-baseline-b3eedcf`. The earlier DNS/model blockers
+are resolved. Fresh npm install, typecheck, production build and all required core Node/Python checks
+pass. Baseline browser test 1 passes; 21 reaches both ready scenes but times out on live presence
+(Connecting on both), before any collision implementation. The frozen baseline suite reached test 14 before the execution environment restarted; test 10 also failed an unrelated unread-count assertion.
+Logs: `/tmp/twodo-collision-baseline`; immutable source/export there under `source`.
+
+Actual skinned GLB vertices at 120 Hz measured in `docs/character-collision-radii.json`; replay script
+`scripts/people/measure-collision.mjs`. Idle radii .45/.41 m; conservative all-clip radii .73/.70 m,
+including 35 mm margin and cm rounding. Before Find capture shows 0.2245 m centre separation,
+well below the combined 1.43 m. Portrait/landscape and 100 samples at 33 ms:
+`/workspace/twodo-preview/collision-before`. Captures visually reviewed: bodies intersect.
+
+Implemented `collision.ts`, dynamic routing in `state.ts`, Find/overlap/render protection in `scene.ts`.
+New geometry and real-scene-loop tests cover both model orders, same-model radii, walls, tangent
+sliding, valid live/resting transitions, safe rendered targets and reroute timing. No network format,
+validation, storage, crypto, speed, assets or UI changes. See courtyard docs for the precise decisions.
+
+After collision browser test 29 passed with 100 samples at 33 ms: minimum separation 1.6016 m versus required 1.43 m. Portrait and landscape captures are in `docs/reviews/partner-collision`. New geometry/scene tests and all core required checks pass. Browser 21 failed again during software-rendered second-world startup; live two-phone movement is unverified. Full E2E did not finish after environment restart. Next: owner reviews PR; validate on two iPhones. Optional audio is separate `feat/explore-local-sounds`, dependent on this branch.
 ## Ordinary full-screen surfaces (2026-11-30)
 
 Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.

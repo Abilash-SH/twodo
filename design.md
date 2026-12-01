@@ -433,3 +433,10 @@ At rest To-dos, Chat and Journal use the same bounded physical-screen extension 
 
 ## Home profile identity correction
 The two named Home header controls use the saved profile photos (initials when absent), not rendered character portraits. Keep their names, actions and unread badge. The animated characters in the Home stage and Explore remain unchanged.
+
+### Explore personal space
+
+Use the supplied GLBs' measured animated footprints, not a guessed shoulder width. Touch movement
+slides along a partner rather than crossing them; Find approaches and faces them at a safe stand-off.
+Keep collision recovery bounded and on walkable ground. Protect the interpolated drawing too, including
+Reduce Motion snaps, while leaving validated presence targets intact. No extra collision UI is needed.

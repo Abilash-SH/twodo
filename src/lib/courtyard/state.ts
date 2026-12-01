@@ -105,13 +105,13 @@ export function moveWithin(p: Point, dx: number, dz: number): Point {
 }
 
 /** Consume the full movement budget, including when a frame crosses a route waypoint. */
-export function followRoute(position: Point, path: Point[], metres: number): Point {
+export function followRoute(position: Point, path: Point[], metres: number, move = moveWithin): Point {
   while (path.length && metres > 0) {
     const next = path[0];
     const dx = next.x - position.x, dz = next.z - position.z;
     const distance = Math.hypot(dx, dz);
     const step = Math.min(distance, metres);
-    if (distance) position = moveWithin(position, dx / distance * step, dz / distance * step);
+    if (distance) position = move(position, dx / distance * step, dz / distance * step);
     if (Math.hypot(next.x - position.x, next.z - position.z) >= .025) break;
     path.shift();
     metres -= step;
@@ -126,34 +126,51 @@ function walkableCells(): Uint8Array {
   if (!open) { open = new Uint8Array(CELLS); for (let id = 0; id < CELLS; id++) { const p = point(id); open[id] = walkable(p.x, p.z) ? 1 : 0; } }
   return open;
 }
-function nearest(p: Point): number {
-  const cells = walkableCells();
+function nearest(p: Point, cells = walkableCells()): number {
   let best = -1, dist = Infinity;
   for (let id = 0; id < CELLS; id++) { if (!cells[id]) continue; const q = point(id), d = (p.x - q.x) ** 2 + (p.z - q.z) ** 2; if (d < dist) { best = id; dist = d; } }
   return best;
 }
 /** whether a straight walk from a to b stays walkable all the way (checked every 10 cm) */
-function clear(a: Point, b: Point): boolean {
+export interface BlockedCircle extends Point { radius: number }
+export function outsideSegment(a: Point, b: Point, blocked: BlockedCircle): boolean {
+  const dx = b.x - a.x, dz = b.z - a.z, d = dx * dx + dz * dz;
+  const t = d ? Math.max(0, Math.min(1, ((blocked.x - a.x) * dx + (blocked.z - a.z) * dz) / d)) : 0;
+  return Math.hypot(a.x + dx * t - blocked.x, a.z + dz * t - blocked.z) >= blocked.radius - 1e-6;
+}
+function clear(a: Point, b: Point, blocked?: BlockedCircle): boolean {
+  if (blocked && !outsideSegment(a, b, blocked)) return false;
   const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .1);
   for (let i = 1; i < n; i++) if (!walkable(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false;
   return true;
 }
 /** A grid route walks in 45° steps along the edges of a walk; this keeps only the corners it needs, so a long walk is
  *  a few straight lines */
-function straighten(points: Point[]): Point[] {
+function straighten(points: Point[], blocked?: BlockedCircle): Point[] {
   if (points.length < 3) return points;
   const out = [points[0]];
   for (let i = 0; i < points.length - 1;) {
     let j = i + 1;
-    while (j + 1 < points.length && clear(points[i], points[j + 1])) j++;
+    while (j + 1 < points.length && clear(points[i], points[j + 1], blocked)) j++;
     out.push(points[j]); i = j;
   }
   return out;
 }
 /** A bounded A* route over a binary heap. Diagonals cannot cut through an obstacle's corner. */
-export function route(from: Point, to: Point): Point[] {
+export function route(from: Point, to: Point, blocked?: BlockedCircle): Point[] {
   if (![from.x, from.z, to.x, to.z].every(Number.isFinite)) return [];
-  const cells = walkableCells(), first = nearest(from), goal = nearest(to); if (first < 0 || goal < 0) return [];
+  if (blocked && (![blocked.x, blocked.z, blocked.radius].every(Number.isFinite) || blocked.radius <= 0 || blocked.radius > 3)) return [];
+  // Dynamic obstacles never mutate the cached static map.
+  const cells = blocked ? walkableCells().slice() : walkableCells();
+  if (blocked) {
+    const x0 = Math.max(0, Math.floor((blocked.x - blocked.radius - X0) / STEP)), x1 = Math.min(NX - 1, Math.ceil((blocked.x + blocked.radius - X0) / STEP));
+    const z0 = Math.max(0, Math.floor((blocked.z - blocked.radius - Z0) / STEP)), z1 = Math.min(NZ - 1, Math.ceil((blocked.z + blocked.radius - Z0) / STEP));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const id = z * NX + x, p = point(id);
+      if (Math.hypot(p.x - blocked.x, p.z - blocked.z) < blocked.radius) cells[id] = 0;
+    }
+  }
+  const first = nearest(from, cells), goal = nearest(to, cells); if (first < 0 || goal < 0) return [];
   const cost = new Float64Array(CELLS).fill(Infinity), came = new Int32Array(CELLS).fill(-1), done = new Uint8Array(CELLS);
   const gx = goal % NX, gz = Math.floor(goal / NX);
   const h = (id: number) => Math.hypot(id % NX - gx, Math.floor(id / NX) - gz);
@@ -166,7 +183,17 @@ export function route(from: Point, to: Point): Point[] {
     const current = pop();
     if (done[current]) continue;
     done[current] = 1;
-    if (current === goal) { const ids = [current]; while (came[ids[ids.length - 1]] >= 0) ids.push(came[ids[ids.length - 1]]); return straighten(ids.reverse().map(point)); }
+    if (current === goal) { const ids = [current]; while (came[ids[ids.length - 1]] >= 0) ids.push(came[ids[ids.length - 1]]); const points = straighten(ids.reverse().map(point), blocked);
+      if (blocked) {
+        if (!clear(from, points[0], blocked)) {
+          // A fresh valid peer pose can overlap the start (or its routing margin).
+          // Permit only a statically clear, monotonically outward first connector.
+          const q = points[0], outward = (from.x - blocked.x) * (q.x - from.x) + (from.z - blocked.z) * (q.z - from.z);
+          if (Math.hypot(from.x - blocked.x, from.z - blocked.z) >= blocked.radius || outward < 0 || !clear(from, q)) return [];
+        }
+        if (walkable(to.x, to.z) && clear(points[points.length - 1], to, blocked)) points.push(to);
+      }
+      return points; }
     const cx = current % NX, cz = Math.floor(current / NX);
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const x = cx + dx, z = cz + dz;
@@ -174,6 +201,7 @@ export function route(from: Point, to: Point): Point[] {
       const next = z * NX + x;
       if (!cells[next] || done[next]) continue;
       if (dx && dz && (!cells[current + dx] || !cells[current + dz * NX])) continue;
+      if (blocked && !outsideSegment(point(current), point(next), blocked)) continue;
       const n = cost[current] + Math.hypot(dx, dz);
       if (n < cost[next]) { cost[next] = n; came[next] = current; f[next] = n + h(next); push(next); }
     }
