@@ -440,3 +440,10 @@ Sound is optional, off on entry, enabled by a deliberate tap in the existing opt
 wind/water ambience and restrained distance-driven footsteps; keep idle and blocked feet silent.
 Pause with Explore coverage, keyboard, visibility and viewport state. Audio adds no persistent
 screen controls, automatic music or visual motion; Reduce Motion users may opt in independently.
+
+### Explore personal space
+
+Use the supplied GLBs' measured animated footprints, not a guessed shoulder width. Touch movement
+slides along a partner rather than crossing them; Find approaches and faces them at a safe stand-off.
+Keep collision recovery bounded and on walkable ground. Protect the interpolated drawing too, including
+Reduce Motion snaps, while leaving validated presence targets intact. No extra collision UI is needed.

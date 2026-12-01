@@ -19,6 +19,10 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 
 🚧 `feat/explore-local-sounds`: explicit session-only sound toggle, original local wind/water and walk/run footfalls; lifecycle regressions pass. Final browser/build validation in progress.
 
+## Explore partner collision
+
+🚧 `fix/explore-partner-collision`: measured animated GLB radii, swept tangent sliding, bounded overlap recovery, temporary partner-aware routing, safe Find/facing and independent rendered-peer protection. Geometry/scene regressions added. Browser evidence and final validation in progress; optional audio follows as a separate topic.
+
 ## Current rendering maintenance
 
 - Character cancellation and failed WebGL setup release allocated instance resources.

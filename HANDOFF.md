@@ -5,7 +5,7 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 ## Explore optional audio — validation in progress (2026-11-30)
 
-Separate branch `feat/explore-local-sounds` from main `b3eedcf`, independent of partner collision.
+Separate branch `feat/explore-local-sounds` from main `b3eedcf`, now integrated locally with the collision branch. The audio PR targets that branch so its diff stays focused.
 Adds only an opt-in Sounds toggle in Explore options, original locally synthesised wind/water and
 actual-distance walk/run footsteps. No audio assets, dependencies, requests, storage or data changes.
 Context unlock happens in the tap even while the options menu closes; hidden/covered/keyboard/
@@ -14,6 +14,30 @@ coverage, delayed promises, denial and cleanup. Browser test 30 and mandatory ch
 Logs `/tmp/twodo-sounds-checks`. Collision implementation lives in `/workspace/twodo-collision` and
 must remain a separate PR. Never merge either PR; the owner reviews and merges.
 
+
+## Explore partner collision — implementation and validation in progress (2026-11-30)
+
+Branch `fix/explore-partner-collision`, base main `b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd`.
+Recoverable checkpoint: `checkpoint/partner-collision-baseline-b3eedcf`. The earlier DNS/model blockers
+are resolved. Fresh npm install, typecheck, production build and all required core Node/Python checks
+pass. Baseline browser test 1 passes; 21 reaches both ready scenes but times out on live presence
+(Connecting on both), before any collision implementation. The full frozen-baseline suite is running.
+Logs: `/tmp/twodo-collision-baseline`; immutable source/export there under `source`.
+
+Actual skinned GLB vertices at 120 Hz measured in `docs/character-collision-radii.json`; replay script
+`scripts/people/measure-collision.mjs`. Idle radii .45/.41 m; conservative all-clip radii .73/.70 m,
+including 35 mm margin and cm rounding. Before Find capture shows 0.2245 m centre separation,
+well below the combined 1.43 m. Portrait/landscape and 100 samples at 33 ms:
+`/workspace/twodo-preview/collision-before`. Captures visually reviewed: bodies intersect.
+
+Implemented `collision.ts`, dynamic routing in `state.ts`, Find/overlap/render protection in `scene.ts`.
+New geometry and real-scene-loop tests cover both model orders, same-model radii, walls, tangent
+sliding, valid live/resting transitions, safe rendered targets and reroute timing. No network format,
+validation, storage, crypto, speed, assets or UI changes. See courtyard docs for the precise decisions.
+
+Next: finish after screenshots/motion and all baseline/regression checks; record exact wider failures;
+open a focused collision PR for owner review, never merge. Then a separate optional walk/run/nature
+audio PR, silent until an explicit user gesture, with lifecycle cleanup and no new storage fields.
 ## Ordinary full-screen surfaces (2026-11-30)
 
 Branch `fix/ordinary-fullscreen-pages` from deployed main `f59d824` extends the app shell into the same bounded installed-iOS gap used by Explore. It compensates safe-bottom and ordinary page padding, leaves overlay and keyboard geometry alone, and matches the chat's bottom tint for OS-owned chrome. Added browser geometry test 28. Full install/build and real iPhone verification are still required before a PR; the OS can clip reserved chrome. The separate `fix/home-profile-photos` branch covers the user's named profile pictures. Earlier #75–76 are not on main and must be reconciled, not silently discarded.

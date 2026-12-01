@@ -1,16 +1,16 @@
 {
-  "goal": "optional_explore_walk_run_nature_audio",
+  "goal": "explore_collision_and_optional_sound",
   "done": [
-    "session_toggle",
-    "local_synthesis",
-    "distance_footsteps",
-    "pause_disposal_tests_pass"
+    "collision_implementation_checkpoint_679a34c",
+    "audio_implementation_checkpoint_fed6d64",
+    "local_integration_resolved"
   ],
   "state": {
     "branch": "feat/explore-local-sounds",
-    "base": "b3eedcf",
-    "collision_branch": "fix/explore-partner-collision",
-    "logs": "/tmp/twodo-sounds-checks"
+    "pr_base": "fix/explore-partner-collision",
+    "collision_worktree": "/workspace/twodo-collision",
+    "audio_logs": "/tmp/twodo-sounds-checks",
+    "collision_logs": "/tmp/twodo-collision-after"
   },
-  "next": "browser_audio_baseline_checks_screenshots_focused_pr"
+  "next": "integrated_scene_tests_build_browser_screenshots_and_review_prs"
 }

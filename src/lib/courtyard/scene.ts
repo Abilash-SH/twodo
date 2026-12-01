@@ -9,11 +9,14 @@ import { daylight } from './daylight';
 import { buildEnvironment, type Phase } from './environment';
 import { makeFinish, onScreen } from './post';
 import {
-  angleDelta, BUILDINGS, DESTINATIONS, followRoute, moveWithin, outdoorAt, PLACES, WEST_BUILDINGS, route, RUN_SPEED, SOLIDS, SPAWN, WALK_SPEED,
+  angleDelta, BUILDINGS, DESTINATIONS, followRoute, outdoorAt, PLACES, WEST_BUILDINGS, route, RUN_SPEED, SOLIDS, SPAWN, WALK_SPEED,
   type Outdoor, type Point, type PoseMode, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
 import { createWorldAudio } from './audio';
+
+import { CHARACTER_RADII } from './character-radii';
+import { moveWithPartner, recoverOverlap, renderedPeer, standOffs } from './collision';
 import type { OutfitId } from '../characters/outfits';
 
 export type Place = keyof typeof PLACES;
@@ -106,10 +109,15 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   scene.add(nightFill);
   const restingSeat = { x: PLACES.partner.x, z: PLACES.partner.z };
   const peerPosition = new T.Vector3(restingSeat.x, 0, restingSeat.z);
+  const separation = CHARACTER_RADII[o.me] + CHARACTER_RADII[o.partner];
+  const effectivePeer = () => livePeer && livePeer.mode !== 'sit' ? livePeer : { ...restingSeat, yaw: 0, mode: 'idle' as const };
+  const blocker = (margin = 0) => ({ x: effectivePeer().x, z: effectivePeer().z, radius: separation + margin });
+  let destination: Point | null = null, findFacing = false, stalled = 0, reroutes = 0;
+  const move = (p: Point, dx: number, dz: number) => moveWithPartner(p, dx, dz, blocker());
   const fail = () => { if (gone) return; stop(); o.failure(); };
   let touchedAt = performance.now(), ambientTimer = 0, trafficTimer = 0;
   const touched = () => { touchedAt = performance.now(); };
-  function stop() { cancelAnimationFrame(frame); frame = 0; clearTimeout(ambientTimer); ambientTimer = 0; clearTimeout(trafficTimer); trafficTimer = 0; last = 0; movement = { x: 0, y: 0 }; path = []; }
+  function stop() { cancelAnimationFrame(frame); frame = 0; clearTimeout(ambientTimer); ambientTimer = 0; clearTimeout(trafficTimer); trafficTimer = 0; last = 0; movement = { x: 0, y: 0 }; path = []; destination = null; findFacing = false; stalled = 0; }
   function nearest(): Place | null {
     let result: Place | null = null, distance = 2;
     for (const [name, p] of Object.entries(PLACES) as [Place, Point][]) {
@@ -128,7 +136,8 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   function travel(point: Point) {
     if (!player) return;
     portrait = false;
-    path = route(position, point);
+    destination = point; findFacing = false; stalled = 0;
+    path = route(position, point, blocker(.04));
     settling = .4;
     touched();
     wake();
@@ -164,24 +173,38 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     // run with the toggle on (by stick or on a route), or while the stick is pushed past its edge
     const fast = inputLength > .08 ? running || sprint : running;
     const metres = (fast ? RUN_SPEED : WALK_SPEED) * elapsed;
+    if (player) position = recoverOverlap(position, blocker(), WALK_SPEED * elapsed, o.slot);
+    const intentionalStart = { ...position };
     if (player && inputLength > .08) {
-      portrait = false; path = [];
+      portrait = false; path = []; destination = null; findFacing = false; stalled = 0;
       const vx = movement.x / Math.max(1, inputLength), vz = movement.y / Math.max(1, inputLength);
       const dx = Math.cos(cameraYaw) * vx + Math.sin(cameraYaw) * vz, dz = -Math.sin(cameraYaw) * vx + Math.cos(cameraYaw) * vz;
-      position = moveWithin(position, dx * metres, dz * metres);
+      position = move(position, dx * metres, dz * metres);
     } else if (player && path.length) {
-        position = followRoute(position, path, metres);
+      position = followRoute(position, path, metres, move);
+      const progress = Math.hypot(position.x - intentionalStart.x, position.z - intentionalStart.z);
+      stalled = progress < metres * .2 ? stalled + elapsed : 0;
+      if (stalled >= .6 && destination) {
+        path = route(position, destination, blocker(.04)); stalled = 0; reroutes++;
+      }
       following = true;
     } else following = false;
     const dx = position.x - old.x, dz = position.z - old.z, walking = Math.hypot(dx, dz) > .0001;
-    audio.step(inputLength > .08 || following ? Math.hypot(dx, dz) : 0, fast, Math.max(0, Math.min(1, (-position.x - 76) / 9)));
-    if (walking) yaw += angleDelta(yaw, Math.atan2(dx, dz)) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
+    audio.step(inputLength > .08 || following ? Math.hypot(position.x - intentionalStart.x, position.z - intentionalStart.z) : 0, fast, Math.max(0, Math.min(1, (-position.x - 76) / 9)));
+
+    const facing = findFacing && !path.length;
+    if (facing) {
+      const at = effectivePeer(), wanted = Math.atan2(at.x - position.x, at.z - position.z);
+      yaw += angleDelta(yaw, wanted) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
+      if (Math.abs(angleDelta(yaw, wanted)) > .003) settling = Math.max(settling, .1);
+    }
+    if (walking && !facing) yaw += angleDelta(yaw, Math.atan2(dx, dz)) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
     // on a route (Walk to, Find, the bench) the camera comes round behind you, unless you have just turned it yourself
     if (walking && following && now - lookedAt > 2500) cameraYaw += angleDelta(cameraYaw, yaw + Math.PI) * (reduced ? 1 : 1 - Math.exp(-dt * 1.8));
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     mode = walking ? 'walk' : 'idle';
     pace = mode === 'walk' && fast ? 'run' : undefined;
-    const peerAt = livePeer && livePeer.mode !== 'sit' ? livePeer : { ...restingSeat, yaw: 0, mode: 'idle' as const };
+    const peerAt = effectivePeer();
     if (player) {
       nearPoint.set(position.x, 0, position.z); player.holder.position.copy(nearPoint); player.holder.rotation.y = yaw;
       player.mode(pace ? 'run' : mode === 'walk' ? 'walk' : 'idle', reduced); player.speed(Math.hypot(dx, dz) / elapsed); player.update(elapsed, reduced);
@@ -189,9 +212,12 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     peerPosition.set(peerAt.x, 0, peerAt.z);
     let peerBusy = false;
     if (partner) {
-      peerBusy = partner.holder.position.distanceTo(peerPosition) > .015;
       const before = partner.holder.position.clone();
-      partner.holder.position.lerp(peerPosition, reduced || partner.holder.position.distanceTo(peerPosition) > 3 ? 1 : 1 - Math.exp(-dt * 12));
+      const preferred = before.clone().lerp(peerPosition, reduced || before.distanceTo(peerPosition) > 3 ? 1 : 1 - Math.exp(-dt * 12));
+      const drawn = renderedPeer({ x: preferred.x, z: preferred.z }, position, separation, { x: before.x, z: before.z });
+      partner.holder.visible = !!drawn;
+      if (drawn) partner.holder.position.set(drawn.x, 0, drawn.z);
+      peerBusy = !!drawn && partner.holder.position.distanceTo(before) > .001;
       partner.holder.rotation.y += angleDelta(partner.holder.rotation.y, peerAt.yaw) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
       partner.mode(peerBusy && peerAt.mode === 'walk' ? (livePeer?.pace === 'run' ? 'run' : 'walk') : 'idle', reduced);
       partner.speed(partner.holder.position.distanceTo(before) / elapsed);
@@ -237,7 +263,10 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     canvas.dataset.cameraYaw = cameraYaw.toFixed(3);
     const onTrack = environment.train(); canvas.dataset.train = `${onTrack.x.toFixed(2)},${onTrack.z.toFixed(1)}`;
     canvas.dataset.area = 'garden';
-    canvas.dataset.peerX = peerPosition.x.toFixed(3); canvas.dataset.peerZ = peerPosition.z.toFixed(3); canvas.dataset.peer = livePeer ? 'live' : 'resting'; canvas.dataset.peerPace = livePeer?.pace || '';
+    canvas.dataset.peerX = (partner?.holder.position.x ?? peerPosition.x).toFixed(3); canvas.dataset.peerZ = (partner?.holder.position.z ?? peerPosition.z).toFixed(3);
+    canvas.dataset.peerTargetX = peerPosition.x.toFixed(3); canvas.dataset.peerTargetZ = peerPosition.z.toFixed(3);
+    canvas.dataset.peerVisible = String(partner?.holder.visible ?? false); canvas.dataset.separation = String(separation);
+    canvas.dataset.playerModel = o.me; canvas.dataset.partnerModel = o.partner; canvas.dataset.reroutes = String(reroutes); canvas.dataset.peer = livePeer ? 'live' : 'resting'; canvas.dataset.peerPace = livePeer?.pace || '';
     canvas.dataset.drawCalls = String(renderer.info.render.calls); canvas.dataset.triangles = String(renderer.info.render.triangles);
     report(); settling = Math.max(0, settling - dt);
     const cameraBusy = eye.distanceTo(nextEye) > .003 || target.distanceTo(lookTarget) > .003 || Math.abs(lift - skylineLift) > .003;
@@ -284,16 +313,29 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     run(on) { running = on; touched(); wake(); },
     look(dx, dy) { lookedAt = performance.now(); if (portrait) portraitYaw -= dx * .006; else { cameraYaw -= dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004)); } directLook = true; settling = .35; touched(); wake(); },
     find() {
-      if (!livePeer || livePeer.mode === 'sit') { travel(PLACES.partner); return; }
-      const dx = position.x - livePeer.x, dz = position.z - livePeer.z;
-      const distance = Math.hypot(dx, dz);
-      if (distance < .95) return;
-      travel({ x: livePeer.x + dx / distance * .8, z: livePeer.z + dz / distance * .8 });
+      if (!player) return;
+      path = []; destination = null;
+      const b = blocker(.04);
+      const distance = Math.hypot(position.x - b.x, position.z - b.z);
+      if (distance >= b.radius && distance < b.radius + .25) { path = []; destination = null; }
+      else {
+        const candidates = standOffs(position, b);
+        for (const point of candidates.slice(0, 12)) {
+          const planned = route(position, point, b);
+          if (planned.length && Math.hypot(planned[planned.length - 1].x - point.x, planned[planned.length - 1].z - point.z) < .05) {
+            destination = point; path = planned; break;
+          }
+        }
+      }
+      portrait = false; findFacing = true; stalled = 0; settling = .4; touched(); wake();
     },
     visit(place) { travel(DESTINATIONS[place]); },
-    viewAvatar() { if (!player) return; portrait = !portrait; updatePortraitTarget = portrait; portraitYaw = yaw; path = []; settling = .35; touched(); report(); wake(); },
+    viewAvatar() { if (!player) return; portrait = !portrait; updatePortraitTarget = portrait; portraitYaw = yaw; path = []; destination = null; findFacing = false; settling = .35; touched(); report(); wake(); },
     peer(p) {
+      const before = effectivePeer();
       livePeer = p;
+      const after = effectivePeer();
+      if (destination && !path.length && Math.hypot(before.x - after.x, before.z - after.z) > .2) path = route(position, destination, blocker(.04));
       settling = .4;
       wake();
     },

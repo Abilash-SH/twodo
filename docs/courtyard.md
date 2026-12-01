@@ -148,3 +148,36 @@ stops transient footsteps and drops accumulated distance. Leaving/failure destro
 closes the context. A late resume cannot undo a disable or teardown. Unsupported/denied audio leaves
 Explore usable and the toggle off. Reduce Motion still allows expressly requested sound; no visual
 animation is added. Browser graph assertions do not establish acoustic quality on an iPhone.
+
+## Partner collision — local geometry, 2026-11-30
+
+No data change: `cleanPose`, encrypted presence and legacy sit handling are unchanged. Valid poses
+are never rejected because another person occupies that point. Walking stays 2.2 m/s; running 4.5 m/s.
+
+`docs/character-collision-radii.json` records actual skinned vertices, all three embedded clips at
+120 Hz, source SHA-256s and extrema. Idle envelopes plus a 35 mm margin, rounded up to 1 cm, are
+male 0.45 m / female 0.41 m. Runtime uses the larger **all-clip** envelope (male 0.73 m / female
+0.70 m) because running feet extend beyond idle shoulders. These conservative yaw-independent
+circles protect both model orders and same-model selections. Sampling plus a margin is a practical
+bound, not an analytic proof of every intermediate blended vertex. Re-measure if assets change:
+`node scripts/people/measure-collision.mjs`.
+
+`collision.ts` sweeps 10 cm movement substeps against the combined disc, projects remaining travel
+onto its tangent, and checks each wall-resolved axis again. A peer update can create an overlap;
+escape is monotonic, at most 10 cm per frame and at walking speed, checking 24 directions against
+static ground. Exact coincidence uses opposite deterministic directions for the two slots.
+
+Routes use a temporary copy of the static grid with the current partner disc blocked. A* edges and
+route straightening check the whole segment, including diagonals; the cached map stays unchanged.
+An existing route that makes less than 20% progress replans after 0.6 seconds. Failed routes rest;
+a materially moved peer can trigger another attempt. Find checks up to 12 reachable stand-offs,
+first 12 cm beyond the routing disc, and faces the partner on arrival. It never targets their centre.
+
+The displayed peer is separately projected onto safe walkable ground **after interpolation or
+long-distance snapping**, without modifying the incoming target. If no safe nearby projection or
+previous position exists, only that peer is temporarily hidden rather than drawing intersecting
+bodies. Actual drawn coordinates are `data-peer-x/z`; `data-peer-target-x/z` identify the untouched
+effective target. Busy detection follows actual drawn movement so an unreachable target cannot
+keep the renderer awake forever. Diagnostics remain on-device; no new fields, keys or requests.
+
+Regression commands: `node tests/partner-collision.cjs` and `node tests/partner-scene.cjs`.

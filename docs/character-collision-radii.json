@@ -1,0 +1,100 @@
+{
+  "method": "actual skinned vertices in holder coordinates; 120 Hz; all embedded basic clips; radial envelope around holder origin",
+  "margin": 0.035,
+  "models": {
+    "male": {
+      "sha256": "bf3d21f873eb92d618b6955895ff6d6b49739115c1d78eed0b3fab611aba3781",
+      "bytes": 13180036,
+      "clips": {
+        "Idle": {
+          "duration": 13.966667175292969,
+          "samples": 1678,
+          "maximumXZ": 0.4109252940250794,
+          "extreme": {
+            "t": 2.6333333333333333,
+            "vertex": 15973,
+            "mesh": "char1",
+            "x": -0.41019149362903196,
+            "y": 0.9833705825823517,
+            "z": -0.024546605141684354
+          }
+        },
+        "Walking": {
+          "duration": 1.0333333015441895,
+          "samples": 125,
+          "maximumXZ": 0.6096920428503981,
+          "extreme": {
+            "t": 0.2,
+            "vertex": 24191,
+            "mesh": "char1",
+            "x": 0.1478128324452312,
+            "y": 0.20085303587310896,
+            "z": 0.5915029616828725
+          }
+        },
+        "Running": {
+          "duration": 0.6333333253860474,
+          "samples": 77,
+          "maximumXZ": 0.6925943044868571,
+          "extreme": {
+            "t": 0.425,
+            "vertex": 24190,
+            "mesh": "char1",
+            "x": 0.049902004844214344,
+            "y": 0.49951645625748364,
+            "z": -0.6907942244403621
+          }
+        }
+      },
+      "radius": 0.73,
+      "idleRadius": 0.45
+    },
+    "female": {
+      "sha256": "d38ae42bcc5fd2b973e7b615a2fc4049819ebf3b04fe989d397d38c3d8633645",
+      "bytes": 13720908,
+      "clips": {
+        "Idle": {
+          "duration": 13.966667175292969,
+          "samples": 1678,
+          "maximumXZ": 0.37336765953559636,
+          "extreme": {
+            "t": 2.6333333333333333,
+            "vertex": 22520,
+            "mesh": "char1",
+            "x": -0.3730558638537078,
+            "y": 0.8563389049776311,
+            "z": -0.015255544285696126
+          }
+        },
+        "Walking": {
+          "duration": 1.0333333015441895,
+          "samples": 125,
+          "maximumXZ": 0.5891997556267089,
+          "extreme": {
+            "t": 0.2,
+            "vertex": 27781,
+            "mesh": "char1",
+            "x": 0.12033919537483331,
+            "y": 0.20016626308497504,
+            "z": 0.576779706722689
+          }
+        },
+        "Running": {
+          "duration": 0.6333333253860474,
+          "samples": 77,
+          "maximumXZ": 0.659757395541711,
+          "extreme": {
+            "t": 0.425,
+            "vertex": 27772,
+            "mesh": "char1",
+            "x": 0.04462236217831664,
+            "y": 0.5063656146613756,
+            "z": -0.6582466602768363
+          }
+        }
+      },
+      "radius": 0.7,
+      "idleRadius": 0.41
+    }
+  }
+}
