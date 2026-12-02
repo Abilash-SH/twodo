@@ -385,6 +385,12 @@ from the same checked people records; nothing new is stored or sent.
   2026-11-29);
   the violet sky, holograms, sky cars and corner neon were replaced by the light of the hour.
 
+## Optional sound
+
+One opt-in Sounds toggle lives in Explore options. Quiet local wind/water and distance-driven
+walk/run footsteps pause with covered/hidden scenes and stop on exit. No downloads, saved settings,
+presence changes or extra city-overlay controls. See `courtyard.md`, “Optional local sound”.
+
 ## Partner collision
 
 Movement and routes now account for the other supplied GLB, including its running-foot envelope.
