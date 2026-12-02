@@ -35,6 +35,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   const [sceneVersion, setSceneVersion] = useState(0);
   const [report, setReport] = useState(INITIAL), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [connection, setConnection] = useState<Connection>('connecting'), [here, setHere] = useState(false);
+  const [sounds, setSounds] = useState(false);
   const [running, setRunning] = useState(false), runningNow = useRef(running); runningNow.current = running;
   const entries = useStore(navState).entries, sheets = useStore(sheetStore), adding = useStore(boardAdd);
   const alerts = useStore(alertStore), viewingPhoto = useStore(photoStore), timer = useStore(focusOpen), gate = useStore(gateStore);
@@ -67,7 +68,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
   useEffect(() => {
     const b = box.current, cv = canvas.current; if (!b || !cv) return;
     let gone = false, starting = false, failedToLoad = false, readyReported = false, resizeFrame = 0, width = 0, height = 0;
-    setFailed(false); setReport(INITIAL);
+    setFailed(false); setReport(INITIAL); setSounds(false);
     const fail = () => {
       if (gone || failedToLoad) return;
       failedToLoad = true;
@@ -86,6 +87,7 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
           me: mine.look,
           partner: theirs.look,
           outfits: wearing.current,
+          soundFailure() { if (!gone) setSounds(false); },
           report(r) { if (!gone) { cv.dataset.ready = r.ready ? 'yes' : 'no'; setReport(r); if (r.ready) { clearTimeout(timeout); if (!readyReported) { readyReported = true; setSceneVersion(n => n + 1); } } } }, failure: fail,
         });
         world.current = handle; handle.active(activity.current); handle.run(runningNow.current);
@@ -166,11 +168,12 @@ export function CourtyardHome({ leave, v }: { leave(): void; v: number }) {
 
   const toChat = () => paired ? ChatCtl.open() : openInviteSheet();
   const controls = (event: ReactMouseEvent<HTMLElement>) => showMenu({ rect: event.currentTarget.getBoundingClientRect(), align: 'right', fromTap: true,
-    content: <>{[['plaza', 'Plaza'], ['lake', 'Waterfront'], ['run', running ? 'Walk' : 'Run'], ['avatar', report.portrait ? 'Back to street' : 'View avatar']].map(([id, label]) =>
-      <button className="mi" type="button" key={id} data-m={id}>{label}</button>)}</>,
+    content: <>{[['plaza', 'Plaza'], ['lake', 'Waterfront'], ['run', running ? 'Walk' : 'Run'], ['avatar', report.portrait ? 'Back to street' : 'View avatar'], ['sounds', sounds ? 'Sounds off' : 'Sounds on']].map(([id, label]) =>
+      <button className="mi" type="button" key={id} data-m={id} aria-pressed={id === 'sounds' ? sounds : undefined}>{label}</button>)}</>,
     onPick(id) {
       if (id === 'plaza' || id === 'lake') world.current?.visit(id === 'plaza' ? 'garden' : 'lake');
       else if (id === 'run') { setRunning(on => !on); world.current?.run(!running); }
+      else if (id === 'sounds') setSounds(world.current?.sounds(!sounds) || false);
       else if (id === 'avatar') world.current?.viewAvatar();
     },
   });

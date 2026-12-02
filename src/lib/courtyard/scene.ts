@@ -13,6 +13,8 @@ import {
   type Outdoor, type Point, type PoseMode, type WorldPose,
 } from './state';
 import type { LocalPose } from './presence';
+import { createWorldAudio } from './audio';
+
 import { CHARACTER_RADII } from './character-radii';
 import { moveWithPartner, recoverOverlap, renderedPeer, standOffs } from './collision';
 import type { OutfitId } from '../characters/outfits';
@@ -27,6 +29,7 @@ export interface WorldScene {
   /** the stick or keys: x, y in −1…1; `sprint` while the stick is pushed past its edge (or Shift is held) */
   input(x: number, y: number, sprint?: boolean): void;
   /** the Run toggle: walk or run, with the stick and on routes (Walk to, Find, the bench) */
+  sounds(on: boolean): boolean;
   run(on: boolean): void; look(dx: number, dy: number): void; find(): void;
   visit(place: keyof typeof DESTINATIONS): void; viewAvatar(): void;
   peer(p: WorldPose | null): void; active(on: boolean): void; resize(w: number, h: number): void;
@@ -39,6 +42,7 @@ interface Options {
   slot: 0 | 1; me: AvatarSource; partner: AvatarSource; report(r: SceneReport): void; failure(): void;
   /** what each of you wears when you arrive: [yours, your partner's] */
   outfits?: readonly [OutfitId, OutfitId];
+  soundFailure?(): void;
 
 }
 const OUTDOOR_LOOK_LIFT = .86;
@@ -56,6 +60,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const abort = new AbortController();
+  const audio = createWorldAudio(() => { if (!gone) o.soundFailure?.(); });
   let player: Actor | null = null, partner: Actor | null = null, livePeer: WorldPose | null = null, buildingsReady = false, painted = false;
   // Sharp: up to 2 pixels per point; a phone that can't keep up steps down to 1.5, then to 1 (see tick)
   const startDpr = Math.min(2, devicePixelRatio || 1);
@@ -188,6 +193,8 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       following = true;
     } else following = false;
     const dx = position.x - old.x, dz = position.z - old.z, walking = Math.hypot(dx, dz) > .0001;
+    audio.step(inputLength > .08 || following ? Math.hypot(position.x - intentionalStart.x, position.z - intentionalStart.z) : 0, fast, Math.max(0, Math.min(1, (-position.x - 76) / 9)));
+
     const facing = findFacing && !path.length;
     if (facing) {
       const at = effectivePeer(), wanted = Math.atan2(at.x - position.x, at.z - position.z);
@@ -283,11 +290,11 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   }
   const lost = (event: Event) => { event.preventDefault(); fail(); };
   canvas.addEventListener('webglcontextlost', lost);
-  const visibility = () => { if (document.hidden) stop(); else { settling = .3; touched(); wake(); } };
+  const visibility = () => { audio.active(active && inViewport && !document.hidden); if (document.hidden) stop(); else { settling = .3; touched(); wake(); } };
   // once a minute, follow the sun (one frame) if nothing else is drawing
   const clock = window.setInterval(() => { if (!frame && !ambientTimer) { settling = 0; wake(); } }, 60000);
   document.addEventListener('visibilitychange', visibility);
-  const seen = new IntersectionObserver(es => { inViewport = es[es.length - 1].isIntersecting; if (inViewport) wake(); else stop(); }); seen.observe(canvas);
+  const seen = new IntersectionObserver(es => { inViewport = es[es.length - 1].isIntersecting; audio.active(active && inViewport && !document.hidden); if (inViewport) wake(); else stop(); }); seen.observe(canvas);
   const motion = () => { settling = .3; lightAt = -1e9; wake(); }, motionMedia = matchMedia('(prefers-reduced-motion: reduce)'); motionMedia.addEventListener('change', motion);
   resize(w, h);
   void environment.loadBuildings(abort.signal).then(count => {
@@ -307,6 +314,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   });
   return {
     input(x, y, fast = false) { movement = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }; sprint = fast && Math.hypot(x, y) > .08; settling = .35; touched(); wake(); },
+    sounds(on) { return audio.enable(on); },
     run(on) { running = on; touched(); wake(); },
     look(dx, dy) { lookedAt = performance.now(); if (portrait) portraitYaw -= dx * .006; else { cameraYaw -= dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004)); } directLook = true; settling = .35; touched(); wake(); },
     find() {
@@ -336,7 +344,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
       settling = .4;
       wake();
     },
-    active(on) { active = on; if (!on) stop(); else { settling = .4; touched(); wake(); } },
+    active(on) { active = on; audio.active(on && inViewport && !document.hidden); if (!on) stop(); else { settling = .4; touched(); wake(); } },
     resize,
     outfits(ids) {
       if (gone || ids.join() === wearing.join()) return;
@@ -346,6 +354,6 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     pose() {
       return { ...position, yaw, mode, ...(mode === 'walk' && pace ? { pace } : {}) };
     },
-    destroy() { if (gone) return; gone = true; stop(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); finish.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
+    destroy() { if (gone) return; gone = true; stop(); audio.destroy(); clearInterval(clock); abort.abort(); seen.disconnect(); document.removeEventListener('visibilitychange', visibility); motionMedia.removeEventListener('change', motion); canvas.removeEventListener('webglcontextlost', lost); player?.destroy(); partner?.destroy(); finish.dispose(); environment.dispose(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); },
   };
 }

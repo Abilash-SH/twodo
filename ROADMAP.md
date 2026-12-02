@@ -15,6 +15,10 @@ The PWA now uses the two supplied Meshy models with Walking, Running and Idle (f
 files). Standing plays the idle. There is no Sit clip, so sitting controls are disabled. The recoverable checkpoint is `checkpoint/before-meshy-replacement`.
 Reactions are removed. Customization is colour outfits only (2026-11-29: eight outfits, synced on your profile). See `docs/characters.md`, "Outfits".
 
+## Explore optional audio
+
+🔎 `feat/explore-local-sounds`: explicit session-only sound toggle, original local wind/water and walk/run footfalls; lifecycle regressions pass. Browser test 30 and required core checks pass; physical iPhone listening remains.
+
 ## Explore partner collision
 
 🔎 `fix/explore-partner-collision`: measured animated GLB radii, swept tangent sliding, bounded overlap recovery, temporary partner-aware routing, safe Find/facing and independent rendered-peer protection. Geometry/scene regressions added. Browser Find evidence and mandatory core checks pass; software-rendered two-phone test 21 remains blocked, and physical iPhone verification remains. Optional audio follows as a separate topic.

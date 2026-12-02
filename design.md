@@ -438,6 +438,13 @@ At rest To-dos, Chat and Journal use the same bounded physical-screen extension 
 ## Home profile identity correction
 The two named Home header controls use the saved profile photos (initials when absent), not rendered character portraits. Keep their names, actions and unread badge. The animated characters in the Home stage and Explore remain unchanged.
 
+### Explore audio
+
+Sound is optional, off on entry, enabled by a deliberate tap in the existing options menu. Use quiet
+wind/water ambience and restrained distance-driven footsteps; keep idle and blocked feet silent.
+Pause with Explore coverage, keyboard, visibility and viewport state. Audio adds no persistent
+screen controls, automatic music or visual motion; Reduce Motion users may opt in independently.
+
 ### Explore personal space
 
 Use the supplied GLBs' measured animated footprints, not a guessed shoulder width. Touch movement

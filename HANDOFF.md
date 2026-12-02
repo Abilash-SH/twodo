@@ -5,7 +5,7 @@ For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task.
 
 ## PWA efficiency, complete city blocks and 4-sided building repairs — ready for review (2026-12-01)
 
-Branch `feat/pwa-efficiency-complete-city`, base `main` at `78d84a7`.
+Branch `feat/pwa-efficiency-complete-city`, merged latest `main` (`2d23522`, PR #81).
 
 - **Repaired all 8 supplied building GLBs (`public/city/buildings/*.glb`, `manifest.json`, `SOURCES.md`)**:
   `scripts/city/repair_buildings.mjs` + updated `scripts/city/pack_buildings.py` (10 px UV-island gutter dilation
@@ -35,15 +35,28 @@ Branch `feat/pwa-efficiency-complete-city`, base `main` at `78d84a7`.
   Added a one-tap `Today` button (44 pt touch target, 4.5:1 contrast across all 12 palettes light & dark) in
   `WeekStrip` whenever viewing an earlier day or week.
 - **Checks**:
-  `npm ci --ignore-scripts`, `npm run typecheck`, `npm run build` (Turbopack) and all 9 Node/Python suites
+  `npm ci --ignore-scripts`, `npm run typecheck`, `npm run build` (Turbopack) and all Node/Python suites
   (`buildings.cjs`, `velocity.cjs`, `performance.cjs`, `character-lifecycle.cjs`, `courtyard.cjs`, `streets.cjs`,
-  `partner-collision.cjs`, `partner-scene.cjs`, `test_courtyard_rules.py`) pass. Browser E2E passed:
+  `partner-collision.cjs`, `partner-scene.cjs`, `world-audio.cjs`, `test_courtyard_rules.py`) pass. Browser E2E passed:
   `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `10`, `11` (offline update now passes), `12`, `14`, `15` (Journal +
   `Today` button), `16`, `17`, `18`, `22`, `24` (47 buildings, portrait/landscape/night/recovery/offline cache),
   `27`, `28`. Pre-existing software-WebGL VM timeouts/shared-state failures: `9` & `13` (500 ms empty-composer
   blur timeout; A/B verified 2.2 s on branch vs 2.3–3.9 s on `main` under software WebGL), `19` (30 s SwiftShader
   timeout clicking Leave Explore), `23` (shared mock outfit state left by `13`), `29` (hardcodes `/usr/bin/chromium`),
   `21` (not run). Physical iPhone checks remain.
+
+## Explore optional audio — ready for review (2026-11-30)
+
+PR #80 was merged into the collision feature branch after #79 had already merged into main, so it did not deploy. PR #81 targets main with the same sound-only diff. Main Pages run for #79 succeeded; live site sw.js was last modified at 2026-12-01 00:54 UTC, before audio merged into the feature branch. Owner needs to merge #81; then verify Pages and installed-app update. No main push or merge was performed by the agent.
+
+Separate branch `feat/explore-local-sounds` from main `b3eedcf`, now integrated locally with the collision branch. The audio PR targets that branch so its diff stays focused.
+Adds only an opt-in Sounds toggle in Explore options, original locally synthesised wind/water and
+actual-distance walk/run footsteps. No audio assets, dependencies, requests, storage or data changes.
+Context unlock happens in the tap even while the options menu closes; hidden/covered/keyboard/
+viewport state pauses it. Exit/failure disposes it. `tests/world-audio.cjs` covers no autoplay, cadence,
+coverage, delayed promises, denial and cleanup. Browser test 30 passes: explicit tap, nature loops, walk/run footsteps, covered/disabled silence, landscape menu and disposal. Portrait and landscape captures reviewed in `docs/reviews/explore-sounds`. Mandatory install, typecheck, build, Node and Python checks pass. Physical iPhone listening remains unverified.
+Logs `/tmp/twodo-sounds-checks`. Collision implementation lives in `/workspace/twodo-collision` and
+must remain a separate PR. Never merge either PR; the owner reviews and merges.
 
 ## Explore partner collision — ready for review (2026-11-30)
 
