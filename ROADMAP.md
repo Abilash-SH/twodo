@@ -23,6 +23,7 @@ Reactions are removed. Customization is colour outfits only (2026-11-29: eight o
 
 - Character cancellation and failed WebGL setup release allocated instance resources.
 - ✅ Imported buildings ([#73](https://github.com/Abilash-SH/twodo/pull/73)): four supplied models replace exterior generators; doorways, phone layouts and offline reuse verified in Chromium. Merged; physical iPhone checks and four wider browser failures remain. See `HANDOFF.md` and `docs/explore-city.md`.
+- 🔎 PWA efficiency, complete city blocks and 4-sided building repairs (`feat/pwa-efficiency-complete-city`): repaired all 8 building GLBs (`repair_buildings.mjs` + UV-gutter dilation in `pack_buildings.py`, 14.69 MB total, 24k near tris); completed 47 human-scale placements, urban stone aprons/courtyards, culvert headwall plaza, road markings and walk-end bollards; batched all buildings into 8 GPU `InstancedMesh`es with frustum/distance culling and midday bloom bypass; paced Home/Journal previews with `setTimeout` and serialized `portraitOf()`; removed `zod` from startup `config.ts`, moved `schemas.ts` to `zod/mini` (lazy-loaded with `Gate`/`Onboarding`), optimized `wroteOn`/`BoardView`/`HubView` scans, and added a one-tap `Today` button in `JournalView`. Physical iPhone checks remain.
 
 ## Current requested refinement
 

@@ -32,17 +32,27 @@ function site(model: BuildingModel, x: number, z: number, yaw = 0): BuildingSite
   return { model, x, z, yaw, w: side ? size.d : size.w, d: side ? size.w : size.d, h: size.h };
 }
 export const CITY_BUILDINGS: BuildingSite[] = [
+  // North of the plaza
   site('townhouse', -5, -14), site('villa', 6.5, -15), site('apartments', 1, -32),
-  site('corner', 24, -13, -Math.PI / 2), site('villa', 24, 4, -Math.PI / 2),
-  site('townhouse', -4.5, 25, Math.PI), site('villa', 9, 26, Math.PI), site('apartments', 27, 33, Math.PI),
+  // East of East Street (facing west onto East Street, plus corner at South Street)
+  site('townhouse', 22.5, -26, -Math.PI / 2), site('corner', 24, -13, -Math.PI / 2), site('villa', 24, 4, -Math.PI / 2),
+  // South of South Street and east of southern Railway Street
+  site('townhouse', -4.5, 25, Math.PI), site('villa', 9, 26, Math.PI), site('corner', 23.5, 25, Math.PI),
+  site('corner', -5.5, 38.5, -Math.PI / 2), site('apartments', 27, 42, Math.PI),
 ];
 export const WEST_CITY_BUILDINGS: BuildingSite[] = [
+  // North side of Waterfront Street
   site('villa', -58, -11), site('townhouse', -42, -11), site('corner', -28.5, -14),
+  // South side of Waterfront Street
   site('townhouse', -58, 12, Math.PI), site('villa', -42, 13, Math.PI), site('townhouse', -28, 13, Math.PI),
-  site('apartments', -53, -39, Math.PI / 2), site('corner', -32, -37, -Math.PI / 2),
-  site('apartments', -53, -70, Math.PI / 2), site('villa', -31, -64, -Math.PI / 2),
-  site('apartments', -52, 60, Math.PI / 2), site('corner', -30, 59, -Math.PI / 2),
-  site('villa', -55, 85, Math.PI / 2), site('townhouse', -31, 83, -Math.PI / 2),
+  // North side of Bank Path & Inlet (completing the waterfront-to-railway block)
+  site('villa', -59, 25, -Math.PI / 2), site('townhouse', -44.5, 26.2), site('corner', -30, 26),
+  // Shore Road & Promenade northern frontage (facing west toward the lake) + Railway Street west frontage
+  site('villa', -59, -25, -Math.PI / 2), site('apartments', -57.5, -43, -Math.PI / 2), site('apartments', -57.5, -70, -Math.PI / 2),
+  site('corner', -28.5, -34, Math.PI / 2), site('villa', -29.5, -58, Math.PI / 2),
+  // South of the Inlet (facing Promenade & Railway Street)
+  site('villa', -59, 48.5, -Math.PI / 2), site('apartments', -57.5, 67, -Math.PI / 2), site('villa', -59, 86, -Math.PI / 2),
+  site('corner', -29.5, 49, Math.PI / 2), site('townhouse', -29.5, 66, Math.PI / 2), site('townhouse', -31, 83, Math.PI / 2),
 ];
 export const DISTANT_BUILDINGS: BuildingSite[] = [
   ...[0, 26, 52].flatMap((x, i) => [site('apartments', x, -62), site(i % 2 ? 'corner' : 'villa', x, -92)]),

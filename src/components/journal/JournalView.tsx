@@ -58,6 +58,9 @@ function WeekStrip({ monday, date, today, onWeek }: { monday: string; date: stri
       <div className="jd-month">
         <h2>{fmt(shift(monday, 3), 'my', { month: 'long', year: 'numeric' })}</h2>
         <span className="jd-arrows">
+          {date !== today || monday !== weekOf(today) ? (
+            <button type="button" className="jd-now" onClick={() => { haptic('light'); journalDay.set(null); onWeek(weekOf(today)); }}>Today</button>
+          ) : null}
           <button type="button" className="jd-arrow" aria-label="Previous week" onClick={() => { haptic('light'); onWeek(shift(monday, -7)); }}><Icon name="chevL" cls="sm" /></button>
           <button type="button" className="jd-arrow" aria-label="Next week" disabled={monday >= weekOf(today)} onClick={() => { haptic('light'); onWeek(shift(monday, 7)); }}><Icon name="chevR" cls="sm" /></button>
         </span>

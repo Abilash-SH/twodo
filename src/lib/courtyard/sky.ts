@@ -241,7 +241,7 @@ export function buildSky(scene: T.Scene) {
   const streak = new T.Line(streakGeometry, streakMaterial);
   streak.frustumCulled = false; streak.renderOrder = -9.4; streak.visible = false;
   sky.add(streak);
-  const meteorRandom = seededNoise(613), from = new T.Vector3(), along = new T.Vector3();
+  const meteorRandom = seededNoise(613), from = new T.Vector3(), along = new T.Vector3(), meteorHead = new T.Vector3(), meteorTail = new T.Vector3();
   let nightSky = 0, meteorIn = 6, meteorAge = -1;
   const sunDir = new T.Vector3();
   return {
@@ -312,8 +312,9 @@ export function buildSky(scene: T.Scene) {
         meteorAge += seconds;
         const k = meteorAge / .8;
         if (k >= 1) { meteorAge = -1; streak.visible = false; return; }
-        const head = from.clone().addScaledVector(along, k), tail = from.clone().addScaledVector(along, Math.max(0, k - .25));
-        streakPoints.set([head.x, head.y, head.z, tail.x, tail.y, tail.z]);
+        meteorHead.copy(from).addScaledVector(along, k);
+        meteorTail.copy(from).addScaledVector(along, Math.max(0, k - .25));
+        streakPoints.set([meteorHead.x, meteorHead.y, meteorHead.z, meteorTail.x, meteorTail.y, meteorTail.z]);
         streakGeometry.attributes.position.needsUpdate = true;
         streakColours.set([1.6 * (1 - k * .6), 1.6 * (1 - k * .6), 1.7 * (1 - k * .6)], 0);
         streakGeometry.attributes.color.needsUpdate = true;

@@ -129,9 +129,8 @@ async def main():
         assert 'You wrote' in await q(f"document.querySelector('.jd-day[data-day=\"{three}\"]').getAttribute('aria-label')"), 'the strip says you wrote that day'
         await A.click(f'.jd-day[data-day="{three}"]'); await A.wait_for_timeout(400)
         assert await q(MINE) == [older] and await q(BADGE) == 'Read only' and not await q("!!document.querySelector('.jd-ta')"), 'an earlier page shows, read-only'
-        await A.click(f'.jd-day[data-day="{today}"]') if await q(f"!!document.querySelector('.jd-day[data-day=\"{today}\"]')") else await A.click('.jd-calbtn')
-        if await q("!!document.querySelector('.sheet.open')"): await A.click('.sheet.open .jd-go')
-        await A.wait_for_timeout(500)
+        await A.click('.jd-now'); await A.wait_for_timeout(500)
+        assert await q(BADGE) == 'Today' and not await q("!!document.querySelector('.jd-now')"), 'Today comes back in one tap, and goes once there'
         print('PASS: a page from an earlier day shows under that day, read-only, and the strip marks it')
 
         # ---------- an emptied page is deleted, on both phones, after a question

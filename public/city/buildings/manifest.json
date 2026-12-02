@@ -1,50 +1,50 @@
 [
   {
     "file": "apartments-far.glb",
-    "bytes": 1391328,
-    "triangles": 27480,
-    "sha256": "02bfba463617d4e73d014f67f45a65485dc5346564e1007bddb03a626cf2cdb2"
+    "bytes": 1458100,
+    "triangles": 19751,
+    "sha256": "a839fe5cdf17d11e76529ebedf0a789e82614965745327d6836a9b480ab888c4"
   },
   {
     "file": "apartments-near.glb",
-    "bytes": 2954156,
-    "triangles": 48000,
-    "sha256": "881e69fbeeea8ae78cc8ee2a50816d0130c4fcd0815fa8ade2e9bbbdc7f69f0a"
+    "bytes": 2493620,
+    "triangles": 23998,
+    "sha256": "c2b763f29dd933313c778d41334c4a6d26833e4c158c36417b5a02d420ebb81e"
   },
   {
     "file": "corner-far.glb",
-    "bytes": 1056976,
-    "triangles": 21148,
-    "sha256": "60f217394ebdd0506a65ddf50ed49e17e61cf595cec2307e4f569244206e7964"
+    "bytes": 1471712,
+    "triangles": 21520,
+    "sha256": "e5d068be081a770c95ac21bbe4c6f4426ee6187c6bce14839f9addc93d4106ff"
   },
   {
     "file": "corner-near.glb",
-    "bytes": 2661816,
-    "triangles": 48000,
-    "sha256": "20f7cd881c062234c49eb62b5ac50ba3fa70a63e091a7a9057dac0b6f514e217"
+    "bytes": 2249504,
+    "triangles": 23999,
+    "sha256": "6c4c4a8e1167cf816d653d13c3ca9ee2e48f4fc5022a0e48855ba48906efa277"
   },
   {
     "file": "townhouse-far.glb",
-    "bytes": 819968,
-    "triangles": 16000,
-    "sha256": "a0553aba146b2ab1b216434df1d1f5323146a6aea1f7b78aed428d791a0b0b81"
+    "bytes": 1077116,
+    "triangles": 16253,
+    "sha256": "7b57ee93b3b08b94fa25489b67c0478f3eba6124a6068c3ed9c7a005f11cbd5c"
   },
   {
     "file": "townhouse-near.glb",
-    "bytes": 2566220,
-    "triangles": 48000,
-    "sha256": "1446d36807ee1887b2e366b4c40442e37f98fc98895720ceb35f73b2010c3c7f"
+    "bytes": 2274160,
+    "triangles": 23997,
+    "sha256": "417df1ffb3e8b6fba3338ebfa0fe4cbdecc206583ed091bd66c5594b0e8ae51d"
   },
   {
     "file": "villa-far.glb",
-    "bytes": 1374512,
-    "triangles": 26628,
-    "sha256": "a92e76d5863fa9a9a38613cf01f89c95289c61e25e7cf6a8b44d76f9eb0837cc"
+    "bytes": 1192524,
+    "triangles": 16697,
+    "sha256": "636c7ac19de3bf2beca2ba3553a00c38220d90cb17673bcca161ef212648091a"
   },
   {
     "file": "villa-near.glb",
-    "bytes": 2985780,
-    "triangles": 48000,
-    "sha256": "cab794da70b66ec90d547069680798f22d632819393437678bee21acc25401a9"
+    "bytes": 2478080,
+    "triangles": 23999,
+    "sha256": "5c9b9a65cff68393e5fe68698ed092628b0e3a966681555cf3af29a524096bba"
   }
 ]

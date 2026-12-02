@@ -42,7 +42,11 @@ export function latestToday(): JournalEntry | undefined {
 export function entriesOn(date: string, who: PersonKey): JournalEntry[] {
   return posts().filter(e => e.date === date && e.who === who).reverse();
 }
-export const wroteOn = (date: string, who: PersonKey): boolean => posts().some(e => e.date === date && e.who === who);
+/** did one of you write on a day (one pass, no sorting: Home asks this on every draw) */
+export function wroteOn(date: string, who: PersonKey): boolean {
+  for (const e of Object.values(D.journal)) if (e.date === date && e.who === who && !e.deleted && !e.private && !isHeart(e) && e.text.trim()) return true;
+  return false;
+}
 /** Each day someone wrote on: did you, did your partner (for the week strip and the calendar) */
 export function writtenDays(): Map<string, { mine: boolean; theirs: boolean }> {
   const m = new Map<string, { mine: boolean; theirs: boolean }>();

@@ -215,6 +215,10 @@ matched ground-floor doorway and hide while occupied, revealing the functional i
 shadows when changing rooms. No character, outfit or animation design changes belong to this work.
 Browser captures are required in portrait and landscape; physical iPhone performance remains a separate check.
 
+Every side of every building is finished: no blank walls, melted windows, inside-out shading or atlas seams
+(2026-12-01). Repairs reuse each model's own windows, posts and plaster and its own texture atlas; nothing is painted or
+invented. Buildings stand on stone aprons or planted courtyards, never on raw road tar, and face the street or the lake.
+
 ### Explore at night — approved 2026-11-28
 
 The user chose a neon city for Explore. The first view is a pedestrian plaza framed by layered towers, warm

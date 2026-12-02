@@ -7,6 +7,7 @@ type CanvasArt = (context: CanvasRenderingContext2D) => void;
 export function cityArt(scene: T.Scene, tokens: CSSStyleDeclaration, anisotropy = 1) {
   const geometries = new Set<T.BufferGeometry>();
   const materials = new Set<T.Material>();
+  const noShadow = new Set<T.Material>();
   const textures = new Set<T.Texture>();
   const batches = new Map<T.Object3D, Map<T.Material, T.Matrix4[]>>();
   const shapes = new Map<T.Object3D, Map<T.Material, T.BufferGeometry[]>>();
@@ -17,8 +18,9 @@ export function cityArt(scene: T.Scene, tokens: CSSStyleDeclaration, anisotropy 
   const ink = (name: string) => tokens.getPropertyValue('--world-' + name).trim();
   const color = (name: string) => new T.Color(ink(name));
 
-  function material<M extends T.Material>(value: M): M {
+  function material<M extends T.Material>(value: M, castsShadow = true): M {
     materials.add(value);
+    if (!castsShadow) noShadow.add(value);
     return value;
   }
 
@@ -71,7 +73,7 @@ export function cityArt(scene: T.Scene, tokens: CSSStyleDeclaration, anisotropy 
       matrices.forEach((matrix, i) => batch.setMatrixAt(i, matrix));
       batch.computeBoundingSphere();
       batch.receiveShadow = surface instanceof T.MeshStandardMaterial;
-      batch.castShadow = batch.receiveShadow && parent === scene;
+      batch.castShadow = batch.receiveShadow && !noShadow.has(surface) && parent === scene;
       parent.add(batch);
       instances.push(batch);
     }
@@ -82,7 +84,7 @@ export function cityArt(scene: T.Scene, tokens: CSSStyleDeclaration, anisotropy 
       if (!merged) continue;
       merged.computeBoundingSphere();
       const piece = mesh(merged, surface, 0, 0, 0, parent);
-      piece.castShadow = piece.receiveShadow && parent === scene;
+      piece.castShadow = piece.receiveShadow && !noShadow.has(surface) && parent === scene;
     }
     shapes.clear();
   }

@@ -3,6 +3,48 @@
 For the next agent (Claude, Codex or anyone) picking this up, possibly mid-task. Read this first, then
 `AGENTS.md`. **Update this file at the end of every working session** so the next one can continue.
 
+## PWA efficiency, complete city blocks and 4-sided building repairs — ready for review (2026-12-01)
+
+Branch `feat/pwa-efficiency-complete-city`, base `main` at `78d84a7`.
+
+- **Repaired all 8 supplied building GLBs (`public/city/buildings/*.glb`, `manifest.json`, `SOURCES.md`)**:
+  `scripts/city/repair_buildings.mjs` + updated `scripts/city/pack_buildings.py` (10 px UV-island gutter dilation
+  and 1 px Lanczos border stripping) fix all unfinished Meshy facades using only each model's own geometry and
+  embedded texture atlas: `apartments` rear `-Z` melted central window column restored across 6 storeys;
+  `townhouse` cracked blank `-Z`/`-X` walls replaced with smooth plaster, central timber posts and 4 recessed
+  double-windows per side; `corner` cracked blank F1/back bays replaced with smooth plaster and recessed 8-pane
+  windows; all 4 models now have zero inverted-normal black gashes and tight LOD bounds (`24k` near tris,
+  `16.3k–21.5k` far tris, `14,694,816` bytes total down from `15,810,756`).
+- **Completed Explore city areas (`building-plan.ts`, `environment.ts`)**:
+  Expanded to 47 non-overlapping human-scale placements (Bank Path/Inlet, Promenade re-oriented to `-Math.PI / 2`
+  facing the lake, Railway Street, East/South Street corners); added urban stone/concrete block aprons and planted
+  courtyards under every block (no raw dark road-tar voids), continuous sidewalks/kerbs, Waterfront Street &
+  Railway Street centre lines and zebra crossings, stone culvert headwall plaza & railing at the Inlet's inland
+  end (`x = -27..-21.5`), and walk-end pedestrian bollards (`>= 0.55 m` outside `REGIONS`, leaving `walkable()` and
+  synced pose bounds untouched). Removed orphaned north-plaza fence stubs.
+- **Explore & PWA efficiency (`buildings.ts`, `city-art.ts`, `environment.ts`, `scene.ts`, `sky.ts`, `model.ts`, `preview.ts`, `config.ts`, `schemas.ts`, `App.tsx`, `AccountSheets.tsx`, `journal.ts`, `BoardView.tsx`, `HubView.tsx`)**:
+  Batched all 47 buildings into 8 GPU `InstancedMesh`es (`4 models × near/far`) with per-building frustum +
+  distance culling (`55 m` near, `34 m` shadow-keep); disabled shadow casting on flat road paint/ground/1,143
+  railway sleepers; skipped `UnrealBloomPass`'s 11 passes at midday (`bloom === 0`); opaque Explore WebGL2 context
+  (`alpha: false`); removed per-frame `Vector3.clone()`, `JSON.stringify` and duplicate `traffic()` calls.
+  Paced Home/Journal character previews with `setTimeout` (~30 fps) instead of spinning 120 Hz RAF and serialized
+  `portraitOf()` thumbnail renders. Removed `zod` from startup `config.ts`, switched `schemas.ts` to `zod/mini`
+  and lazy-loaded `Gate`/`Onboarding`/`schemas` (startup app JS `493 KB → 386 KB` raw, `156 KB → 127 KB` gzipped).
+  Optimized `wroteOn()`, `BoardView` and `HubView` task scans.
+- **Journal completeness (`JournalView.tsx`, `61-journal-today.css`)**:
+  Added a one-tap `Today` button (44 pt touch target, 4.5:1 contrast across all 12 palettes light & dark) in
+  `WeekStrip` whenever viewing an earlier day or week.
+- **Checks**:
+  `npm ci --ignore-scripts`, `npm run typecheck`, `npm run build` (Turbopack) and all 9 Node/Python suites
+  (`buildings.cjs`, `velocity.cjs`, `performance.cjs`, `character-lifecycle.cjs`, `courtyard.cjs`, `streets.cjs`,
+  `partner-collision.cjs`, `partner-scene.cjs`, `test_courtyard_rules.py`) pass. Browser E2E passed:
+  `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`, `10`, `11` (offline update now passes), `12`, `14`, `15` (Journal +
+  `Today` button), `16`, `17`, `18`, `22`, `24` (47 buildings, portrait/landscape/night/recovery/offline cache),
+  `27`, `28`. Pre-existing software-WebGL VM timeouts/shared-state failures: `9` & `13` (500 ms empty-composer
+  blur timeout; A/B verified 2.2 s on branch vs 2.3–3.9 s on `main` under software WebGL), `19` (30 s SwiftShader
+  timeout clicking Leave Explore), `23` (shared mock outfit state left by `13`), `29` (hardcodes `/usr/bin/chromium`),
+  `21` (not run). Physical iPhone checks remain.
+
 ## Explore partner collision — ready for review (2026-11-30)
 
 Branch `fix/explore-partner-collision`, base main `b3eedcf1a22cc1c481da6d361db42fd1b2ed2dbd`.
