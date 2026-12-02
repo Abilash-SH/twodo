@@ -69,11 +69,11 @@ function messageNote(): MsgNote {
   return note('last', last);
 }
 export function boardData(): Board {
-  const open = liveTasks().filter(t => !t.done && mineOrShared(t)); // never a secret list's to-dos; only yours and shared ones (not your partner's own)
+  const live = liveTasks(), open = live.filter(t => !t.done && mineOrShared(t)); // never a secret list's to-dos; only yours and shared ones (not your partner's own)
   const t0 = todayStr(), today = open.filter(SMART.today.match), pins = sortTasks(open.filter(t => t.pinned));
   const dueToday = open.filter(t => t.due === t0), timed = dueToday.filter(t => t.time).sort((a, b) => (a.time! < b.time! ? -1 : 1));
   const pk = partnerKey(), paired = !!(L.pair && L.pair.status === 'paired');
-  const doneByPt = liveTasks().filter(t => t.done && t.doneAt && t.doneBy === pk && Date.now() - t.doneAt < 36 * 3600e3).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))[0];
+  const doneByPt = live.filter(t => t.done && t.doneAt && t.doneBy === pk && Date.now() - t.doneAt < 36 * 3600e3).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))[0];
   const msg = messageNote(), together = open.filter(SMART.us.match).length;
   const plan = weekPlan(thisWeek());
   const unread = msg.kind === 'new' ? msg.n : 0;

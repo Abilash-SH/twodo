@@ -51,22 +51,30 @@ const plan = load('src/lib/courtyard/building-plan.ts', {});
   }
   const api = load('src/lib/courtyard/buildings.ts', { three: T, 'three/examples/jsm/loaders/GLTFLoader.js': { GLTFLoader: Loader }, '../config': { asset: p => p }, './building-plan': plan });
   const scene = new T.Scene(), controller = await api.loadBuildings(scene, new AbortController().signal, 4);
-  assert.equal(controller.count, api.buildingPlacements().length);
   const placements = api.buildingPlacements(), group = scene.getObjectByName('supplied-buildings');
-  group.updateMatrixWorld(true);
-  for (let i = 0; i < group.children.length; i++) {
-    const root = group.children[i], p = placements[i], bounds = new T.Box3().setFromObject(root);
+  assert.equal(controller.count, placements.length);
+  assert.equal(group.children.length, 8, 'four models x two detail levels, one instanced draw each');
+  assert(group.children.every(m => m.isInstancedMesh), 'shared GPU instancing');
+  const position = new T.Vector3(), quaternion = new T.Quaternion(), scale = new T.Vector3();
+  for (const p of controller.placements) {
+    const bounds = p.bounds;
     assert(Math.abs(bounds.min.y) < .001, 'building rests on ground');
     assert(bounds.min.x >= p.x - p.w / 2 - .001 && bounds.max.x <= p.x + p.w / 2 + .001, 'fits collision width');
     assert(bounds.min.z >= p.z - p.d / 2 - .001 && bounds.max.z <= p.z + p.d / 2 + .001, 'fits collision depth');
-    assert(bounds.max.y <= p.h + .001, 'fits camera height');
-    const lod = root.children[0];
-    assert.equal(root.scale.x, root.scale.y); assert.equal(root.scale.y, root.scale.z, 'uniform scale preserves proportions');
     assert(Math.abs(bounds.max.y - p.h) < .001, 'physical height matches planned floors');
-    const camera = new T.PerspectiveCamera(); camera.position.copy(root.position).add(new T.Vector3(0, 3, 150)); camera.updateMatrixWorld(); lod.update(camera);
-    assert(!lod.levels[0].object.visible && lod.levels[1].object.visible, 'distant scenery uses light geometry');
+    p.matrix.decompose(position, quaternion, scale);
+    assert(Math.abs(scale.x - scale.y) < 1e-9 && Math.abs(scale.y - scale.z) < 1e-9, 'uniform scale preserves proportions');
   }
-  assert.equal(placements.length, 38);
+  const count = lod => controller.batches.reduce((n, b) => n + b[lod].count, 0);
+  const look = (x, y, z, tx, ty, tz) => { const c = new T.PerspectiveCamera(50, 390 / 844, .1, 400); c.position.set(x, y, z); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); controller.update(c); };
+  look(0, 3, 5.4, 0, 1.5, -10);
+  assert(count('near') > 0, 'close buildings use the detailed mesh');
+  look(0, 3, 180, 0, 0, 0);
+  assert.equal(count('near'), 0, 'nothing detailed far from the city');
+  assert(count('far') > 0, 'distant scenery uses light geometry');
+  look(0, 3, 500, 0, 3, 900);
+  assert.equal(count('near') + count('far'), 0, 'buildings out of view are not drawn');
+  assert.equal(placements.length, 47);
   for (const size of Object.values(plan.BUILDING_SIZES)) assert(size.h / size.floors >= 2.8, 'human-scale storeys');
   controller.dispose(); controller.dispose(); assert.equal(scene.children.length, 0);
   assert(tracked.every(x => x.geometry === 1 && x.material === 1), 'shared source resources disposed exactly once');

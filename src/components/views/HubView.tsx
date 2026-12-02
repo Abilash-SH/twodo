@@ -2,7 +2,7 @@
 /* Twodo · To-dos & reminders: every list in one place */
 import { haptic } from '@/lib/feedback';
 import { L, SMART, calcStreak, listOf, liveTasks, lists, mineOrShared, save, type SmartKey } from '@/lib/store';
-import type { List, Task } from '@/lib/types';
+import type { List } from '@/lib/types';
 import { Vault } from '@/lib/vault';
 import { island } from '@/ui/island';
 import { isIOS, isTouch, standalone } from '@/lib/util';
@@ -30,7 +30,7 @@ function ListRow({ l, n }: { l: List; n: number }) {
   return <button className="cell" type="button" onClick={() => openList(l.id)}><span className="list-ic" style={colorVar(l.color)}>{l.emoji}</span><span className="grow">{l.name}</span>{l.private ? <Icon name="lock" cls="lock" /> : null}<span className="val">{n || ''}</span><Icon name="chevR" cls="chev" /></button>;
 }
 /* Secret lists: one locked row until you unlock them (then the lists, with a Lock button) */
-function SecretLists({ all }: { all: Task[] }) {
+function SecretLists({ openIn }: { openIn: Map<string, number> }) {
   const sec = lists().filter(l => l.private), has = Vault.exists();
   if (!has && !sec.length) return null;
   const open = Vault.unlocked();
@@ -38,7 +38,7 @@ function SecretLists({ all }: { all: Task[] }) {
     <div className="sec-h sub secret-h"><span>Secret</span>
       {open ? <button className="link-btn" type="button" onClick={() => { void Vault.lock().then(() => island({ e: '🔒', text: 'Secret lists locked' })); haptic('light'); }}><Icon name="lock" cls="xs" /> Lock</button> : null}</div>
     <div className="group secret-group">
-      {open || !has ? sec.map(l => <ListRow key={l.id} l={l} n={open ? all.filter(t => !t.done && listOf(t).id === l.id).length : 0} />)
+      {open || !has ? sec.map(l => <ListRow key={l.id} l={l} n={open ? openIn.get(l.id) || 0 : 0} />)
         : <button className="cell" type="button" onClick={() => (Vault.hasBio() ? void unlockWithBio().then(ok => { if (!ok) openVault('unlock'); }) : openVault('unlock'))}>
           <span className="list-ic" style={colorVar('purple')}><Icon name="lock" cls="sm" /></span><span className="grow">Secret lists</span><span className="val">Locked</span><Icon name="chevR" cls="chev" /></button>}
     </div>
@@ -47,6 +47,9 @@ function SecretLists({ all }: { all: Task[] }) {
 
 export function HubView() {
   const all = liveTasks(), withSecret = liveTasks({ secret: true }), cnt = (k: SmartKey) => all.filter(t => SMART[k].match(t) && (k !== 'today' || mineOrShared(t))).length; // Today: yours and shared, as on Home
+  // open to-dos per list, in one pass (secret lists' counts are only shown inside their own unlocked section)
+  const openIn = new Map<string, number>();
+  for (const t of withSecret) if (!t.done) { const id = listOf(t).id; openIn.set(id, (openIn.get(id) || 0) + 1); }
   const doneWeek = all.filter(t => t.done && (t.doneAt || 0) > Date.now() - 7 * 864e5).length;
   const streak = calcStreak();
   const weekLeft = weekPlan(thisWeek()).days.reduce((n, d) => n + d.open.length, 0), rt = todayCount();
@@ -74,9 +77,9 @@ export function HubView() {
     </div>
     <div className="sec-h sub">My Lists</div>
     <div className="group">
-      {lists().filter(l => !l.private).map(l => <ListRow key={l.id} l={l} n={withSecret.filter(t => !t.done && listOf(t).id === l.id).length} />)}
+      {lists().filter(l => !l.private).map(l => <ListRow key={l.id} l={l} n={openIn.get(l.id) || 0} />)}
       <button className="cell accent" type="button" onClick={() => openListSheet()}><span className="list-ic" style={cssVars({ '--c': 'var(--accent)' })}><Icon name="plus" cls="sm" /></span><span className="grow">New List</span></button>
     </div>
-    <SecretLists all={withSecret} />
+    <SecretLists openIn={openIn} />
   </>);
 }

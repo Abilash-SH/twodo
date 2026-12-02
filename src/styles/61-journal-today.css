@@ -1,0 +1,10 @@
+/* Journal: back to today from an earlier day or week (the planner's "This week" has the same job).
+   The same quiet pill as the week arrows; label-coloured text so it reads at 4.5:1 in every palette, light and dark. */
+.jd-now { position: relative; flex: none; min-width: 44px; height: 38px; padding: 0 14px; border: 0; border-radius: 19px;
+  background: color-mix(in srgb, var(--label) 8%, var(--bg2)); color: var(--label);
+  font: 600 15px/1 var(--round); transition: transform var(--dur-quick) var(--ease-out); }
+.jd-now::before { content: ''; position: absolute; inset: -3px 0; } /* a 44 pt target; it looks like the 38 pt arrows */
+.jd-now:active { transform: scale(.94); }
+.jd-now:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jd-month .jd-arrows { align-items: center; }
+@media (prefers-reduced-motion: reduce) { .jd-now { transition: none; } .jd-now:active { transform: none; opacity: .7; } }

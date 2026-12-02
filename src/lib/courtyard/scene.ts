@@ -51,7 +51,7 @@ const AMBIENT_MS = 30000, AMBIENT_FRAME = 33;
 /** a phone held upright sees a narrow slice of the city at 52°: open the view up a little in portrait */
 const fov = (w: number, h: number) => w < h ? 62 : 52;
 export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: Options): WorldScene {
-  const created = makeRenderer(canvas); if (!created) throw new Error('3D is unavailable');
+  const created = makeRenderer(canvas, { alpha: false }); if (!created) throw new Error('3D is unavailable');
   const renderer: T.WebGLRenderer = created;
   let invalidate = () => {};
   let environment: ReturnType<typeof buildEnvironment>;
@@ -93,7 +93,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
   let portrait = false, portraitYaw = 0;
   const target = new T.Vector3(position.x, 1.25, position.z), eye = new T.Vector3(position.x, 2.3, position.z + 4.6);
   const nearPoint = new T.Vector3(), nextEye = new T.Vector3(), lookTarget = new T.Vector3(), offset = new T.Vector3();
-  const aim = new T.Vector3();
+  const aim = new T.Vector3(), peerBefore = new T.Vector3(), peerPreferred = new T.Vector3();
   let skylineLift = OUTDOOR_LOOK_LIFT;
   const portraitTarget = new T.Vector3();
   let updatePortraitTarget = false;
@@ -126,12 +126,15 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     }
     return result;
   }
-  function report() {
-    const value: SceneReport = {
-      near: nearest(), area: 'garden', portrait,
-      ready: !!player && buildingsReady && painted, partnerReady: !!partner, where: outdoorAt(position.x, position.z), crossing: environment.traffic(Date.now()).crossing, tint, phase,
-    }, key = JSON.stringify(value);
-    if (key !== lastReport) { lastReport = key; o.report(value); }
+  function report(crossingNow?: 'walk' | 'wait') {
+    const near = nearest(), where = outdoorAt(position.x, position.z);
+    const crossing = crossingNow ?? environment.traffic(Date.now()).crossing;
+    const ready = !!player && buildingsReady && painted, partnerReady = !!partner;
+    const key = `${near || ''}|${portrait}|${ready}|${partnerReady}|${where}|${crossing}|${tint}|${phase}`;
+    if (key !== lastReport) {
+      lastReport = key;
+      o.report({ near, area: 'garden', portrait, ready, partnerReady, where, crossing, tint, phase });
+    }
   }
   function travel(point: Point) {
     if (!player) return;
@@ -212,15 +215,16 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     peerPosition.set(peerAt.x, 0, peerAt.z);
     let peerBusy = false;
     if (partner) {
-      const before = partner.holder.position.clone();
-      const preferred = before.clone().lerp(peerPosition, reduced || before.distanceTo(peerPosition) > 3 ? 1 : 1 - Math.exp(-dt * 12));
-      const drawn = renderedPeer({ x: preferred.x, z: preferred.z }, position, separation, { x: before.x, z: before.z });
+      peerBefore.copy(partner.holder.position);
+      peerPreferred.copy(peerBefore).lerp(peerPosition, reduced || peerBefore.distanceTo(peerPosition) > 3 ? 1 : 1 - Math.exp(-dt * 12));
+      const drawn = renderedPeer({ x: peerPreferred.x, z: peerPreferred.z }, position, separation, { x: peerBefore.x, z: peerBefore.z });
       partner.holder.visible = !!drawn;
       if (drawn) partner.holder.position.set(drawn.x, 0, drawn.z);
-      peerBusy = !!drawn && partner.holder.position.distanceTo(before) > .001;
+      const movedDist = partner.holder.position.distanceTo(peerBefore);
+      peerBusy = !!drawn && movedDist > .001;
       partner.holder.rotation.y += angleDelta(partner.holder.rotation.y, peerAt.yaw) * (reduced ? 1 : 1 - Math.exp(-dt * 12));
       partner.mode(peerBusy && peerAt.mode === 'walk' ? (livePeer?.pace === 'run' ? 'run' : 'walk') : 'idle', reduced);
-      partner.speed(partner.holder.position.distanceTo(before) / elapsed);
+      partner.speed(movedDist / elapsed);
       partner.update(elapsed, reduced);
     }
     if (portrait && player && updatePortraitTarget) {
@@ -250,6 +254,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     aim.y += skylineLift;
     directLook = false; camera.position.copy(eye); camera.lookAt(aim); camera.updateMatrixWorld();
     environment.follow(eye); environment.focus(position.x, position.z);
+    environment.updateBuildings?.(camera);
     if (!reduced) environment.advance(elapsed);
     const signals = environment.traffic(Date.now());
     canvas.dataset.signal = signals.ew + ':' + signals.ns; canvas.dataset.crossing = signals.crossing;
@@ -268,7 +273,7 @@ export function mountWorld(canvas: HTMLCanvasElement, w: number, h: number, o: O
     canvas.dataset.peerVisible = String(partner?.holder.visible ?? false); canvas.dataset.separation = String(separation);
     canvas.dataset.playerModel = o.me; canvas.dataset.partnerModel = o.partner; canvas.dataset.reroutes = String(reroutes); canvas.dataset.peer = livePeer ? 'live' : 'resting'; canvas.dataset.peerPace = livePeer?.pace || '';
     canvas.dataset.drawCalls = String(renderer.info.render.calls); canvas.dataset.triangles = String(renderer.info.render.triangles);
-    report(); settling = Math.max(0, settling - dt);
+    report(signals.crossing); settling = Math.max(0, settling - dt);
     const cameraBusy = eye.distanceTo(nextEye) > .003 || target.distanceTo(lookTarget) > .003 || Math.abs(lift - skylineLift) > .003;
     const ambient = !reduced && now - touchedAt < AMBIENT_MS;
     canvas.dataset.ambient = ambient ? 'on' : 'off';

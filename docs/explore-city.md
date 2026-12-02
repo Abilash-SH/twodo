@@ -9,6 +9,36 @@ The only persistent controls are Leave, Find partner and an options menu. The mo
 at the finger only while dragging the lower-left area; drag elsewhere to look. Push farther to run.
 The menu contains Plaza, Waterfront, Walk/Run and View avatar. A chat icon appears only near your partner.
 
+## A complete city, repaired buildings and lighter rendering — 2026-12-01
+
+**Buildings, all four sides.** The supplied Meshy models had unfinished facades: blank cracked plaster on the
+townhouse's back and left walls and on several corner-house bays, a melted window column on the back of the
+apartments, black diagonal gashes from inside-out normals on every model, and dark seams where atlas gutters bled into
+plaster after downscaling. `scripts/city/repair_buildings.mjs` completes them from each model's own geometry and
+UVs (windows, posts and plaster that already exist on the model) and `pack_buildings.py` dilates UV islands before
+downscaling. Outer bounds are unchanged, so collision and placements are unaffected. Details in
+`public/city/buildings/SOURCES.md`.
+
+**No unfinished ground.** Every block now sits on a stone/concrete apron or planted courtyard instead of raw road
+tar; sidewalks and kerbs are continuous; Waterfront Street and Railway Street have centre lines and zebra crossings;
+the Inlet ends at a stone culvert headwall plaza with a railing (x −27 to −21.5) instead of an open edge; orphaned
+fence stubs north of the plaza are gone; pedestrian bollards mark walk ends, at least 0.55 m outside `REGIONS`, so
+`walkable()` and the synced pose bounds are untouched. Nine more human-scale buildings (47 in total, none
+overlapping) complete Bank Path, the Promenade (facing the lake rather than showing their backs), Railway Street and
+the East/South Street corners.
+
+**Rendering.** All buildings draw through eight `InstancedMesh` batches (four models × near/far) instead of one LOD
+object per building. Each frame `updateBuildings(camera)` puts a building in the near batch within 55 m (and keeps
+it there within 34 m even when just behind the camera, so its shadow never pops), in the far batch beyond that when
+in view, and nowhere when out of view. Near models are 24,000 triangles (48,000 before). Road paint, ground slabs and
+the 1,143 railway sleepers no longer render into the shadow map. Bloom is skipped at midday (it ran 11 full-screen
+passes for an invisible 0.03 glow), the WebGL context is opaque, and per-frame `Vector3.clone()`, `JSON.stringify`
+and a duplicate `traffic()` call are gone. Assets: 14,694,816 bytes (15,810,756 before).
+
+Home and Journal character previews now pace frames with a `setTimeout` (about 30 fps) instead of spinning
+`requestAnimationFrame` at 120 Hz to skip frames, and `portraitOf()` renders one thumbnail at a time, so the Journal
+and Moments never open four or five WebGL contexts at once.
+
 ## Street refinement — current
 
 - `building-plan.ts` sets physical heights (7.1–18 m, 2–6 storeys) and rotated collision footprints.

@@ -1,6 +1,7 @@
 'use client';
 /* Twodo · the app: start-up, the screen stack and everything that floats above it */
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { startCloud } from '@/lib/account';
 import { ui } from '@/lib/bridge';
 import { asset, cloudReady } from '@/lib/config';
@@ -29,8 +30,6 @@ import { ChatCtl, fxPickerStore } from './chat/chatCtl';
 import { FxPicker, fxPickerOpen } from './chat/FxPicker';
 import { LoveYou } from './chat/LoveYou';
 import { Composer } from './composer/Composer';
-import { Gate } from './gate/Gate';
-import { Onboarding } from './gate/Onboarding';
 import { openMoments } from './home/Moments';
 import { NavStack } from './nav/NavStack';
 import { AlertHost } from './overlays/AlertHost';
@@ -41,6 +40,10 @@ import { PhotoViewer } from './overlays/PhotoViewer';
 import { SheetHost } from './overlays/SheetHost';
 import { vaultBlocks } from './vault/VaultUI';
 import { importBackup } from './settings/Settings';
+
+// Sign-in and the first-run screens load only when they are shown: a signed-in launch never parses them.
+const Gate = dynamic(() => import('./gate/Gate').then(m => m.Gate), { ssr: false });
+const Onboarding = dynamic(() => import('./gate/Onboarding').then(m => m.Onboarding), { ssr: false });
 
 /* ---------- launch animation: let the intro finish, then zoom through into the app ---------- */
 function hideSplash() {

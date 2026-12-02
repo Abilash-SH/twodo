@@ -14,13 +14,14 @@ const STRIDE = {
   female: { walk: 1.323, run: 3.927 },
 };
 const loaded = new Map<CharacterModel, Promise<GLTF>>();
-export function makeRenderer(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+export function makeRenderer(canvas: HTMLCanvasElement, options: { alpha?: boolean } = {}) {
+  const alpha = options.alpha ?? true;
+  const context = canvas.getContext('webgl2', { alpha, antialias: true, powerPreference: 'low-power' });
   if (!context || context.isContextLost()) throw new Error('WebGL 2 is unavailable');
-  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: 'low-power' });
+  const renderer = new T.WebGLRenderer({ canvas, context, alpha, antialias: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.setClearColor(0, 0);
+  renderer.setClearColor(0, alpha ? 0 : 1);
   return renderer;
 }
 

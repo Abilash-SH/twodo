@@ -29,7 +29,7 @@ async def main():
         await canvas.wait_for(timeout=90000)
         await page.wait_for_function("() => +document.querySelector('.world-canvas').dataset.frames > 2", timeout=30000)
         assert len(models) == 8, models
-        assert int(await canvas.get_attribute('data-buildings')) == 38
+        assert int(await canvas.get_attribute('data-buildings')) == 47
         print('PASS: four supplied building types, two detail levels each, load locally only on entering Explore', flush=True)
         await page.screenshot(path=SHOTS/'buildings-portrait.png')
         previous = int(await canvas.get_attribute('data-frames'))
@@ -65,7 +65,7 @@ async def main():
         await page.set_viewport_size({'width':844,'height':390})
         await wait_world_frame(page, previous)
         await page.screenshot(path=SHOTS/'streets-night-landscape.png')
-        print('PASS: 38 human-scale buildings, no Loft/Garage controls, night portrait and landscape', flush=True)
+        print('PASS: 47 human-scale buildings, no Loft/Garage controls, night portrait and landscape', flush=True)
         assert not errors, errors
         print('PASS: portrait/landscape fill the screen; no runtime or shader errors', flush=True)
         await ctx.close()

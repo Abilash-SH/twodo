@@ -7,7 +7,6 @@ import { confetti, haptic } from '@/lib/feedback';
 import { Auth, USERNAME_RE, normUsername } from '@/lib/firebase';
 import { Pair, type PairTarget, type ReviewedRequest } from '@/lib/pair';
 import { renderNow } from '@/lib/render';
-import { SignInForm, SignUpForm, firstError } from '@/lib/schemas';
 import { L, myName, ptName } from '@/lib/store';
 import { Inbox } from '@/lib/sync';
 import { copyText, firstWord, isTouch } from '@/lib/util';
@@ -32,6 +31,8 @@ function AuthForm({ up }: { up: boolean }) {
   const run = async () => {
     setErr('');
     const form = { email: email.current!.value, password: pass.current!.value };
+    // the form rules load only when a form is sent: a signed-in launch never parses them
+    const { SignInForm, SignUpForm, firstError } = await import('@/lib/schemas');
     const bad = firstError((up ? SignUpForm : SignInForm).safeParse(form)); if (bad) { setErr(bad); return; }
     try {
       await (up ? signUp(form.email, form.password) : signIn(form.email, form.password));
